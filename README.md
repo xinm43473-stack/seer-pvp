@@ -43,7 +43,7 @@
 
 > 发行包只发布在 GitHub Release（仓库内不再保存 `release/` 与 `dist/*.zip`）；也可直接用命令行拉取：
 > ```text
-> https://github.com/xinm43473-stack/seer-pvp/releases/download/v1.0.0/SeerPeak-win64.zip
+> https://github.com/xinm43473-stack/seer-pvp/releases/download/v1.0.1/SeerPeak-win64.zip
 > ```
 
 解压后的目录结构：
