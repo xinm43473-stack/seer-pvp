@@ -111,11 +111,15 @@ PROBE = r"""
          elabels.join(" / "));
       ok("定位有特色入口", !!document.querySelector("#fields .addown"), "");
       // 重点技能的候选菜单也要跟随倒序（此前仍用源顺序）
-      var ksBox = document.querySelector('#fields .chipeditor[data-key="key_skills"]');
-      if(ksBox) ksBox.querySelector(".addchip").click();
-      var ksOpts = ksBox ? [].map.call(ksBox.querySelectorAll(".chipopt"), function(b){ return b.getAttribute("data-v"); }) : [];
+      // 2026-12-01：重点技能改成内联勾选清单（全量平铺），不再有「＋号菜单」
+      var ksRows = document.querySelectorAll('#fields .skpick[data-key="key_skills"] .skrow');
+      var ksOpts = [].map.call(ksRows, function(r){ return r.getAttribute("data-name"); });
       ok("重点技能候选也倒序", ksOpts.length > 2 && ksOpts[ksOpts.length - 1] === ordSrc[0].n,
          (ksOpts.length ? ksOpts[0] + " … " + ksOpts[ksOpts.length - 1] : "无选项"));
+      ok("重点技能全量平铺", ksOpts.length === ordSrc.length &&
+         !!document.querySelector("#fields .skpick .skpick-count") &&
+         !document.querySelector("#fields .skpick-q"),
+         ksOpts.length + " / " + ordSrc.length + " 条（无搜索框）");
       closeEditor();
 
       openFilterPanel();
@@ -377,6 +381,47 @@ PROBE = r"""
                     var tn = [].map.call(document.querySelectorAll("#termSlot .trow"),
                       function(el){ return el.dataset.term; }).join(",");
                     ok("魂印名词释义正常", !!tn, tn || "无");
+
+                    // 术语锚点（2026-12-03）：涂蝶 4861 的 analyze 文本带 `(329)`，
+                    // 括号里是术语表 id（「回合结束后」），只作客户端划线锚点，
+                    // 正文已含该词——页面上必须只显示文字，不能漏出一段不明数字。
+                    select("4861", false);
+                    var uTxt = (document.querySelector("#hero .soul") || {}).textContent || "";
+                    ok("魂印不含术语锚点",
+                       /当回合结束后位于场内/.test(uTxt) && !/[(（]\s*\d+\s*[)）]/.test(uTxt),
+                       uTxt.slice(0, 20));
+                    // 单字专属名词（同日）：以前词典只收 2 字以上，涂蝶的「幕」查不到释义，
+                    // 「精灵专属名词」档只剩「白幕」。切到该档后两个词都要在列表里。
+                    var uHits = (function(){
+                      var pm = renderMode, pp = termPicked;
+                      termMode = "ex"; termPicked = true; renderMode = "ex"; renderHero();
+                      var names = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                        function(el){ return el.dataset.term; });
+                      termMode = pm; termPicked = pp; renderMode = pm; renderHero();
+                      return names;
+                    })();
+                    ok("专属名词含单字「幕」",
+                       uHits.indexOf("幕") >= 0 && uHits.indexOf("白幕") >= 0, uHits.join(","));
+                    // 同族补齐不许跨精灵：「幕」的释义点名白幕/红幕/蓝幕/黄幕/黑幕，
+                    // 但倪克斯的「谧夜之幕」只是后缀相同，不能算涂蝶的（2026-12-03 二修）。
+                    ok("专属同族不跨精灵",
+                       uHits.indexOf("谧夜之幕") < 0 && uHits.indexOf("黑幕") >= 0, uHits.join(","));
+                    // 通用效果／时点名词只能来自魂印正文（2026-12-03 二修）：
+                    // 12-02 起连技能表一起扫，萨芙凯特（4604）曾一次列出 16 条
+                    // 烧伤／冻伤／中毒／睡眠…，全是从别的技能带进来的，和它的魂印无关。
+                    select("4604", false);
+                    var effLeak = (function(){
+                      var pm = renderMode, pp = termPicked;
+                      termMode = "eff"; termPicked = true; renderMode = "eff"; renderHero();
+                      var names = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                        function(el){ return el.dataset.term; });
+                      termMode = pm; termPicked = pp; renderMode = pm; renderHero();
+                      var plain = soulClean(soulOf(effective("4604") || nodeOf("4604") || {}));
+                      return {n: names.length,
+                              bad: names.filter(function(x){ return plain.indexOf(x) < 0; })};
+                    })();
+                    ok("通用名词只取魂印", effLeak.bad.length === 0 && effLeak.n <= 4,
+                       effLeak.n + " 条" + (effLeak.bad.length ? "，混入 " + effLeak.bad.join("/") : ""));
 
                     document.title = "SMOKE:" + JSON.stringify(R);
                   }, 320);

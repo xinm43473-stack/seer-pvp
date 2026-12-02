@@ -17,7 +17,6 @@ Relationship sources (2026-11-05 strict-link correction):
                                  NOT combos, NOT counters, NOT replacements)
   * references/catalog/matchups.json   - opposing-side relations
   * references/catalog/strength.json   - human strength layer (complexity tier is NOT strength)
-  * references/docs/tactics.md      - section bodies attached to each system
 
 The old build expanded core+support into a Cartesian product and also rendered
 349 historical leads as "关联线索" cards. Both were invented relationships.
@@ -369,21 +368,6 @@ def library_payload() -> dict:
             "adds": adds, "spirits": rows}
 
 
-def tactic_sections(text: str) -> dict[str, str]:
-    """Map every heading to its own body (stop at the next same/higher level)."""
-    heads = list(re.finditer(r"^(#{2,4})\s+(.+?)\s*$", text, re.M))
-    out: dict[str, str] = {}
-    for i, m in enumerate(heads):
-        level = len(m.group(1))
-        end = len(text)
-        for nxt in heads[i + 1:]:
-            if len(nxt.group(1)) <= level:
-                end = nxt.start()
-                break
-        out[m.group(2).strip()] = text[m.end():end].strip()
-    return out
-
-
 def parse_sources(text: str) -> dict[str, str]:
     out: dict[str, str] = {}
     for m in re.finditer(r"^- \*\*([^*]+)\*\*[｜|]\s*(.+)$", text, re.M):
@@ -524,7 +508,6 @@ def build_links(nodes, outside, spirit_map, system_doc, chain_doc, matchups_doc,
         name = item["name"]
         core = [int(x) for x in item.get("core", [])]
         counter = [int(x) for x in item.get("counter", [])]
-        status = item.get("chain_status", "")
         evidence = item.get("evidence_grade", "")
         counter_note = ("对手方限二／BP 对象，不是己方队友"
                         if item.get("kind") == "放谱对策" else
@@ -533,12 +516,12 @@ def build_links(nodes, outside, spirit_map, system_doc, chain_doc, matchups_doc,
             counter_note += "；" + "；".join(item["external"])
         for c in counter:
             for p in (core[:1] or core):
-                add(p, c, "对位", name, "反向对位（对手侧）", counter_note, status, evidence)
-                add(c, p, "对位", name, "针对目标", counter_note, status, evidence)
+                add(p, c, "对位", name, "反向对位（对手侧）", counter_note, "", evidence)
+                add(c, p, "对位", name, "针对目标", counter_note, "", evidence)
         for a, b in item.get("warning_edges", []):
             note = "正文明确写出同时上场会对冲；%s" % item.get("review_note", "")
-            add(a, b, "互斥", name, "组件互斥（警示）", note, status, evidence)
-            add(b, a, "互斥", name, "组件互斥（警示）", note, status, evidence)
+            add(a, b, "互斥", name, "组件互斥（警示）", note, "", evidence)
+            add(b, a, "互斥", name, "组件互斥（警示）", note, "", evidence)
 
     for m in matchups_doc.get("items", []):
         # Unverified combo ideas are not relationships: no card, not even a
@@ -619,9 +602,7 @@ def main():
     roles_doc = load(roles_path) if roles_path.exists() else {"groups": []}
     audit_path = REF / "catalog" / "full_audit.json"
     audit_doc = load(audit_path) if audit_path.exists() else {"spirits": []}
-    tactics = (REF / "docs" / "tactics.md").read_text(encoding="utf-8")
     sources_text = (REF / "docs" / "sources.md").read_text(encoding="utf-8")
-    bodies = tactic_sections(tactics)
     sources = parse_sources(sources_text)
 
     aliases = load_aliases()
@@ -681,7 +662,6 @@ def main():
     systems = []
     for item in system_doc["systems"]:
         row = dict(item)
-        row["body"] = bodies.get(item.get("section", ""), "")[:9000]
         systems.append(row)
 
     linked = sum(1 for n in nodes if n["rel_count"])
@@ -713,7 +693,6 @@ def main():
                 "a": int(a), "b": int(b),
                 "type": meta.get("type", "resource"),
                 "note": meta.get("note", ""),
-                "chain_status": item.get("chain_status", ""),
             })
     media = media_payload()
     race = race_payload()
@@ -753,7 +732,6 @@ def main():
         "kinds": system_doc.get("kinds", {}),
         "evidence_levels": system_doc.get("evidence_levels", {}),
         "evidence_grades": system_doc.get("evidence_grades", {}),
-        "chain_statuses": system_doc.get("chain_statuses", {}),
         "chain_stats": chain_doc.get("stats", {}),
         "chain_rule": chain_doc.get("rule", ""),
         "strength_policy": strength_doc.get("policy", {}),
@@ -806,8 +784,6 @@ def main():
 
     print("built:", OUTPUT)
     print("  selectable spirits : %d" % len(nodes))
-    print("  systems            : %d (bodies matched %d)" %
-          (len(systems), sum(1 for x in systems if x["body"])))
     print("  explicit edges     : %d | similar-role groups: %d" %
           (chain_doc["stats"].get("explicit_chain_edges", 0), len(roles_doc.get("groups", []))))
     print("  relationship pairs : %d (spirits with links: %d, none: %d)" %

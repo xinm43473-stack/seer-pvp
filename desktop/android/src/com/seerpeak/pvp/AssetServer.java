@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** 只读静态资源服务：把 APK assets/www 挂到 127.0.0.1 的随机端口上。 */
+/** 只读静态资源服务：把 APK assets/www 挂到 127.0.0.1 的固定端口上。 */
 final class AssetServer implements Runnable {
 
     private final AssetManager assets;
@@ -24,20 +24,40 @@ final class AssetServer implements Runnable {
     private ServerSocket socket;
     private volatile boolean running = true;
 
+    // WebView 的 localStorage 按 origin(含端口) 隔离：端口每次变化会让用户编辑"消失"，
+    // 所以优先固定端口，被占则就近顺延，全部失败才退回随机端口。
+    private static final int BASE_PORT = 47821;
+    private static final int PORT_ATTEMPTS = 16;
+
     AssetServer(AssetManager assets) {
         this.assets = assets;
     }
 
     int start() {
+        InetAddress loop;
         try {
-            socket = new ServerSocket(0, 64, InetAddress.getByName("127.0.0.1"));
-            Thread t = new Thread(this, "asset-server");
-            t.setDaemon(true);
-            t.start();
-            return socket.getLocalPort();
+            loop = InetAddress.getByName("127.0.0.1");
         } catch (IOException e) {
-            throw new IllegalStateException("无法启动本地资源服务", e);
+            throw new IllegalStateException("无法解析回环地址", e);
         }
+        for (int i = 0; i < PORT_ATTEMPTS && socket == null; i++) {
+            try {
+                socket = new ServerSocket(BASE_PORT + i, 64, loop);
+            } catch (IOException ignored) {
+                socket = null;
+            }
+        }
+        if (socket == null) {
+            try {
+                socket = new ServerSocket(0, 64, loop);
+            } catch (IOException e) {
+                throw new IllegalStateException("无法启动本地资源服务", e);
+            }
+        }
+        Thread t = new Thread(this, "asset-server");
+        t.setDaemon(true);
+        t.start();
+        return socket.getLocalPort();
     }
 
     void stop() {

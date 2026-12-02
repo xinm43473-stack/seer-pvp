@@ -10,11 +10,11 @@ Two defects are fixed here (2026-11-05):
    an ordered chain, ``support`` points at the first ``core`` (the anchor),
    and ``counter`` stays an opposing-side relation.
 2. ``roster.spirits[].synergies`` was treated as a partner list. Each declared
-   link is now graded against tactic bodies, named systems and matchups.json;
+   link is now graded against named systems and matchups.json;
    anything without direct evidence becomes a lead, not a recommendation.
 
 Outputs:
-  references/catalog/systems.json     - adds evidence_grade / chain_status per system
+  references/catalog/systems.json     - adds evidence_grade per system
   references/catalog/chain_audit.json - per-link grades, ordered pairs, statistics
 
 Usage: python scripts/build_chain_audit.py
@@ -33,38 +33,14 @@ SYSTEMS = REF / "catalog" / "systems.json"
 OUT = REF / "catalog" / "chain_audit.json"
 
 GRADE_DEFS = {
-    "实战／月榜": "具体月份竞技图鉴或可核实战复盘；可作同队顺序链依据，仍须写明赛季",
-    "混合证据（部分待核）": "有月榜／实战成分，但部分分支只是推演或年份未定；顺序链标待核",
+    "实战／月榜": "具体月份竞技图鉴或可核实战复盘；可作同队依据，仍须写明赛季",
+    "混合证据（部分待核）": "有月榜／实战成分，但部分分支只是推演或年份未定",
     "社区／攻略": "社区阵容口径或攻略机制核验；仅作组件线索，不作当月强度",
     "机制推演／待核": "只有魂印机制推演，须标「当月梯度待月榜复核」，不写操作结论",
     "待核线索": "只有标题／简介／环境术语，禁止直接推荐",
 }
-CHAIN_DEFS = {
-    "顺序链已核": "正文写出成立条件／逐回合顺序，且证据为实战或月榜；可进「同队可配合」",
-    "顺序链待核（证据不足）": "正文有顺序描述但证据为社区／推演／混合；只作体系信息，不进关系前端",
-    "仅成员清单（无顺序正文）": "只列出骨架备选位，不表示两两直接联动；只作体系信息，不进关系前端",
-    "待核线索（禁止直接推荐）": "体系本身待核，成员关系不进同队组",
-    "BP 对策（不是同队）": "放对手限二／谱尼的对策位，属于对手侧",
-    "组件互斥（警示）": "同时上场会对冲，属于警示",
-}
-
-
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def tactic_bodies(text: str) -> dict[str, str]:
-    heads = list(re.finditer(r"^(#{2,4})\s+(.+?)\s*$", text, re.M))
-    out = {}
-    for i, m in enumerate(heads):
-        level = len(m.group(1))
-        end = len(text)
-        for nxt in heads[i + 1:]:
-            if len(nxt.group(1)) <= level:
-                end = nxt.start()
-                break
-        out[m.group(2).strip()] = text[m.end():end].strip()
-    return out
 
 
 def evidence_grade(item: dict) -> str:
@@ -83,42 +59,20 @@ def evidence_grade(item: dict) -> str:
     return "机制推演／待核"
 
 
-def chain_status(item: dict, grade: str, body: str) -> str:
-    override = item.get("chain_status_override")
-    if override:
-        return override
+def evidence_grade(item: dict) -> str:
     kind = item.get("kind", "")
-    if kind == "待核":
-        return "待核线索（禁止直接推荐）"
-    if kind == "放谱对策":
-        return "BP 对策（不是同队）"
-    if kind == "组件互斥":
-        return "组件互斥（警示）"
-    has_seq = bool(re.search(r"顺序|→|依次|先.{0,40}再", body))
-    if grade == "实战／月榜" and has_seq:
-        return "顺序链已核"
-    if has_seq:
-        return "顺序链待核（证据不足）"
-    return "仅成员清单（无顺序正文）"
-
-
-BODY_ELEMENTS = {
-    "成立条件": r"成立|条件|前提|需要",
-    "逐回合顺序": r"顺序|→|依次|先.{0,60}再|第[一二三1-9]回合|回合结束|登场后|下1只|下 1 只",
-    "资源": r"PP|背包|阵亡|血线|体力|名额|宝石|配置",
-    "失效点": r"失效|风险|反制|注意|不要|禁止|互斥|怕|被控",
-}
-
-
-def body_review(item: dict, body: str) -> dict:
-    """Record what the tactic section actually contains, not just its length."""
-    core = item.get("core", [])
-    return {
-        "body_chars": len(body),
-        "elements": [k for k, pattern in BODY_ELEMENTS.items() if re.search(pattern, body)],
-        "short_body": len(body) < 250,
-        "single_core": len(core) < 2,
-    }
+    ev = item.get("evidence", "")
+    if kind == "待核" or "待核线索（" in ev:
+        return "待核线索"
+    top = ("月榜" in ev) or ("实战复盘" in ev)
+    soft = any(w in ev for w in ("推演", "待核", "设计复盘", "社区口径", "发布日待核", "仅 B 站"))
+    if top and soft:
+        return "混合证据（部分待核）"
+    if top:
+        return "实战／月榜"
+    if any(w in ev for w in ("社区", "攻略", "专栏", "核验")):
+        return "社区／攻略"
+    return "机制推演／待核"
 
 
 def chain_edges(item: dict) -> set[tuple[int, int]]:
@@ -149,7 +103,6 @@ def member_pairs(item: dict) -> set[tuple[int, int]]:
 
 def main() -> int:
     doc = load(SYSTEMS)
-    bodies = tactic_bodies((REF / "docs" / "tactics.md").read_text(encoding="utf-8"))
     roster = load(REF / "catalog" / "roster.json")
     matchups = load(REF / "catalog" / "matchups.json") if (REF / "catalog" / "matchups.json").exists() else {"items": []}
     strength = load(REF / "catalog" / "strength.json") if (REF / "catalog" / "strength.json").exists() else {"ratings": []}
@@ -158,30 +111,19 @@ def main() -> int:
     directional: set[tuple[int, int]] = set()
     weak: set[tuple[int, int]] = set()
     grade_counts: collections.Counter = collections.Counter()
-    status_counts: collections.Counter = collections.Counter()
     for item in doc["systems"]:
-        body = bodies.get(item.get("section", ""), "")
         g = evidence_grade(item)
-        c = chain_status(item, g, body)
         item["evidence_grade"] = g
-        item["chain_status"] = c
-        item["chain_review"] = body_review(item, body)
         grade_counts[g] += 1
-        status_counts[c] += 1
         directional |= chain_edges(item)
         pairs = ordered_pairs(item)
-        # 2026-11-15：41 个历史体系退役后，保留体系全部是用户口径录入（无逐回合正文），
-        # 若仍以「顺序链已核」为唯一门槛，关系层会整体归零。edge_rule 本来就规定
-        # 「同队联动只认 chain_edges 中逐条写明的有向边」，故把已登记的显式边作为可引用门槛；
-        # chain_status=顺序链已核 只区分能否进「逐回合顺序链」推荐。
+        # 关系层只认已登记的显式边，与是否有逐回合正文无关。
         verified |= pairs
         weak |= member_pairs(item) - pairs
 
     doc["evidence_grades"] = GRADE_DEFS
-    doc["chain_statuses"] = CHAIN_DEFS
     doc["link_rule"] = (
-        "同队可配合只认 systems.json 的 chain_edges 显式有向边（正文写出资源交接／先后顺序／机制互相放大）；"
-        "chain_status=顺序链已核 只表示还能给出逐回合顺序，不影响显式边本身成立。"
+        "同队可配合只认 systems.json 的 chain_edges 显式有向边（正文写出资源交接／先后顺序／机制互相放大）。"
         "core/support/counter 只是成员名单，禁止按位置或笛卡尔积推断。"
         "alternatives 中的并列／二选一／按对局补位只是同一骨架的择一组件，不是同队配合，也不等于 role_groups.json 的相似定位组（后者只由共享同一特色机制构成）；"
         "roster.synergies 只保留双向互证且落在显式边上的声明，历史无依据声明一律移出关联层并归档到 historical_leads.json。"
@@ -210,15 +152,13 @@ def main() -> int:
         archived = json.loads(archived_path.read_text(encoding="utf-8"))
         archived_count = archived.get("stats", {}).get("archived_claims", 0)
     names = {int(x["id"]): x["name"] for x in spirits}
-    verified_systems_by_pair = collections.defaultdict(list)
-    other_systems_by_pair = collections.defaultdict(list)
-    systems_by_pair = collections.defaultdict(list)
+    systems_by_pair = collections.defaultdict(list)     # 成员对 → 含这对的体系
+    edge_owners = collections.defaultdict(list)         # 有向边 → 登记这条边的体系
     for item in doc["systems"]:
-        bucket = (verified_systems_by_pair if item["chain_status"] == "顺序链已核"
-                  else other_systems_by_pair)
         for pair in member_pairs(item):
             systems_by_pair[pair].append(item["name"])
-            bucket[pair].append(item["name"])
+        for pair in chain_edges(item):
+            edge_owners[pair].append(item["name"])
 
     all_claims = collections.defaultdict(set)
     for a, targets in syn_map.items():
@@ -239,8 +179,11 @@ def main() -> int:
             mutual = a in all_claims.get(b, set())
             if mutual:
                 mutual_count += 1
-            verified_names = sorted(set(verified_systems_by_pair.get(pair, [])))
-            other_names = sorted(set(other_systems_by_pair.get(pair, [])))
+            # 边可能按反方向登记，两个方向都要认
+            verified_names = sorted(set(edge_owners.get(pair, [])) |
+                                    set(edge_owners.get((pair[1], pair[0]), [])))
+            other_names = [n for n in sorted(set(systems_by_pair.get(pair, [])))
+                           if n not in verified_names]
             if pair in matchup_lookup:
                 g = "反向对位（matchups.json）"
                 note = matchup_lookup[pair].get("direction", "")
@@ -252,7 +195,7 @@ def main() -> int:
                 systems = verified_names
                 also = other_names
             elif pair in verified:
-                g = "顺序链支持（单向／线索，待互证）"
+                g = "显式边单向支持（待互证）"
                 note = "落在已登记的显式边上，但本条是单向声明或历史线索，需双向互证后才能当同队推荐"
                 systems = verified_names
                 also = other_names
@@ -293,7 +236,6 @@ def main() -> int:
         "stats": {
             "systems": len(doc["systems"]),
             "systems_by_grade": dict(grade_counts),
-            "systems_by_chain_status": dict(status_counts),
             "explicit_chain_edges": sum(len(x.get("chain_edges", [])) for x in doc["systems"]),
             "verified_chain_edges": len(directional),
             "pending_chain_edges": sum(len(x.get("chain_edges", [])) for x in doc["systems"]) - len(directional),
@@ -313,7 +255,7 @@ def main() -> int:
         "verified_directional_pairs": sorted([list(x) for x in directional]),
         "matchup_pairs": matchup_pairs,
         "items": items,
-        "policy": "改动 roster.json / systems.json / tactics.md / matchups.json 后必须重跑本脚本，再重建配合前端。没有显式 chain_edges 的精灵对就是没有关联，页面必须直接写「暂无已核实关联」，不得用骨架备选位或历史线索凑数。",
+        "policy": "改动 roster.json / systems.json / matchups.json 后必须重跑本脚本，再重建配合前端。没有显式 chain_edges 的精灵对就是没有关联，页面必须直接写「暂无已核实关联」，不得用骨架备选位或历史线索凑数。",
     }
     OUT.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("chain audit: %d systems graded, %d verified ordered pairs, "

@@ -1,0 +1,245 @@
+{
+  "generated_at": "2026-11-30 20:42",
+  "source": "references/systems/*.json",
+  "meta": "references/catalog/systems_meta.json",
+  "count": 21,
+  "drift": {
+    "missing_in_dir": [],
+    "not_in_display_order": [],
+    "keyless_files": [],
+    "legacy_index": false
+  },
+  "systems": [
+    {
+      "key": "伞邪体系",
+      "name": "伞邪体系",
+      "file": "伞邪体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 1,
+      "sources": 0,
+      "body_chars": 155
+    },
+    {
+      "key": "鸟铃常联防",
+      "name": "鸟铃常联防",
+      "file": "鸟铃常联防.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 0,
+      "sources": 0,
+      "body_chars": 131
+    },
+    {
+      "key": "弱化流",
+      "name": "弱化流",
+      "file": "弱化流.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 191
+    },
+    {
+      "key": "大姐猪公式",
+      "name": "大姐猪公式",
+      "file": "大姐猪公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 1,
+      "sources": 0,
+      "body_chars": 152
+    },
+    {
+      "key": "希拓烧伤体系",
+      "name": "希拓烧伤体系",
+      "file": "希拓烧伤体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 173
+    },
+    {
+      "key": "草团公式",
+      "name": "草团公式",
+      "file": "草团公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 1,
+      "sources": 0,
+      "body_chars": 126
+    },
+    {
+      "key": "灯使pp流",
+      "name": "灯使pp流",
+      "file": "灯使pp流.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 5,
+      "edges": 3,
+      "sources": 0,
+      "body_chars": 276
+    },
+    {
+      "key": "蓓空罗公式",
+      "name": "蓓空罗公式",
+      "file": "蓓空罗公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 178
+    },
+    {
+      "key": "蓓鲁公式",
+      "name": "蓓鲁公式",
+      "file": "蓓鲁公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 1,
+      "sources": 0,
+      "body_chars": 137
+    },
+    {
+      "key": "秘巢联防",
+      "name": "秘巢联防",
+      "file": "秘巢联防.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 0,
+      "sources": 0,
+      "body_chars": 142
+    },
+    {
+      "key": "闪光皮神体系",
+      "name": "闪光皮神体系",
+      "file": "闪光皮神体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 4,
+      "edges": 3,
+      "sources": 0,
+      "body_chars": 235
+    },
+    {
+      "key": "华猎体系",
+      "name": "华猎体系",
+      "file": "华猎体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 1,
+      "sources": 0,
+      "body_chars": 146
+    },
+    {
+      "key": "草马中毒神印体系",
+      "name": "草马中毒神印体系",
+      "file": "草马中毒神印体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 196
+    },
+    {
+      "key": "嬴荡公式",
+      "name": "嬴荡公式",
+      "file": "嬴荡公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 184
+    },
+    {
+      "key": "001帝皇侠公式",
+      "name": "001帝皇侠公式",
+      "file": "001帝皇侠公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 0,
+      "sources": 0,
+      "body_chars": 158
+    },
+    {
+      "key": "空铭公式",
+      "name": "空铭公式",
+      "file": "空铭公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 2,
+      "edges": 0,
+      "sources": 0,
+      "body_chars": 126
+    },
+    {
+      "key": "卫岳猫乌拉猫公式",
+      "name": "卫岳猫乌拉猫公式",
+      "file": "卫岳猫乌拉猫公式.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 217
+    },
+    {
+      "key": "涂蝶体系",
+      "name": "涂蝶体系",
+      "file": "涂蝶体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 4,
+      "edges": 4,
+      "sources": 0,
+      "body_chars": 285
+    },
+    {
+      "key": "古王体系",
+      "name": "古王体系",
+      "file": "古王体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 3,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 216
+    },
+    {
+      "key": "树海体系",
+      "name": "树海体系",
+      "file": "树海体系.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 4,
+      "edges": 3,
+      "sources": 0,
+      "body_chars": 253
+    },
+    {
+      "key": "无限诅咒",
+      "name": "无限诅咒",
+      "file": "无限诅咒.json",
+      "kind": "同队联动",
+      "evidence_grade": "社区／攻略",
+      "members": 4,
+      "edges": 2,
+      "sources": 0,
+      "body_chars": 218
+    }
+  ]
+}

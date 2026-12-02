@@ -1,16 +1,12 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-15",
+  "generated_at": "2026-12-01",
   "purpose": "逐条审计同队联动声明；只认 systems.json 的显式 chain_edges，杜绝把「同一骨架备选位」写成直接配合。无依据的历史声明已归档，不再进入关联层。",
-  "rule": "同队可配合只认 systems.json 的 chain_edges 显式有向边（正文写出资源交接／先后顺序／机制互相放大）；chain_status=顺序链已核 只表示还能给出逐回合顺序，不影响显式边本身成立。core/support/counter 只是成员名单，禁止按位置或笛卡尔积推断。alternatives 中的并列／二选一／按对局补位只是同一骨架的择一组件，不是同队配合，也不等于 role_groups.json 的相似定位组（后者只由共享同一特色机制构成）；roster.synergies 只保留双向互证且落在显式边上的声明，历史无依据声明一律移出关联层并归档到 historical_leads.json。counter 与 matchups.json 只进反向对位。没有显式边就是没有关联，直接写「暂无已核实关联」。",
+  "rule": "同队可配合只认 systems.json 的 chain_edges 显式有向边（正文写出资源交接／先后顺序／机制互相放大）。core/support/counter 只是成员名单，禁止按位置或笛卡尔积推断。alternatives 中的并列／二选一／按对局补位只是同一骨架的择一组件，不是同队配合，也不等于 role_groups.json 的相似定位组（后者只由共享同一特色机制构成）；roster.synergies 只保留双向互证且落在显式边上的声明，历史无依据声明一律移出关联层并归档到 historical_leads.json。counter 与 matchups.json 只进反向对位。没有显式边就是没有关联，直接写「暂无已核实关联」。",
   "stats": {
     "systems": 21,
     "systems_by_grade": {
       "机制推演／待核": 21
-    },
-    "systems_by_chain_status": {
-      "顺序链待核（证据不足）": 18,
-      "仅成员清单（无顺序正文）": 3
     },
     "explicit_chain_edges": 34,
     "verified_chain_edges": 34,
@@ -466,11 +462,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "树海体系",
       "group": "同队"
     },
     {
@@ -481,11 +477,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "灯使pp流",
       "group": "同队"
     },
     {
@@ -496,11 +492,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "嬴荡公式",
       "group": "同队"
     },
     {
@@ -511,11 +507,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "树海体系",
       "group": "同队"
     },
     {
@@ -526,11 +522,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "树海体系",
       "group": "同队"
     },
     {
@@ -541,11 +537,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "希拓烧伤体系",
       "group": "同队"
     },
     {
@@ -556,11 +552,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓空罗公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "蓓空罗公式",
       "group": "同队"
     },
     {
@@ -571,11 +567,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "灯使pp流",
       "group": "同队"
     },
     {
@@ -586,11 +582,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "伞邪体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "伞邪体系",
       "group": "同队"
     },
     {
@@ -601,11 +597,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "嬴荡公式",
       "group": "同队"
     },
     {
@@ -616,11 +612,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "树海体系",
       "group": "同队"
     },
     {
@@ -631,11 +627,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "大姐猪公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "大姐猪公式",
       "group": "同队"
     },
     {
@@ -646,11 +642,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "伞邪体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "伞邪体系",
       "group": "同队"
     },
     {
@@ -661,11 +657,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓空罗公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "蓓空罗公式",
       "group": "同队"
     },
     {
@@ -676,11 +672,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "大姐猪公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "大姐猪公式",
       "group": "同队"
     },
     {
@@ -691,11 +687,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "灯使pp流",
       "group": "同队"
     },
     {
@@ -706,11 +702,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "灯使pp流",
       "group": "同队"
     },
     {
@@ -721,11 +717,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "希拓烧伤体系",
       "group": "同队"
     },
     {
@@ -736,11 +732,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓鲁公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "蓓鲁公式",
       "group": "同队"
     },
     {
@@ -751,11 +747,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓鲁公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "蓓鲁公式",
       "group": "同队"
     },
     {
@@ -766,11 +762,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "嬴荡公式",
       "group": "同队"
     },
     {
@@ -781,11 +777,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "嬴荡公式",
       "group": "同队"
     },
     {
@@ -796,11 +792,11 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "希拓烧伤体系",
       "group": "同队"
     },
     {
@@ -811,13 +807,13 @@
       "grade": "显式边同队联动",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
       ],
-      "note": "",
+      "also_systems": [],
+      "note": "希拓烧伤体系",
       "group": "同队"
     }
   ],
-  "policy": "改动 roster.json / systems.json / tactics.md / matchups.json 后必须重跑本脚本，再重建配合前端。没有显式 chain_edges 的精灵对就是没有关联，页面必须直接写「暂无已核实关联」，不得用骨架备选位或历史线索凑数。"
+  "policy": "改动 roster.json / systems.json / matchups.json 后必须重跑本脚本，再重建配合前端。没有显式 chain_edges 的精灵对就是没有关联，页面必须直接写「暂无已核实关联」，不得用骨架备选位或历史线索凑数。"
 }

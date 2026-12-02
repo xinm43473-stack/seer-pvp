@@ -40,8 +40,9 @@ def write_roster(roster):
 
 
 def main() -> int:
-    gaps = load_module("bsg", "build_soul_gaps.py")
-    gaps.main()  # rebuild false-drop review queue from complete soul text
+    # 2026-12-01：build_soul_gaps.py 已删除；有就重建，没有就沿用现有体检结果
+    if (HERE / "build_soul_gaps.py").exists():
+        load_module("bsg", "build_soul_gaps.py").main()
     gap_doc = json.loads((REF / "catalog" / "soul_text_gaps.json").read_text(encoding="utf-8"))
     soul_doc = json.loads((DATA / "seerapi/soul_full.json").read_text(encoding="utf-8"))
     pool = json.loads((DATA / "bwiki/pool.json").read_text(encoding="utf-8"))
@@ -58,6 +59,10 @@ def main() -> int:
     # Keep catalog counts in sync if build_dataset.py rebuilt the pool under
     # the F20261104 rules (no stat-total / soul-clause drops).
     roster["catalog"]["available_count"] = len(pool["elves"])
+    id_range = (roster.get("catalog") or {}).get("id_range") or [2987, 4950]
+    roster["scope"]["max_id"] = int(id_range[1])       # 跟着 catalog 的范围走，别用全库 max（会被 13311 之类带偏）
+    roster["scope"]["catalog_available"] = roster["catalog"]["available_count"]
+    soul_doc["count"] = len(souls)                     # 条目数以实际为准，别再手写
     roster["catalog"]["dropped_count"] = len(pool["dropped"])
     roster["catalog"]["covered_ids"] = len(all_catalog_ids)
     roster["catalog"]["jump_ids"] = sorted(set(range(id_range[0], id_range[1] + 1)) - all_catalog_ids)
@@ -128,7 +133,6 @@ def main() -> int:
     }
     write_roster(roster)
 
-    gaps.main()  # refresh status labels now that new candidates are recorded
     print(f"sync: spirits={len(active)}, pending={len(roster['pending_research'])}, "
           f"manual_overrides={len(manual_only)}, T0-T2 gap={len(missing)}/{len(high)}, "
           f"ids={len(souls)}, with_text={with_text}, expanded={expanded}, "

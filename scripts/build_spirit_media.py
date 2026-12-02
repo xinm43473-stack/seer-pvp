@@ -45,6 +45,9 @@ import editor_schema  # noqa: E402
 HTML_TAG = re.compile(r"<[^>]+>")
 BB_TAG = re.compile(r"\[/?[A-Za-z][^\]]*\]")
 WS = re.compile(r"[ \t\r]+")
+# SeerAPI analyze 文本里的术语锚点：`当回合结束后(329)`。括号里是术语表条目 id，
+# 只作客户端划线锚点，正文已含该词，页面上会显示成一段不明数字，这里直接删。
+ANCHOR_RE = re.compile(r"[（(]\s*\d+\s*[)）]")
 FALLBACK_BASE = ("https://fastly.jsdelivr.net/gh/SeerAPI/seer-unity-assets@main/"
                  "newseer/assets/art/ui/assets/")
 GH_SUBDIR = {
@@ -61,6 +64,7 @@ def clean(text: str | None) -> str:
     text = str(text).replace("\r\n", "\n").replace("\r", "\n").replace("|", "\n")
     text = HTML_TAG.sub("", text)
     text = BB_TAG.sub("", text)
+    text = ANCHOR_RE.sub("", text)          # (329) 之类的术语锚点，不是正文
     lines = [WS.sub(" ", x).strip(" \u3000") for x in text.split("\n")]
     return "\n".join(x for x in lines if x)
 

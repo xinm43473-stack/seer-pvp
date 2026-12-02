@@ -2,7 +2,7 @@
 """关系边常量：唯一来源是 references/catalog/editor_schema.json。
 
 历史上 check_roster.py / build_synergy_view.py 都从「一次性脚本」
-apply_edge_view_edits.py 里 import 这些常量；那个脚本归档到 scripts/history/
+apply_edge_view_edits.py 曾 import 这些常量；该脚本已随历史目录一并删除
 之后，把常量收在这里，活脚本不再依赖历史目录。
 """
 from __future__ import annotations

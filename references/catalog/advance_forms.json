@@ -1,8 +1,8 @@
 {
   "$schema": "seer-advance/1",
-  "note": "强化形态：精灵在强化后换了魂印（种族值同步换用强化后数值）。soul_prev 只在资料层没有旧版时兜底；有资料层的由 rebuild_view.sync_soul_versions() 从 DATA.media[k].soulmarks[0] 取。",
+  "note": "强化形态：精灵在强化后换了魂印（种族值同步换用强化后数值）。soul_prev 只在资料层没有旧版时兜底；有资料层的由资料层 `soul_prev`／`soul` 字段承载（旧函数 sync_soul_versions 已不存在）。",
   "source": [
-    "references/docs/tactics.md 录入记录",
+    "旧体系文档（已删除） 录入记录",
     "SeerAPI soulmark api（4 只无资料层旧版的兜底文本）"
   ],
   "forms": {

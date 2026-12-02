@@ -5,8 +5,8 @@
     "game": "赛尔号：巅峰之战（页游/H5）",
     "min_id": 2987,
     "pvp_only": true,
-    "max_id": 4950,
-    "catalog_available": 1203
+    "max_id": 4971,
+    "catalog_available": 1204
   },
   "status_definitions": {
     "meta": "指定近期官方池或高分段快照中的主流，使用前仍需复核当季规则",
@@ -6054,19 +6054,39 @@
   "catalog": {
     "file": "data/pool.json",
     "built_from": "wiki.biligame.com/seer",
-    "snapshot": "2026-11-02",
+    "snapshot": "2026-11-30",
     "id_range": [
       2987,
-      4950
+      4971
     ],
-    "available_count": 1203,
+    "available_count": 1204,
     "dropped_count": 757,
-    "covered_ids": 1960,
+    "covered_ids": 1961,
     "jump_ids": [
       3085,
       3431,
       4399,
-      4543
+      4543,
+      4951,
+      4952,
+      4953,
+      4954,
+      4955,
+      4956,
+      4957,
+      4958,
+      4959,
+      4960,
+      4961,
+      4962,
+      4963,
+      4964,
+      4965,
+      4966,
+      4967,
+      4968,
+      4969,
+      4970
     ],
     "fields": [
       "六维/总种族值",
@@ -6119,9 +6139,9 @@
     "soul_gap_file": "references/data/soul_text_gaps.json",
     "soul_text_caveat": "早期 raw/souls.json 抓取存在截断；query.py 优先使用 data/soul_full.json 的 BWIKI 魂印全文。自动筛选因截断误判的精灵进入 soul_text_gaps.json 复核队列，仍需逐只深研。",
     "soul_full": {
-      "file": "data/soul_full.json",
-      "id_count": 1965,
-      "with_text": 1593,
+      "file": "data/seerapi/soul_full.json",
+      "id_count": 1966,
+      "with_text": 1594,
       "expanded_vs_raw": 95,
       "suspect_review": 52,
       "dropped_with_soul_text": 388

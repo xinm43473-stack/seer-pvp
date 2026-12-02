@@ -8,3 +8,5 @@ references/spirit_synergy_view.html
 __pycache__/
 *.pyc
 .workbuddy/
+# GitHub Release 资产：只放 Release，不进版本库
+release/

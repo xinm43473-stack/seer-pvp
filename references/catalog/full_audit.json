@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-15",
+  "generated_at": "2026-12-01",
   "purpose": "全量复查：227 只活跃精灵的强度依据、21 项体系正文、24 条已核联动声明逐条留痕。",
   "policy": {
     "strength": "强度只认 references/catalog/strength.json 的带日期人工评级；未评级不推断，机制复杂度分只是文本复杂度。",
@@ -30,7 +30,6 @@
       "已评级": 1
     },
     "systems_with_reference_only": 6,
-    "systems_short_body": 20,
     "systems_single_core": 5
   },
   "spirits": [
@@ -5640,16 +5639,9 @@
       "key": "伞邪体系",
       "name": "伞邪体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "伞邪体系（2026-11-13 用户口径录入）",
-      "body_chars": 125,
-      "body_elements": [
-        "逐回合顺序",
-        "失效点"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -5660,23 +5652,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "鸟铃常联防",
       "name": "鸟铃常联防",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "仅成员清单（无顺序正文）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "鸟铃常联防（2026-11-13 用户口径录入）",
-      "body_chars": 100,
-      "body_elements": [
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 3,
       "single_core": false,
       "core": [
@@ -5688,24 +5672,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "弱化流",
       "name": "弱化流",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "弱化流（2026-11-13 用户口径录入）",
-      "body_chars": 162,
-      "body_elements": [
-        "逐回合顺序",
-        "失效点"
-      ],
-      "body_short": true,
       "core_count": 3,
       "single_core": false,
       "core": [
@@ -5723,24 +5698,16 @@
       ],
       "flags": [
         "体系成员含资料层精灵，仅作正文参照，不进可选列表",
-        "体系成员 ID 未在任何资料层找到",
-        "正文较短，操作链信息密度低，须复核"
+        "体系成员 ID 未在任何资料层找到"
       ]
     },
     {
       "key": "大姐猪公式",
       "name": "大姐猪公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "大姐猪公式（2026-11-13 用户口径录入）",
-      "body_chars": 121,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -5751,23 +5718,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "希拓烧伤体系",
       "name": "希拓烧伤体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "希拓烧伤体系（2026-11-13 用户口径录入）",
-      "body_chars": 141,
-      "body_elements": [
-        "逐回合顺序"
-      ],
-      "body_short": true,
       "core_count": 3,
       "single_core": false,
       "core": [
@@ -5779,23 +5738,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "草团公式",
       "name": "草团公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "草团公式（2026-11-13 用户口径录入）",
-      "body_chars": 96,
-      "body_elements": [
-        "逐回合顺序"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -5806,24 +5757,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "灯使pp流",
       "name": "灯使pp流",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "灯使pp流（2026-11-13 用户口径录入）",
-      "body_chars": 245,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 1,
       "single_core": true,
       "core": [
@@ -5839,23 +5781,16 @@
       "reference_only_members": [],
       "unknown_members": [],
       "flags": [
-        "正文较短，操作链信息密度低，须复核",
-        "单核体系，顺序链只来自补位指向主核"
+        "单核体系，联动只来自补位指向主核"
       ]
     },
     {
       "key": "蓓空罗公式",
       "name": "蓓空罗公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "蓓空罗公式（2026-11-13 用户口径录入）",
-      "body_chars": 147,
-      "body_elements": [
-        "逐回合顺序"
-      ],
-      "body_short": true,
       "core_count": 3,
       "single_core": false,
       "core": [
@@ -5867,24 +5802,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "蓓鲁公式",
       "name": "蓓鲁公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "蓓鲁公式（2026-11-13 用户口径录入）",
-      "body_chars": 107,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -5895,21 +5821,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "秘巢联防",
       "name": "秘巢联防",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "仅成员清单（无顺序正文）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "秘巢联防（2026-11-13 用户口径录入）",
-      "body_chars": 112,
-      "body_elements": [],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -5920,24 +5840,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "闪光皮神体系",
       "name": "闪光皮神体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "闪光皮神体系（2026-11-13 用户口径录入）",
-      "body_chars": 203,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 1,
       "single_core": true,
       "core": [
@@ -5952,24 +5863,16 @@
       "reference_only_members": [],
       "unknown_members": [],
       "flags": [
-        "正文较短，操作链信息密度低，须复核",
-        "单核体系，顺序链只来自补位指向主核"
+        "单核体系，联动只来自补位指向主核"
       ]
     },
     {
       "key": "华猎体系",
       "name": "华猎体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "华猎体系（2026-11-13 用户口径录入）",
-      "body_chars": 116,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -5980,23 +5883,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "草马中毒神印体系",
       "name": "草马中毒神印体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "草马中毒神印体系（2026-11-13 用户口径录入）",
-      "body_chars": 162,
-      "body_elements": [
-        "逐回合顺序"
-      ],
-      "body_short": true,
       "core_count": 3,
       "single_core": false,
       "core": [
@@ -6008,23 +5903,15 @@
       "counter": [],
       "reference_only_members": [],
       "unknown_members": [],
-      "flags": [
-        "正文较短，操作链信息密度低，须复核"
-      ]
+      "flags": []
     },
     {
       "key": "嬴荡公式",
       "name": "嬴荡公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "嬴荡公式（2026-11-13 用户口径录入）",
-      "body_chars": 154,
-      "body_elements": [
-        "逐回合顺序"
-      ],
-      "body_short": true,
       "core_count": 1,
       "single_core": true,
       "core": [
@@ -6038,24 +5925,16 @@
       "reference_only_members": [],
       "unknown_members": [],
       "flags": [
-        "正文较短，操作链信息密度低，须复核",
-        "单核体系，顺序链只来自补位指向主核"
+        "单核体系，联动只来自补位指向主核"
       ]
     },
     {
       "key": "001帝皇侠公式",
       "name": "001帝皇侠公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "仅成员清单（无顺序正文）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "001帝皇侠公式（2026-11-13 用户口径录入）",
-      "body_chars": 124,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -6069,24 +5948,16 @@
       ],
       "unknown_members": [],
       "flags": [
-        "体系成员含资料层精灵，仅作正文参照，不进可选列表",
-        "正文较短，操作链信息密度低，须复核"
+        "体系成员含资料层精灵，仅作正文参照，不进可选列表"
       ]
     },
     {
       "key": "空铭公式",
       "name": "空铭公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "仅成员清单（无顺序正文）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "空铭公式（2026-11-13 用户口径录入）",
-      "body_chars": 96,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -6100,24 +5971,16 @@
       ],
       "unknown_members": [],
       "flags": [
-        "体系成员含资料层精灵，仅作正文参照，不进可选列表",
-        "正文较短，操作链信息密度低，须复核"
+        "体系成员含资料层精灵，仅作正文参照，不进可选列表"
       ]
     },
     {
       "key": "卫岳猫乌拉猫公式",
       "name": "卫岳猫乌拉猫公式",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "卫岳猫乌拉猫公式（2026-11-13 用户口径录入）",
-      "body_chars": 183,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 1,
       "single_core": true,
       "core": [
@@ -6131,23 +5994,16 @@
       "reference_only_members": [],
       "unknown_members": [],
       "flags": [
-        "正文较短，操作链信息密度低，须复核",
-        "单核体系，顺序链只来自补位指向主核"
+        "单核体系，联动只来自补位指向主核"
       ]
     },
     {
       "key": "涂蝶体系",
       "name": "涂蝶体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "涂蝶体系（2026-11-13 用户口径录入）",
-      "body_chars": 255,
-      "body_elements": [
-        "逐回合顺序"
-      ],
-      "body_short": false,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -6172,16 +6028,9 @@
       "key": "古王体系",
       "name": "古王体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "古王体系（2026-11-13 用户口径录入）",
-      "body_chars": 186,
-      "body_elements": [
-        "逐回合顺序",
-        "失效点"
-      ],
-      "body_short": true,
       "core_count": 1,
       "single_core": true,
       "core": [
@@ -6195,24 +6044,16 @@
       "reference_only_members": [],
       "unknown_members": [],
       "flags": [
-        "正文较短，操作链信息密度低，须复核",
-        "单核体系，顺序链只来自补位指向主核"
+        "单核体系，联动只来自补位指向主核"
       ]
     },
     {
       "key": "树海体系",
       "name": "树海体系",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "树海体系（2026-11-13 用户口径录入）",
-      "body_chars": 223,
-      "body_elements": [
-        "逐回合顺序",
-        "资源"
-      ],
-      "body_short": true,
       "core_count": 2,
       "single_core": false,
       "core": [
@@ -6229,23 +6070,16 @@
       ],
       "unknown_members": [],
       "flags": [
-        "体系成员含资料层精灵，仅作正文参照，不进可选列表",
-        "正文较短，操作链信息密度低，须复核"
+        "体系成员含资料层精灵，仅作正文参照，不进可选列表"
       ]
     },
     {
       "key": "无限诅咒",
       "name": "无限诅咒",
       "kind": "同队联动",
-      "evidence_grade": "社区／攻略",
-      "chain_status": "顺序链待核（证据不足）",
+      "evidence_grade": "机制推演／待核",
       "evidence_raw": "2026-11-13 用户清单；机制按原文，未标赛季",
       "section": "无限诅咒（2026-11-13 用户口径录入）",
-      "body_chars": 188,
-      "body_elements": [
-        "逐回合顺序"
-      ],
-      "body_short": true,
       "core_count": 4,
       "single_core": false,
       "core": [
@@ -6266,8 +6100,7 @@
       ],
       "flags": [
         "体系成员含资料层精灵，仅作正文参照，不进可选列表",
-        "体系成员 ID 未在任何资料层找到",
-        "正文较短，操作链信息密度低，须复核"
+        "体系成员 ID 未在任何资料层找到"
       ]
     }
   ],
@@ -6281,10 +6114,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 3613,
@@ -6295,10 +6128,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 3711,
@@ -6309,10 +6142,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 3739,
@@ -6323,10 +6156,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 3739,
@@ -6337,10 +6170,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 3954,
@@ -6351,10 +6184,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4169,
@@ -6365,10 +6198,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓空罗公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4333,
@@ -6379,10 +6212,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4364,
@@ -6393,10 +6226,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "伞邪体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4468,
@@ -6407,10 +6240,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4500,
@@ -6421,10 +6254,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "树海体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4503,
@@ -6435,10 +6268,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "大姐猪公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4554,
@@ -6449,10 +6282,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "伞邪体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4586,
@@ -6463,10 +6296,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓空罗公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4600,
@@ -6477,10 +6310,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "大姐猪公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4620,
@@ -6491,10 +6324,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4620,
@@ -6505,10 +6338,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "灯使pp流"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4622,
@@ -6519,10 +6352,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4643,
@@ -6533,10 +6366,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓鲁公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4648,
@@ -6547,10 +6380,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "蓓鲁公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4797,
@@ -6561,10 +6394,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4797,
@@ -6575,10 +6408,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "嬴荡公式"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4875,
@@ -6589,10 +6422,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
-      ]
+      ],
+      "also_systems": []
     },
     {
       "a": 4875,
@@ -6603,10 +6436,10 @@
       "group": "同队",
       "mutual": true,
       "source_field": "synergies",
-      "systems": [],
-      "also_systems": [
+      "systems": [
         "希拓烧伤体系"
-      ]
+      ],
+      "also_systems": []
     }
   ],
   "findings": [

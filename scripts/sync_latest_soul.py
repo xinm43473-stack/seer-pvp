@@ -44,6 +44,9 @@ LIB = ROOT / "data" / "derived" / "spirit_library.json"
 VIEW = ROOT / "references" / "spirit_synergy_view.html"
 
 NOISE_RE = re.compile(r"\[[^\]]*\]|[\s|｜]")
+# 术语锚点（`当回合结束后(329)` 里的 `(329)`）：SeerAPI 给客户端加下划线用的术语表 id，
+# 不是正文，写库前先删掉；前端 soulClean 同一口径（2026-12-03）。
+ANCHOR_RE = re.compile(r"[（(]\s*\d+\s*[)）]")
 
 
 def load(path: Path, default):
@@ -70,7 +73,7 @@ def latest_marks(api: dict) -> dict[int, tuple[int, str]]:
         if not marks:
             continue
         best = max(marks, key=lambda m: int(m["id"]))
-        text = str(best.get("full") or best.get("desc") or "").strip()
+        text = ANCHOR_RE.sub("", str(best.get("full") or best.get("desc") or "")).strip()
         if not text:
             continue
         try:

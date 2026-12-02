@@ -1,23 +1,33 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""抓取 SeerAPI 术语表（glossary_entry）到本地，供魂印专属名词说明使用。
+"""抓取 SeerAPI 术语表与异常状态表，落成两个稳定文件。
 
-数据源：https://api.seerapi.com/v1/glossary_entry?expand=true&limit=200（598 条，3 页）
-产物：data/seerapi_media/raw/glossary_entry/{id}.json ＋ _index.json
+2026-11-30 改造：以前写到 `data/seerapi_media/raw/glossary_entry/{id}.json`，
+那个 160MB 原始层已删除，导致 `build_soul_terms.py` 直接退出、名词表永远停在
+548 条（新精灵的「天机」「洞天机」等专属词进不来）。现在改成单文件：
 
-只做原文搬运，不生成任何释义；前端展示的解释逐字来自这里。
+    data/seerapi/glossary.json        术语表（约 600 条，name/desc/kind）
+    data/seerapi/battle_effects.json  异常状态表（约 43 条）
+
+两个文件都是**原文搬运**，不改写释义。抓到什么写什么，条数变化由构建脚本统计。
+
+用法：
+  python scripts/fetch_glossary.py            # 抓最新
+  python scripts/fetch_glossary.py --dry-run  # 只统计条数，不写文件
 """
 from __future__ import annotations
 
+import argparse
 import json
 import time
 import urllib.error
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "data" / "seerapi_media" / "raw" / "glossary_entry"
-API = "https://api.seerapi.com/v1/glossary_entry"
+OUT = ROOT / "data" / "seerapi"
+API = "https://api.seerapi.com/v1"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; seer-peak-pvp/1.0)"}
 PAGE = 200
 
@@ -29,49 +39,67 @@ def get(url: str, tries: int = 4):
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=60) as r:
                 return json.load(r)
-        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError) as exc:
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError,
+                json.JSONDecodeError) as exc:
             last = exc
             time.sleep(1.5 * (i + 1))
     raise SystemExit(f"抓取失败：{url} → {last}")
 
 
-def main() -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def paged(resource: str) -> list[dict]:
     rows: list[dict] = []
     offset = 0
     while True:
-        doc = get(f"{API}?expand=true&offset={offset}&limit={PAGE}")
+        doc = get(f"{API}/{resource}?expand=true&offset={offset}&limit={PAGE}")
         batch = doc.get("results") or []
         rows.extend(batch)
         offset += len(batch)
         total = doc.get("count")
-        print(f"  {offset}/{total}")
+        print(f"  {resource} {offset}/{total}")
         if not batch or (total and offset >= total):
             break
         time.sleep(0.3)
+    return rows
 
+
+def slim(rows: list[dict], fields: tuple[str, ...]) -> list[dict]:
+    out = []
     for row in rows:
-        sid = int(row["id"])
-        path = OUT / f"{sid}.json"
-        if path.exists():
-            try:
-                if json.loads(path.read_text(encoding="utf-8")).get("hash") == row.get("hash"):
-                    continue
-            except (OSError, json.JSONDecodeError):
-                pass
-        path.write_text(json.dumps(row, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        if row.get("id") is None:
+            continue
+        out.append({k: row.get(k) for k in fields})
+    return out
 
-    index = {
-        "source": f"{API}?expand=true",
-        "count": len(rows),
-        "ids": [int(r["id"]) for r in rows],
-        "kinds": sorted({int(r["kind"]) for r in rows if isinstance(r.get("kind"), int)}),
-    }
-    (OUT / "_index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-    with_desc = sum(1 for r in rows if (r.get("desc") or "").strip())
-    print(f"glossary_entry: {len(rows)} 条（有释义 {with_desc}），kinds={index['kinds']}")
+def main() -> int:
+    ap = argparse.ArgumentParser(description="抓取 SeerAPI 术语表 / 异常状态表")
+    ap.add_argument("--dry-run", action="store_true", help="只统计，不写文件")
+    args = ap.parse_args()
+
+    glossary = slim(paged("glossary_entry"), ("id", "name", "desc", "kind", "hash"))
+    effects = slim(paged("battle_effect"), ("id", "name", "desc"))
+    named = sum(1 for r in glossary if str(r.get("name") or "").strip())
+    print(f"术语表 {len(glossary)} 条（有名称 {named}）｜异常状态 {len(effects)} 条")
+    if args.dry_run:
+        return 0
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    today = date.today().isoformat()
+    (OUT / "glossary.json").write_text(json.dumps({
+        "source": f"{API}/glossary_entry?expand=true",
+        "fetched_at": today,
+        "count": len(glossary),
+        "entries": glossary,
+    }, ensure_ascii=False) + "\n", encoding="utf-8")
+    (OUT / "battle_effects.json").write_text(json.dumps({
+        "source": f"{API}/battle_effect?expand=true",
+        "fetched_at": today,
+        "count": len(effects),
+        "entries": effects,
+    }, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"写出 {OUT / 'glossary.json'} 与 battle_effects.json")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

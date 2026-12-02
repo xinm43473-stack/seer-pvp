@@ -423,7 +423,7 @@ _CANVAS_LIMIT_KEYS = (
     "nodes_max", "notes_max", "skills_max", "skill_links_max", "note_links_max",
     "edge_colors_max", "coord_min", "coord_max", "coord_decimals",
     "note_text_max", "note_id_max", "skill_key_max", "skill_name_max",
-    "link_type_max", "link_note_max",
+    "link_type_max", "link_note_max", "terms_max", "term_key_max",
 )
 
 
@@ -492,10 +492,28 @@ def _system_canvas(raw_canvas, allowed: set[int],
                 continue
             notes.append({"id": str(row.get("id") or ("n%d" % len(notes)))[:lim["note_id_max"]],
                           "x": round(x, dec), "y": round(y, dec), "text": text})
-    if not out and not notes:
+    # 名词卡：2026-12-02 补上，此前前端画的名词卡与连线一落库就丢
+    terms: list[dict] = []
+    raw_terms = raw_canvas.get("terms")
+    if isinstance(raw_terms, list):
+        for row in raw_terms[:lim["terms_max"]]:
+            if not isinstance(row, dict):
+                continue
+            name = str(row.get("t") or "").strip()[:lim["term_key_max"]]
+            if not name or any(x["t"] == name for x in terms):
+                continue
+            try:
+                x, y = float(row.get("x")), float(row.get("y"))
+            except (TypeError, ValueError):
+                x, y = 0.0, 0.0
+            if not in_range(x, y):
+                continue
+            terms.append({"t": name, "x": round(x, dec), "y": round(y, dec)})
+    if not out and not notes and not terms:
         return None
 
     note_ids = {n["id"] for n in notes}
+    term_names = {x["t"] for x in terms}
     skill_keys = set()
 
     skills: list[dict] = []
@@ -538,6 +556,8 @@ def _system_canvas(raw_canvas, allowed: set[int],
     def _endpoint_ok(k: str) -> bool:
         if k in note_ids:
             return True
+        if k.startswith("T:"):
+            return k[2:] in term_names
         if k.startswith("s:"):
             return k in skill_keys
         try:
@@ -622,7 +642,30 @@ def _system_canvas(raw_canvas, allowed: set[int],
             if text:
                 link_notes[a + "|" + b] = text
 
+    term_links: list[list[str]] = []
+    raw_term_links = raw_canvas.get("term_links")
+    if isinstance(raw_term_links, list):
+        seen_term = set()
+        for row in raw_term_links[:lim["skill_links_max"]]:
+            pair = _pair(row)
+            if not pair:
+                continue
+            a, b = pair
+            if a == b or not (a.startswith("T:") or b.startswith("T:")):
+                continue
+            if not (_endpoint_ok(a) and _endpoint_ok(b)):
+                continue
+            key = "|".join(sorted([a, b]))
+            if key in seen_term:
+                continue
+            seen_term.add(key)
+            term_links.append([a, b])
+
     canvas = {"nodes": out, "notes": notes}
+    if terms:
+        canvas["terms"] = terms
+    if term_links:
+        canvas["term_links"] = term_links
     if skills:
         canvas["skills"] = skills
     if skill_links:
@@ -740,12 +783,9 @@ def validate_system_create(raw: dict, schema: dict | None = None,
     bad_sources = [x for x in sources if not _marker_ok(x)]
     if bad_sources:
         raise SystemExit(f"来源标记未登记或格式不正确：{bad_sources}")
-    article = str(raw.get("section_note", "")).strip()
-    if len(article) > lim.get("article_max", 2000):
-        raise SystemExit("正文补充超过长度上限")
 
     defaults = cfg.get("defaults", {})
-    blob = "".join([name, kind, carrier, evidence, status, review, article] + aliases)
+    blob = "".join([name, kind, carrier, evidence, status, review] + aliases)
     banned_hits = [x for x in ("剔除", "作废", "自动留痕", "种族值过低", "单条魂印", "全量图鉴")
                    if x in blob]
     if banned_hits:
@@ -770,10 +810,8 @@ def validate_system_create(raw: dict, schema: dict | None = None,
         "warning_edges": [],
         "external": [],
         "evidence_grade": defaults.get("evidence_grade", "机制推演／待核"),
-        "chain_status": defaults.get("chain_status", "顺序链待核（证据不足）"),
         "origin": "view_edit",
         "created_at": date.today().isoformat(),
-        "section_note": article,
         "canvas": _system_canvas(raw.get("canvas"), set(core) | set(support) | set(counter)),
     }
 
@@ -841,7 +879,7 @@ def validate_system_edit(raw: dict, schema: dict | None = None) -> dict:
 
 def validate_system_overwrite(raw: dict, schema: dict | None = None) -> dict:
     """2026-11-09：既有体系可整体编辑（成员／位置／连边／备注／文本），
-    但名称、类型、章节不可改，避免破坏 tactics.md 与 SKILL.md 的登记。"""
+    但名称、类型、章节不可改，避免破坏 SKILL.md 的登记。"""
     if not isinstance(raw, dict):
         raise SystemExit("system_state.overwrite 的每一项必须是对象")
     s = schema or load_schema()
@@ -855,8 +893,7 @@ def validate_system_overwrite(raw: dict, schema: dict | None = None) -> dict:
     if raw.get("name") is not None and str(raw["name"]).strip() != item["name"]:
         raise SystemExit("体系名称不可修改（章节与速查表按名称登记）")
     allowed_fields = {"core", "support", "counter", "canvas", "chain_edges", "edge_meta",
-                      "carrier", "evidence", "status", "review_note", "aliases", "sources",
-                      "section_note"}
+                      "carrier", "evidence", "status", "review_note", "aliases", "sources"}
     unknown = sorted(set(raw) - allowed_fields - {"key", "name"})
     if unknown:
         raise SystemExit(f"体系编辑含不支持字段：{unknown}")
@@ -886,8 +923,7 @@ def validate_system_overwrite(raw: dict, schema: dict | None = None) -> dict:
         out["edge_meta"] = meta
     for field, cap in (("carrier", lim.get("carrier_max", 200)),
                        ("status", lim.get("status_max", 200)),
-                       ("review_note", lim.get("review_max", 600)),
-                       ("section_note", lim.get("article_max", 2000))):
+                       ("review_note", lim.get("review_max", 600))):
         if field in raw:
             text = str(raw.get(field) or "").strip()
             if len(text) > cap:
@@ -921,7 +957,7 @@ def validate_system_overwrite(raw: dict, schema: dict | None = None) -> dict:
 
 
 def validate_system_delete(raw, schema: dict | None = None) -> str:
-    """删除既有体系：返回 key，落库脚本同步移除 tactics.md 章节与 SKILL 速查行。"""
+    """删除既有体系：返回 key，落库脚本同步移除 SKILL 速查行。"""
     key = str(raw.get("key") if isinstance(raw, dict) else raw or "").strip()
     if not key:
         raise SystemExit("system_state.delete 的每一项必须是体系 key")

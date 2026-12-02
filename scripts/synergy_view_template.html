@@ -216,10 +216,9 @@ header .sp{flex:1}
 #list li.on .nm{color:var(--blue-ink);font-weight:650}
 #list li.empty{display:block;color:var(--muted);font-size:12.5px;padding:12px 8px;cursor:default;text-align:center}
 #list::-webkit-scrollbar,.skillscroll::-webkit-scrollbar,.sysresults::-webkit-scrollbar,.syslist::-webkit-scrollbar,
-.libresults::-webkit-scrollbar,.gwrap::-webkit-scrollbar,.gbody::-webkit-scrollbar{width:9px;height:9px}
+.libresults::-webkit-scrollbar,.gwrap::-webkit-scrollbar{width:9px;height:9px}
 #list::-webkit-scrollbar-thumb,.skillscroll::-webkit-scrollbar-thumb,.sysresults::-webkit-scrollbar-thumb,
 .syslist::-webkit-scrollbar-thumb,.libresults::-webkit-scrollbar-thumb,.gwrap::-webkit-scrollbar-thumb,
-.gbody::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
 #list::-webkit-scrollbar-thumb:hover,.skillscroll::-webkit-scrollbar-thumb:hover,
 .gwrap::-webkit-scrollbar-thumb:hover{background:var(--scroll-h);background-clip:padding-box;border:2px solid transparent}
 #list::-webkit-scrollbar-track,.skillscroll::-webkit-scrollbar-track,.gwrap::-webkit-scrollbar-track{background:transparent}
@@ -364,6 +363,27 @@ textarea{min-height:64px;resize:vertical;line-height:1.65}
 label.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
 .frow{margin-bottom:13px}
 .chipeditor{position:relative}
+/* 重点技能：内联勾选清单（比「＋号菜单」少两次点击） */
+.skpick{border:1px solid var(--line);border-radius:var(--r-sm);background:var(--field)}
+.skpick-bar{display:flex;align-items:center;justify-content:flex-end;padding:5px 9px;
+  border-bottom:1px solid var(--line)}
+.skpick-count{font-size:12px;color:var(--muted);white-space:nowrap}
+.skpick-list{max-height:340px;overflow:auto;padding:4px}
+.skrow{display:flex;align-items:flex-start;gap:9px;padding:7px 8px;border-radius:6px;cursor:pointer}
+.skrow:hover{background:var(--surface-3)}
+.skrow input{margin:4px 0 0;cursor:pointer;flex:0 0 auto}
+.skrow .skmain{flex:1;min-width:0}
+.skrow .sktop{display:flex;align-items:center;gap:6px}
+.skrow .skn{font-size:14px;font-weight:600;line-height:1.35}
+.skrow .skf{font-size:10.5px;color:#d94a86;border:1px solid #d94a86;border-radius:3px;padding:0 3px;flex:0 0 auto}
+.skrow .sktag{font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:3px;
+  padding:0 4px;flex:0 0 auto;line-height:1.6}
+.skrow .sktag.skpr{color:var(--blue-ink);border-color:var(--blue-line);background:var(--blue-bg)}
+
+.skrow small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px;line-height:1.6;
+  white-space:normal;word-break:break-word}
+.skrow.on{background:var(--blue-bg)}
+.skrow.on .skn{color:var(--blue-ink)}
 .chipbox{display:flex;flex-wrap:wrap;gap:6px;border:1px solid var(--line-strong);border-radius:var(--r-sm);padding:6px;background:var(--field);min-height:38px;align-items:center}
 .echip{display:inline-flex;align-items:center;gap:4px;background:var(--blue-bg);border:1px solid var(--blue-line);color:var(--blue-ink);border-radius:5px;padding:2px 7px;font-size:12px}
 .echip b{cursor:pointer;font-weight:700;opacity:.6}
@@ -390,9 +410,18 @@ label.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
   align-items:flex-start;justify-content:center;padding:32px 16px;z-index:60;overflow:auto}
 .modal.on{display:flex}
 .modal .box{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--sh-3)}
-.modal h3{margin:0 0 14px;font-size:18px;font-weight:680;padding-right:38px}
-.editbox{width:min(760px,100%);max-height:calc(100vh - 64px);overflow:auto;position:relative}
+.modal h3{margin:0 0 14px;font-size:18px;font-weight:680;padding-right:64px}
+.editbox{width:min(760px,100%);max-height:calc(100vh - 64px);overflow:hidden;position:relative;
+  display:flex;flex-direction:column}
+.editbox #fields{overflow:auto;flex:1 1 auto;min-height:0;padding-right:6px}
+.editbox .actions{flex:0 0 auto;margin-top:10px}
 .sysbox{width:min(1160px,100%);max-height:calc(100vh - 64px);overflow:auto}
+/* 体系管理标题后的「目录 N 个」：读的是 references/systems 里的实际文件数，不是页面内联数 */
+.dircount{display:inline-block;margin-left:10px;padding:2px 9px;border:1px solid var(--line-strong);
+  border-radius:999px;font-size:11.5px;font-weight:400;color:var(--muted);cursor:pointer;
+  vertical-align:middle;user-select:none;white-space:nowrap}
+.dircount:hover{border-color:var(--blue);color:var(--blue)}
+.dircount.on{color:#2fa96b;border-color:rgba(47,169,107,.5)}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .err{color:var(--red);font-size:12px;min-height:18px;margin-top:6px}
 .modal .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
@@ -436,6 +465,7 @@ label.fl{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
 /* 线型与图鉴一一对应：精灵↔精灵实线、技能卡短虚、备注文本点线、归属琥珀（不加粗） */
 #sysLinks line.clink.sk{opacity:.85}
 #sysLinks line.clink.nt{opacity:.8}
+#sysLinks line.clink.tm{opacity:.85;stroke-dasharray:5 4}
 #sysLinks line.clink.own{stroke:var(--ec,var(--edge-own));opacity:1}
 #sysLinks line.clink:hover{stroke:var(--ec-h,var(--blue));opacity:1}
 #sysLinks line.clink.own:hover{stroke:var(--ec-h,var(--edge-own-hover))}
@@ -543,19 +573,31 @@ html.picking .modal.on{backdrop-filter:none}
 }
 /* ---------- 体系画布：关闭按钮 / 右键菜单 / 内联备注 / 提示 ---------- */
 .sysbox{position:relative}
-.xclose{position:absolute;top:12px;right:12px;width:30px;height:30px;border:1px solid transparent;background:transparent;
-  border-radius:var(--r-sm);font-size:20px;line-height:1;color:var(--muted);cursor:pointer;z-index:8;transition:background .15s,color .15s}
+.xclose{position:absolute;top:10px;right:10px;width:52px;height:52px;border:0;background:transparent;
+  border-radius:12px;font-size:32px;line-height:1;color:var(--muted);cursor:pointer;z-index:8;
+  display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
 .xclose:hover{background:var(--surface-3);color:var(--text)}
+/* 编辑精灵：右上角 × 是唯一退出入口（关闭即保存），做得更大 */
+
+.editbox{padding-top:14px}
+.editsub{font-size:11.5px;color:var(--muted);margin:-6px 0 10px}
 .sysbox>.foot{position:sticky;bottom:-22px;background:var(--field);padding:12px 0 0;border-top:1px solid var(--line-soft);z-index:6}
+.mback{position:fixed;left:12px;bottom:14px;z-index:70;display:none;align-items:center;gap:4px;
+  padding:7px 13px;border-radius:999px;border:1px solid var(--line-strong);background:var(--field);
+  color:var(--text);font-size:13px;font-weight:600;box-shadow:var(--sh-2);cursor:pointer}
+.mback:active{background:var(--surface-3)}
+@media (max-width:640px){ body[data-mview="detail"] .mback{display:flex} }
 .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--toast-bg);color:#fff;border-radius:var(--r-md);
   padding:10px 18px;font-size:12.5px;box-shadow:0 12px 30px rgba(15,23,42,.28);z-index:120;max-width:min(90vw,560px)}
 .toast[hidden]{display:none}
 .build{font-size:10.5px;color:var(--faint);font-variant-numeric:tabular-nums;margin-left:8px;white-space:nowrap}
 .build[hidden]{display:none}
 .edgemenu{position:fixed;z-index:80;background:var(--field);border:1px solid var(--line);border-radius:var(--r-md);
-  box-shadow:var(--sh-3);padding:5px;display:flex;flex-direction:column;min-width:140px}
+  box-shadow:var(--sh-3);padding:5px;display:flex;flex-direction:column;
+  width:max-content;min-width:0;max-width:240px}
 .edgemenu[hidden]{display:none}
-.edgemenu button{border:0;background:transparent;text-align:left;padding:7px 11px;border-radius:var(--r-xs);font-size:12.5px;cursor:pointer}
+.edgemenu button{border:0;background:transparent;text-align:left;padding:7px 18px 7px 12px;border-radius:var(--r-xs);
+  font-size:12.5px;cursor:pointer;width:100%;white-space:nowrap}
 .edgemenu button:hover{background:var(--blue-bg)}
 .edgemenu button:focus-visible{outline:none;background:var(--blue-bg)}
 .edgemenu button.danger{color:var(--red)}
@@ -582,6 +624,7 @@ html.picking .modal.on{backdrop-filter:none}
 .gsvg line.gskill{stroke:var(--ec,var(--edge));opacity:.85}
 .gsvg line.gskill.own{stroke:var(--ec,var(--edge-own));opacity:1}
 .gsvg line.gnote{stroke:var(--ec,var(--edge));opacity:.8}
+.gsvg line.gterm{stroke:var(--ec,#d94a86);opacity:.85;stroke-dasharray:5 4}
 .gsvg line.gnote.own{stroke:var(--ec,var(--edge-own));opacity:1}
 .skcard.in-graph{cursor:default}
 .gnode{position:absolute;width:var(--node-w);height:var(--node-h);overflow:hidden;background:var(--field);border:1px solid var(--line);border-radius:var(--r-sm);padding:5px;
@@ -594,15 +637,7 @@ html.picking .modal.on{backdrop-filter:none}
 .gnode .rid{font-size:10px;color:var(--blue-ink);font-weight:700;font-variant-numeric:tabular-nums}
 /* 连线备注：全文显示、自动换行，不再截断 */
 .glabel{pointer-events:none}
-/* 纯文字关系标记已删除，文字统一放体系正文 */
-.garticle{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
-.garticle summary{cursor:pointer;font-size:11.5px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}
-.garticle summary::-webkit-details-marker{display:none}
-.garticle summary::before{content:"▸";font-size:10px;color:var(--faint);transition:transform .15s}
-.garticle[open] summary::before{transform:rotate(90deg)}
-.garticle summary:hover{color:var(--blue)}
-.gbody{margin-top:6px;max-height:190px;overflow:auto;font-size:12px;line-height:1.72;
-  color:var(--text-2);white-space:pre-wrap;word-break:break-word}
+/* 纯文字关系标记已删除，关系信息只看画布与连线备注 */
 .gseg{padding:14px 0 2px;border-top:1px solid var(--line-soft);margin-bottom:14px}
 .gseg:first-of-type{border-top:0;padding-top:0}
 .ghead{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
@@ -613,6 +648,31 @@ html.picking .modal.on{backdrop-filter:none}
 .linkhint{position:absolute;left:12px;top:10px;z-index:6;background:var(--hint-bg);border:1px solid var(--hint-line);color:var(--hint-ink);border-radius:7px;padding:4px 9px;font-size:11.5px;box-shadow:0 2px 8px rgba(15,23,42,.08)}
 .linkhint[hidden]{display:none}
 #sysNotes,#sysEdgeLabels{position:absolute;inset:0;pointer-events:none}
+#sysTerms{position:absolute;inset:0;pointer-events:none}
+/* 专属名词卡（2026-11-30）：只作画布注解，不参与连线，颜色沿用「精灵专属」档的粉 */
+.cterm{position:absolute;z-index:var(--z-note);width:200px;min-height:56px;background:var(--note-bg);
+  border:1px solid #d94a86;border-radius:10px;padding:8px 24px 9px 10px;pointer-events:auto;
+  cursor:grab;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+.cterm b{display:block;font-size:15px;line-height:1.35;color:#d94a86;letter-spacing:.2px}
+.cterm span{display:block;font-size:12px;line-height:1.5;color:var(--muted);margin-top:3px;
+  white-space:normal;word-break:break-word}
+.cterm.drag{cursor:grabbing;border-color:var(--edge-own)}
+.cterm.clamp span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cterm .more{display:inline-block;margin-top:4px;font-size:11px;color:#d94a86;cursor:pointer;
+  border:0;background:none;padding:0;text-decoration:underline}
+.cterm .tx{position:absolute;right:4px;top:3px;width:16px;height:16px;line-height:14px;text-align:center;
+  border:0;background:none;color:var(--muted);cursor:pointer;font-size:13px;padding:0;border-radius:4px}
+.cterm .tx:hover{color:var(--red);background:var(--field)}
+.cterm.ro{cursor:default;pointer-events:none}
+.tp-item{display:block;width:100%;text-align:left;background:var(--field);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:7px 10px;cursor:grab;white-space:normal}
+.tp-item:hover{border-color:#d94a86}
+.tp-item b{display:block;font-size:14px;line-height:1.35;color:#d94a86}
+.tp-item span{display:block;font-size:11.5px;line-height:1.5;color:var(--muted);margin-top:2px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.skonly{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);
+  margin:-2px 0 8px;cursor:pointer;user-select:none}
+.skonly input{margin:0;cursor:pointer}
 /* 连线备注气泡：编辑画布与图鉴共用同一套视觉，只有交互属性不同 */
 .clabel,.glabel{position:absolute;z-index:var(--z-label);transform:translate(-50%,-50%);
   width:max-content;min-width:0;max-width:220px;max-height:260px;overflow:auto;overscroll-behavior:contain;
@@ -679,6 +739,11 @@ html.picking .modal.on{backdrop-filter:none}
 .libonly select{height:24px;min-width:66px;border:1px solid var(--line-strong);border-radius:var(--r-xs);background:var(--field);
   color:var(--muted);font-size:11.5px;padding:0 4px;outline:none;cursor:pointer}
 .libonly select:focus{border-color:var(--blue)}
+/* 正序／倒序改成一次点击切换的按钮（2026-11-30 用户口径）；保留原下拉的尺寸感 */
+.libsort{appearance:none;border:1px solid var(--line-strong);background:var(--field);
+  height:24px;padding:0 8px;border-radius:var(--r-xs);font:inherit;font-size:11.5px;
+  color:var(--muted);cursor:pointer}
+.libsort:hover{color:var(--blue);border-color:var(--blue)}
 .libmore{display:flex;justify-content:center;margin-top:8px}
 .libmore[hidden]{display:none}
 .libmore .btn{height:30px;font-size:12px;min-width:180px}
@@ -782,15 +847,16 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
 /* ---------- 手机竖屏（≤640px）：首页＝方形头像卡片墙，点卡片进图鉴 ---------- */
 @media (max-width:640px){
   .wrap{padding:0 10px 40px;max-width:none}
-  /* 顶部工具栏：单行、可横向滑动、吸顶 */
-  header{position:sticky;top:0;z-index:60;margin:0 -10px 10px;padding:7px 10px;gap:6px;
+  /* 顶部工具栏：单行、可横向滑动、吸顶。2026-11-26 新增「更新体系」后按钮多一个，
+     手机端内边距收到 8px、间距 5px，390 宽仍能一行放下全部按钮＋主题键。 */
+  header{position:sticky;top:0;z-index:60;margin:0 -10px 10px;padding:7px 10px;gap:5px;
     flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;background:var(--bg);
     border-bottom:1px solid var(--line-soft);scrollbar-width:none}
   header::-webkit-scrollbar{display:none}
   header h1{display:none}
   header .build,header .sp,header .hsep{display:none}
-  header .hgroup{flex:0 0 auto;gap:6px}
-  header .btn{flex:0 0 auto;padding:5px 10px;font-size:12px}
+  header .hgroup{flex:0 0 auto;gap:5px}
+  header .btn{flex:0 0 auto;padding:5px 8px;font-size:12px}
   header .themebtn{flex:0 0 auto;width:30px;padding:4px 0}
   /* 列表页：搜索 / 筛选行吸在工具栏下方 */
   .picker{position:static;padding:12px}
@@ -820,16 +886,6 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
   /* 两页导航：列表页 / 图鉴页 */
   body[data-mview="list"] main{display:none}
   body[data-mview="detail"] .picker{display:none}
-  body[data-mview="detail"] header{display:none}
-  .mbar{display:none}
-  body[data-mview="detail"] .mbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:8px;
-    margin:0 -10px 10px;padding:6px 10px;background:var(--bg);border-bottom:1px solid var(--line-soft)}
-  .mbar-back{flex:none;width:34px;height:34px;border:1px solid var(--line-strong);background:var(--field);
-    border-radius:10px;font-size:20px;line-height:1;color:var(--text);cursor:pointer}
-  .mbar-back:active{background:var(--surface-3)}
-  .mbar-title{flex:1 1 auto;min-width:0;font-size:14px;font-weight:650;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .mbar .btn{flex:none;padding:5px 10px;font-size:12px}
   /* 图鉴内容在手机上收窄留白 */
   .card{padding:12px;border-radius:12px}
   main{gap:12px}
@@ -839,12 +895,7 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
 </style>
 </head>
 <body data-mview="list">
-<div class="mbar" id="mBar">
-  <button class="mbar-back" id="mBack" type="button" aria-label="返回列表" title="返回列表">‹</button>
-  <span class="mbar-title" id="mBarTitle"></span>
-  <button class="btn" id="mEdit" type="button">编辑</button>
-  <button class="btn" id="mSys" type="button">体系</button>
-</div>
+<button class="mback" id="mBackFloat" type="button" aria-label="返回列表">‹ 列表</button>
 <div class="wrap">
 <header>
   <h1>赛尔号巅峰 PvP · 精灵与体系</h1>
@@ -856,7 +907,9 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
   </div>
   <span class="hsep" aria-hidden="true"></span>
   <div class="hgroup">
-    <button class="btn primary" id="btnPullAll">全量拉取</button>
+    <button class="btn primary" id="btnPullAll">精灵拉取</button>
+    <button class="btn" id="btnSysSync" type="button"
+      title="从 GitHub 拉取体系文件并写入 references/systems：首次点会弹一次目录选择（选程序旁边的 systems 文件夹），之后自动复用；同名的保留本机文件">更新体系</button>
     <button class="btn primary" id="btnNote" type="button" aria-pressed="true"
       title="显示 / 隐藏图鉴里的备注">备注</button>
   </div>
@@ -908,10 +961,8 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
       <span class="libcount" id="libCount">—</span>
       <span class="libopts">
         <label class="libonly"><input type="checkbox" id="libOnly"> <span id="libOnlyText">只看未添加</span></label>
-        <label class="libonly">序号<select id="libSort">
-          <option value="asc">正序</option>
-          <option value="desc">倒序</option>
-        </select></label>
+        <button class="libonly libsort" id="libSort" type="button"
+          title="点一下切换正序／倒序（默认倒序，序号大的在前）">序号 ↓</button>
       </span>
     </div>
     <div class="libresults" id="libResults"></div>
@@ -922,22 +973,20 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
 
 <div class="modal" id="editModal" role="dialog" aria-modal="true">
   <div class="box editbox">
-    <button class="xclose" id="editX" type="button" aria-label="关闭">×</button>
+    <button class="xclose" id="editX" type="button" aria-label="关闭并保存" title="关闭并自动保存">×</button>
     <h3 id="editTitle">编辑精灵</h3>
+    <div class="editsub">改动自动保存，点右上角 × 关闭</div>
     <div id="fields"></div>
     <div class="err" id="editErr"></div>
     <div class="actions"><button class="btn" id="btnDelSpirit" type="button">删除精灵</button></div>
-    <div class="foot">
-      <button class="btn" id="editClose" type="button">关闭</button>
-      <button class="btn primary" id="editSave" type="button">保存到本机</button>
-    </div>
   </div>
 </div>
 
 <div class="modal" id="sysModal" role="dialog" aria-modal="true">
   <div class="box sysbox">
     <button class="xclose" id="sysX" type="button" aria-label="关闭">×</button>
-    <h3>体系管理</h3>
+    <h3>体系管理<span class="dircount" id="dirCount" role="button" tabindex="0"
+      title="references/systems 目录里的实际文件数（不是页面内联数）；未授权时点一下授权并读取">目录未授权</span></h3>
     <div class="sysmeta">
       <div><label class="fl">体系名称</label><input type="text" id="sysName" maxlength="60" placeholder="名称"></div>
       <div><label class="fl">载体 / 一句话定位</label><input type="text" id="sysCarrier" maxlength="200" placeholder=""></div>
@@ -961,6 +1010,7 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
             <div id="sysSkills"></div>
             <div id="sysEdgeLabels"></div>
             <div id="sysNotes"></div>
+            <div id="sysTerms"></div>
           </div>
           <div class="linkhint" id="linkHint" hidden>点另一张卡完成连线</div>
           <div class="canvashint" id="sysHint">＋</div>
@@ -974,12 +1024,11 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="6.9" cy="6.9" r="4.3"/><path d="M10.1 10.1 13.6 13.6" stroke-linecap="round"/><path d="M4.9 6.9h4M6.9 4.9v4" stroke-linecap="round"/></svg>
           </button>
           <button class="zbtn zfit" type="button" data-z="fit" title="缩放到适合画布">适应</button>
+          <button class="zbtn zterm" id="sysAddTerm" type="button" title="把专属名词放成卡片">＋名词</button>
         </div>
       </div>
     </div>
     <div class="sysfoot">
-      <label class="fl">体系正文（可选）</label>
-      <textarea id="sysArticle" maxlength="2000" placeholder="正文（可选）"></textarea>
       <div class="err" id="sysErr"></div>
     </div>
     <div class="foot">
@@ -995,9 +1044,9 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
       <button class="btn primary" id="sysSave" type="button">创建体系</button>
     </div>
     <div class="edgemenu" id="edgeMenu" hidden>
-      <button type="button" data-act="edit">编辑连线备注</button>
-      <button type="button" data-act="color">设置连线颜色</button>
-      <button type="button" data-act="del" class="danger">删除这条连线</button>
+      <button type="button" data-act="edit">备注</button>
+      <button type="button" data-act="color">颜色</button>
+      <button type="button" data-act="del" class="danger">删除</button>
     </div>
     <div class="edgemenu colormenu" id="edgeColor" hidden>
       <div class="cmhead">这条连线的颜色</div>
@@ -1005,18 +1054,23 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
       <label class="cmcustom">自定义<input type="color" id="edgeColorInput" aria-label="自定义连线颜色"></label>
     </div>
     <div class="edgemenu" id="noteMenu" hidden>
-      <button type="button" data-act="edit">编辑备注文本</button>
-      <button type="button" data-act="link">连线到另一张卡</button>
-      <button type="button" data-act="del" class="danger">删除备注文本</button>
+      <button type="button" data-act="edit">编辑</button>
+      <button type="button" data-act="link">连线</button>
+      <button type="button" data-act="del" class="danger">删除</button>
+    </div>
+    <div class="edgemenu" id="termMenu" hidden>
+      <button type="button" data-act="link">连线</button>
+      <button type="button" data-act="del" class="danger">删除</button>
     </div>
     <div class="edgemenu" id="nodeMenu" hidden>
-      <button type="button" data-act="link">连线到另一只精灵</button>
-      <button type="button" data-act="skill">添加该精灵技能</button>
-      <button type="button" data-act="del" class="danger">删除这只精灵</button>
+      <button type="button" data-act="link">连线</button>
+      <button type="button" data-act="skill">技能</button>
+      <button type="button" data-act="term">专属名词</button>
+      <button type="button" data-act="del" class="danger">删除</button>
     </div>
     <div class="edgemenu" id="skMenu" hidden>
-      <button type="button" data-act="link">连线到另一张卡</button>
-      <button type="button" data-act="del" class="danger">删除这张技能卡</button>
+      <button type="button" data-act="link">连线</button>
+      <button type="button" data-act="del" class="danger">删除</button>
     </div>
     <div class="edgeedit" id="edgeEdit" hidden>
       <label class="fl">连线备注（可留空，最多 800 字）</label>
@@ -1033,13 +1087,15 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
   <div class="box skillbox">
     <button class="xclose" id="skillX" type="button" aria-label="关闭">×</button>
     <h3 id="skillTitle">添加技能</h3>
+    <label class="skonly"><input type="checkbox" id="skillOnlyKey"> 只看重点技能
+      <span class="muted" id="skillOnlyHint"></span></label>
     <div class="skillpick" id="skillList"></div>
     <div class="foot"><button class="btn" id="skillCloseBtn" type="button">关闭</button></div>
   </div>
 </div>
 
 <div class="edgemenu" id="sysCtxMenu" hidden>
-  <button type="button" data-act="edit">编辑这个体系</button>
+  <button type="button" data-act="edit">编辑</button>
 </div>
 
 <div class="fpanel" id="filterPanel" hidden>
@@ -1098,6 +1154,12 @@ const EDGE_NOTE_MAX = (SCHEMA.limits && typeof SCHEMA.limits.edge_note_max === "
 const CANVAS_CFG = SYS_CFG.canvas || {};
 const cnum = (key, dflt) => (typeof CANVAS_CFG[key] === "number" ? CANVAS_CFG[key] : dflt);
 const NOTE_TEXT_MAX = cnum("note_text_max", 300);
+const NODES_MAX = cnum("nodes_max", 24);
+const NOTES_MAX = cnum("notes_max", 24);
+const SKILLS_MAX = cnum("skills_max", 24);
+const SKILL_LINKS_MAX = cnum("skill_links_max", 48);
+const NOTE_LINKS_MAX = cnum("note_links_max", 48);
+const TERMS_MAX = cnum("terms_max", 12);
 const COORD_MAX = cnum("coord_max", 4000);
 const SEARCH_ROWS_MAX = 40;      // 左侧精灵搜索结果上限（纯 UI，不进数据层）
 // 2026-11-12 清空全部精灵/体系后换一代存储键，避免旧 localStorage 把数据补回来。
@@ -1117,7 +1179,7 @@ const LIB_MAP = new Map(LIBRARY.map(x => [Number(x.id), x]));
 // 内置库的序号快照：拉取时新出现的序号在选择器里标「新」。
 const PULL_BASE_IDS = new Set(LIBRARY.map(x => Number(x.id)));
 const LIB_PAGE = 80, LIB_STEP = 120;
-let libLimit = LIB_PAGE, libOnly = false, libSort = "asc";
+let libLimit = LIB_PAGE, libOnly = false, libSort = "desc";   // 默认倒序：新序号在前
 let libraryAdds = (() => {
   const v = loadJSON(LIB_KEY);
   return Array.isArray(v) ? v.map(Number) : LIB_ADDS_BASE.slice();
@@ -1305,7 +1367,7 @@ function closeLibrary(){
    true ＝只包含该属性：属性集合必须与所选完全一致（选 1 个＝纯属性，选 2 个＝恰好这两属性）。 */
 const ATTR_STRICT_KEY = EDIT_KEY + "_attr_strict";
 /* 顶部「备注」开关：控制图鉴里是否显示备注块。默认开；亮色＝白底常规按钮，
-   暗色跟随主题（.btn 用 --field），开启态复用 .btn.primary 的蓝色，与「全量拉取」一致。 */
+   暗色跟随主题（.btn 用 --field），开启态复用 .btn.primary 的蓝色，与「精灵拉取」一致。 */
 const NOTE_SHOW_KEY = EDIT_KEY + "_shownote";
 let showNote = (() => {
   try { return localStorage.getItem(NOTE_SHOW_KEY) !== "0"; } catch(e){ return true; }
@@ -1584,6 +1646,7 @@ function soulClean(t){
   return String(t || "")
     .replace(/\[sprite[^\]]*\]/g, "")   // 图标占位不参与正文，删掉而不是留「·」
     .replace(/\[color=[^\]]*\]|\[\/color\]/g, "")
+    .replace(/[（(]\s*\d+\s*[)）]/g, "")  // SeerAPI analyze 的术语锚点 id（涂蝶的「(329)」＝术语表「回合结束后」）
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/[{}]/g, "")
     .replace(/\|/g, "\n")          // 库内魂印用 | 分段，显示成换行而不是竖线
@@ -1655,22 +1718,52 @@ function cycleTermMode(){
   try { localStorage.setItem("seer.termMode", termMode); } catch (e) {}
   renderHero();          // 切档即整段重列该档全部释义，不需要逐词点开
 }
-/* 当前档在魂印里命中的全部名词，按首次出现顺序（同词只算一次）。 */
-function termHits(text){
-  const plain = soulClean(text), re = TERM_MODE_RE[renderMode];
+/* 技能里可以算进「这只精灵」的名词文本——只有**专属名词档**才扫，且只扫技能效果正文。
+   2026-12-02：以前只扫魂印正文，「红幕／黄幕／蓝幕」只在第五技能效果里出现（涂蝶），
+   释义块整段消失，所以把技能文本补进来。
+   2026-12-03 二修（用户反馈「通用解释混入过多不属于对应精灵的解释」）：
+     ① 技能名不参与匹配——「战意」「轮回」「能量」这类名字会和别家机制撞词
+        （圣甲·盖亚有个普通强化技能就叫「战意」，于是挂上了别人的站意机制）；
+     ② 只有专属名词（ex）扫技能。通用效果／时点名词只认魂印正文，否则一只精灵
+        十几个技能会把烧伤／冻伤／中毒／睡眠… 全带进来，和它的魂印毫无关系。 */
+function skillTermText(n){
+  if(renderMode !== "ex") return "";
+  return (skillsOf(n) || []).map(s => s.e).filter(Boolean).join("\n");
+}
+/* 当前档命中的全部名词：魂印正文（+ 专属档的技能效果），再按释义里点名的同族词补齐。
+   按首次出现顺序，同词只算一次。 */
+function termHits(text, extras){
+  const re = TERM_MODE_RE[renderMode];
   if(!re) return [];
-  const out = [], seen = new Set(), rx = new RegExp(re.source, "g");
-  let m;
-  while((m = rx.exec(plain)) !== null){
-    const name = m[1] || m[0];
-    if(seen.has(name) || !TERM_DATA[name]) continue;
-    seen.add(name); out.push(name);
-  }
+  const out = [], seen = new Set();
+  const scan = src => {
+    if(!src) return;
+    const rx = new RegExp(re.source, "g");
+    let m;
+    while((m = rx.exec(soulClean(src))) !== null){
+      const name = m[1] || m[0];
+      if(seen.has(name) || !TERM_DATA[name]) continue;
+      seen.add(name); out.push(name);
+    }
+  };
+  scan(text);
+  const extraList = Array.isArray(extras) ? extras : (extras ? [extras] : []);
+  extraList.forEach(scan);
+  // 同族补齐：只补**释义里逐字点名**的同族词（「幕」的释义写着白幕／红幕／蓝幕／黄幕／黑幕），
+  // 且只在专属档生效。不要按「后缀相同」补——那会把别家的「谧夜之幕」也拉进来。
+  if(renderMode === "ex") out.slice().forEach(k => {
+    const desc = String((TERM_DATA[k] || [])[0] || "");
+    Object.keys(TERM_DATA).forEach(t2 => {
+      if(seen.has(t2) || t2.length <= k.length) return;
+      if((TERM_DATA[t2][2] || "ex") !== "ex") return;
+      if(desc.includes(t2)){ seen.add(t2); out.push(t2); }
+    });
+  });
   return out;
 }
 /* 魂印下方直接平铺全部释义：名称 + 类别 + 来源 + 释义，跟随档位自动换。 */
-function termListHtml(text){
-  const names = termHits(text);
+function termListHtml(text, extras){
+  const names = termHits(text, extras);
   if(!names.length) return `<div class="termnone">本魂印无${esc(MODE_META[renderMode].name)}</div>`;
   const rows = names.map(name => {
     const row = TERM_DATA[name], cat = MODE_META[row[2]] ? row[2] : "ex";
@@ -2113,7 +2206,7 @@ function renderHero(){
         <div class="soul">${soulBlockHtml(soul)}</div>
         <button type="button" class="soultoggle" id="soulToggle" hidden>展开全文</button>
         <div class="dialrow">${dialHtml()}</div>
-        <div id="termSlot">${termListHtml(soul)}</div>
+        <div id="termSlot">${termListHtml(soul, skillTermText(n))}</div>
       </div>
     </div>
     ${noteText && showNote ? `<div class="noteblock"><div class="soulhead"><h4 class="sub">备注</h4></div>
@@ -2208,9 +2301,15 @@ function graphLayout(ids, canvas, extra){
   });
   const rawExtra = (extra || []).map(scaled);
   const rawNotes = ((canvas && Array.isArray(canvas.notes)) ? canvas.notes : []).map(scaled);
+  // 2026-12-01：名词卡也必须走同一套「等比缩放 + 平移」，否则图鉴里卡片留在原始坐标、
+  // 节点却被缩放过，几何关系就和编辑器对不上了。
+  const rawTerms = ((canvas && Array.isArray(canvas.terms)) ? canvas.terms : [])
+    .filter(r => r && r.t).map(scaled);
   // 整体平移到留白起点（平移不改变任何两点之间的相对位置）。
-  const xs = pts.map(p => p.x).concat(rawExtra.map(e => e.x), rawNotes.map(n => n.x));
-  const ys = pts.map(p => p.y).concat(rawExtra.map(e => e.y), rawNotes.map(n => n.y));
+  const xs = pts.map(p => p.x).concat(rawExtra.map(e => e.x), rawNotes.map(n => n.x),
+    rawTerms.map(r => r.x));
+  const ys = pts.map(p => p.y).concat(rawExtra.map(e => e.y), rawNotes.map(n => n.y),
+    rawTerms.map(r => r.y));
   const bx = xs.length ? Math.min(...xs) : 0;
   const by = ys.length ? Math.min(...ys) : 0;
   const dx = GEO.origin - bx, dy = GEO.origin - by;
@@ -2220,7 +2319,8 @@ function graphLayout(ids, canvas, extra){
     pts.push({id, x:GEO.origin + (i%4)*GEO.gap, y:maxY + GEO.gap + Math.floor(i/4)*GEO.gap});
   });
   const moved = (e) => Object.assign({}, e, {x: e.x + dx, y: e.y + dy});
-  return {pts, extra: rawExtra.map(moved), notes: rawNotes.map(moved)};
+  return {pts, extra: rawExtra.map(moved), notes: rawNotes.map(moved),
+    terms: rawTerms.map(moved)};
 }
 /* 连线备注标签：全文换行，并避开其它标签与精灵卡片，避免互相重叠/遮挡。 */
 function layoutEdgeLabels(items, nodeRects){
@@ -2411,6 +2511,9 @@ function graphView(ids, edges, canvas, key){
   const SK_W = GEO.skW, SK_H = GEO.skH;
   const byKey = new Map(skillPos.map(s => [s.key, s]));
   const notePos = new Map(((layout && layout.notes) || []).map(n => [String(n.id), n]));
+  // 名词卡：用布局后的坐标（与节点同一套缩放/平移），连线端点也取它
+  const termRows = (layout && Array.isArray(layout.terms)) ? layout.terms : [];
+  const termPos = new Map(termRows.map(r => [String(r.t), {x: Number(r.x) || 0, y: Number(r.y) || 0}]));
   const noteSize = measureNotes(layout.notes || []);
   const skPet = new Map(skillPos.map(s => [s.key, String(s.pet)]));
   const skPetOf = k => skPet.get(String(k));
@@ -2422,7 +2525,12 @@ function graphView(ids, edges, canvas, key){
     const sk = byKey.get(String(k));
     if(sk) return ((resolveSkill(sk) || {}).n) || sk.name || "技能";
     const nt = notePos.get(String(k));
-    return nt ? "备注文本：" + short(String(nt.text || ""), 12) : String(k);
+    if(nt) return "备注文本：" + short(String(nt.text || ""), 12);
+    if(String(k).startsWith(TERM_KEY_PREFIX)){
+      const tn = String(k).slice(TERM_KEY_PREFIX.length);
+      if(termPos.has(tn)) return "名词：" + tn;
+    }
+    return String(k);
   };
   const endOf = k => {
     const pet = byId.get(String(k));
@@ -2430,9 +2538,17 @@ function graphView(ids, edges, canvas, key){
     const sk = byKey.get(String(k));
     if(sk) return {x: sk.x + SK_W/2, y: sk.y + SK_H/2, w: SK_W, h: SK_H};
     const nt = notePos.get(String(k));
-    if(!nt) return null;
-    const sz = noteSize.get(String(k)) || {w: GEO.noteW, h: GEO.noteH};
-    return {x: (Number(nt.x) || 0) + sz.w/2, y: (Number(nt.y) || 0) + sz.h/2, w: sz.w, h: sz.h};
+    if(nt){
+      const sz = noteSize.get(String(k)) || {w: GEO.noteW, h: GEO.noteH};
+      return {x: (Number(nt.x) || 0) + sz.w/2, y: (Number(nt.y) || 0) + sz.h/2, w: sz.w, h: sz.h};
+    }
+    if(String(k).startsWith(TERM_KEY_PREFIX)){
+      const tp = termPos.get(String(k).slice(TERM_KEY_PREFIX.length));
+      if(!tp) return null;
+      const th = termCardEstHeight((TERM_DATA[String(k).slice(TERM_KEY_PREFIX.length)] || [])[0], true);
+      return {x: tp.x + TERM_CARD_W/2, y: tp.y + th/2, w: TERM_CARD_W, h: th};
+    }
+    return null;
   };
   edgeModels(edges, endOf, skPetOf).forEach(m => {
     const {e, seg} = m;
@@ -2468,6 +2584,18 @@ function graphView(ids, edges, canvas, key){
         label: endName(e.a) + " → " + endName(e.b)});
     });
   });
+  // 名词卡连线：canvas.term_links（编辑器里名词卡可当端点）
+  const termLinks = (canvas && Array.isArray(canvas.term_links)) ? canvas.term_links : [];
+  termLinks.forEach(pair => {
+    if(!Array.isArray(pair) || pair.length !== 2) return;
+    edgeModels([{a: pair[0], b: pair[1]}], endOf, skPetOf).forEach(m => {
+      const {e, seg} = m;
+      lines.push(`<line class="gterm"${edgeStyleAttr(colorOf(e.a, e.b), "term")} x1="${seg.sx}" y1="${seg.sy}" x2="${seg.ex}" y2="${seg.ey}"></line>`);
+      const tmNote = linkNoteOf(e.a, e.b);
+      if(tmNote) labelItems.push({x: seg.mx, y: seg.my - 12, text: tmNote,
+        label: endName(e.a) + " → " + endName(e.b)});
+    });
+  });
   const linkedNoteIds = new Set();
   noteLinks.forEach(l => {
     if(!l) return;
@@ -2491,18 +2619,24 @@ function graphView(ids, edges, canvas, key){
   // 备注文本跟着节点一起缩放/平移（否则图鉴里的位置会和编辑器差一个位移）
   const noteRows = layout.notes || [];
   const noteCards = noteRows.map(x => `<div class="cnote" style="left:${Number(x.x)||0}px;top:${Number(x.y)||0}px">${esc(String(x.text||""))}</div>`).join("");
+  // 专属名词卡：只读回放，位置沿用 canvas.terms
+  const termCards = termRows.map(r =>
+    termCardHtml({t: String(r.t), x: Number(r.x)||0, y: Number(r.y)||0}, false)).join("");
   const W = Math.max(360, ...pos.map(p2 => p2.x + GEO.nodeW + 26), ...labelPos.map(r => r.x + r.w/2 + GEO.labelPad),
     ...noteRows.map(n => (Number(n.x)||0) + GEO.noteW + 20),
+    ...termRows.map(r => (Number(r.x)||0) + TERM_CARD_W + 22),
     ...skillPos.map(s => s.x + SK_W + 20));
   const H = Math.max(230, ...pos.map(p2 => p2.y + GEO.nodeH + 46), ...labelPos.map(r => r.y + r.h/2 + GEO.labelPad),
     ...noteRows.map(n => (Number(n.y)||0) + 90),
+    ...termRows.map(r => (Number(r.y)||0)
+      + termCardEstHeight((TERM_DATA[String(r.t)] || [])[0], true) + 12),
     ...skillPos.map(s => s.y + SK_H + 20));
   const cards = pos.map(p => graphCard(nodeOf(p.id), p.x, p.y)).join("")
     + skillPos.map(s => skillCardHtml(s, "skcard in-graph")).join("");
   return `<div class="gbox" data-gkey="${esc(key || "")}">
     <div class="gwrap"><div class="ginner" style="width:${W}px;height:${H}px">
       <svg class="gsvg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${lines.join("")}</svg>
-      ${cards}${labels.join("")}${noteCards}
+      ${cards}${labels.join("")}${noteCards}${termCards}
     </div></div>
     ${zoomBarHtml()}
   </div>`;
@@ -2525,12 +2659,9 @@ function renderSystems(){
     const uniq = [...new Set(ids)].filter(id => nodeOf(String(id)));
     parts.push(`<div class="gseg" data-sys-key="${esc(s.key)}" title="右键编辑这个体系">
       <div class="ghead"><b>${esc(s.name)}</b>
-        <span>${esc(short(s.chain_status||"链路未分级",18))}</span>
         ${s.carrier?`<span>${esc(short(s.carrier,44))}</span>`:""}
       </div>
       ${uniq.length ? graphView(uniq, edges, s.canvas, s.key) : `<div class="empty">成员未进入总表。</div>`}
-      <details class="garticle"><summary>体系正文</summary>
-        <div class="gbody">${esc(String(s.body||"").trim() || "暂无正文")}</div></details>
     </div>`);
   });
   box.innerHTML = parts.join("");
@@ -2626,7 +2757,7 @@ function select(k, push){
 }
 
 /* ---------- editor ---------- */
-const EDIT_FIELDS = ["rating","roles","key_skills","note","play"];
+const EDIT_FIELDS = ["roles","key_skills","rating","note","play"];
 const EDIT_FIELD_SET = new Set(EDIT_FIELDS);
 function termEntries(spec){
   const v = spec.terms === "systems"
@@ -2681,12 +2812,33 @@ function chipEditor(spec, cur, entries){
     <div class="chipmenu" hidden><input type="text" class="chipq" placeholder="搜索…"><div class="chipopts">${opts||'<div class="empty" style="padding:4px">无可选项</div>'}</div></div>
   </div>`;
 }
+/* 重点技能：全部技能平铺成勾选清单（默认就显示全部，无需再点「＋」翻菜单） */
+function keySkillsEditor(n, cur){
+  const rows = orderedSkills(n), set = new Set((cur||[]).map(String));
+  const list = rows.map(r => {
+    const checked = set.has(String(r.n));
+    return `<label class="skrow${checked ? " on" : ""}" data-name="${esc(r.n)}">
+      <input type="checkbox" value="${esc(r.n)}"${checked ? " checked" : ""}>
+      <span class="skmain"><span class="sktop"><span class="skn">${esc(r.n)}</span>
+        ${r.f ? `<em class="skf">第五</em>` : ""}
+        ${skillAttrChipHtml(r, {small: true})}
+        ${Number(r.p) > 0 ? `<em class="sktag">威力 ${esc(String(r.p))}</em>` : ""}
+        ${r.pr !== null && r.pr !== undefined && r.pr !== "" && Number.isFinite(Number(r.pr))
+          ? `<em class="sktag${Number(r.pr) > 0 ? " skpr" : ""}">先制+${esc(String(r.pr))}</em>` : ""}</span>
+      <small>${esc(r.e || "（无效果描述）")}</small></span></label>`;
+  }).join("") || `<div class="empty" style="padding:6px">这只精灵没有技能数据</div>`;
+  return `<div class="skpick" data-key="key_skills">
+    <div class="skpick-bar"><span class="skpick-count">已选 ${set.size} / ${rows.length}</span></div>
+    <div class="skpick-list">${list}</div></div>`;
+}
 function openEditor(){
   const n = effective(state.sel); if(!n) return;
   $("editTitle").textContent = "编辑 " + n.name;
   $("editErr").textContent = "";
   const box = $("fields");
-  box.innerHTML = FIELDS.filter(f => EDIT_FIELD_SET.has(f.key)).map(spec => {
+  const ordered = FIELDS.filter(f => EDIT_FIELD_SET.has(f.key))
+    .slice().sort((a, b) => EDIT_FIELDS.indexOf(a.key) - EDIT_FIELDS.indexOf(b.key));
+  box.innerHTML = ordered.map(spec => {
     // 定位：数据在 classes / roles 两个字段，界面合成一组显示
     const val = spec.type === "roles" ? roleTagsOf(n) : n[spec.key];
     let ctrl = "";
@@ -2695,8 +2847,8 @@ function openEditor(){
     }else if(spec.type === "multi_enum"){
       ctrl = chipEditor(spec, Array.isArray(val)?val:[], termEntries(spec));
     }else if(spec.uitype === "skills"){
-      // 重点技能候选与图鉴同一套顺序（重点/第五在前，同档倒序），别再直接用源顺序
-      ctrl = chipEditor(spec, Array.isArray(val)?val:[], orderedSkills(n).map(x=>[x.n, x.e||""]));
+      // 重点技能：与图鉴同一套排序（重点/第五在前），但改成内联勾选清单
+      ctrl = keySkillsEditor(n, Array.isArray(val)?val:[]);
     }else if(spec.type === "textarea" || spec.type === "lines"){
       const cur = Array.isArray(val) ? val.join("\n") : String(val||"");
       // 长文本字段给更高的编辑区（schema 里 tall:true 的字段优先，兼容旧写法的 play）
@@ -2707,6 +2859,19 @@ function openEditor(){
     }
     return `<div class="frow"><label class="fl">${esc(spec.label)}</label>${ctrl}</div>`;
   }).join("");
+  // 重点技能清单：筛选 + 已选计数 + 选中高亮
+  const pick = box.querySelector(".skpick");
+  if(pick){
+    const cnt = pick.querySelector(".skpick-count");
+    const rows = () => Array.from(pick.querySelectorAll(".skrow"));
+    const upd = () => {
+      const all = rows(), on = all.filter(r => r.querySelector("input").checked);
+      if(cnt) cnt.textContent = "已选 " + on.length + " / " + all.length;
+      all.forEach(r => r.classList.toggle("on", r.querySelector("input").checked));
+    };
+    pick.addEventListener("change", upd);
+    upd();
+  }
   const own = systemsContaining(state.sel);
   box.insertAdjacentHTML("beforeend", `<div class="frow"><label class="fl">所属体系</label>
     <div class="readonly">${own.length ? own.map(x => `<span class="chip b">${esc(x.name)}</span>`).join("")
@@ -2714,7 +2879,14 @@ function openEditor(){
   $("btnDelSpirit").textContent = isDeleted(n.k) ? "恢复精灵" : "删除精灵";
   $("editModal").classList.add("on");
 }
-function closeEditor(){ $("editModal").classList.remove("on"); }
+/* 关闭即保存：× / ESC / 点遮罩 都走这里；校验不过就不关，错误留在面板底部 */
+function closeEditor(autoSave){
+  if(autoSave !== false && $("editModal").classList.contains("on")){
+    if(!commitEditor()) return;
+    renderAll();
+  }
+  $("editModal").classList.remove("on");
+}
 function collectEditor(){
   const n = effective(state.sel) || {};
   const out = {};
@@ -2727,7 +2899,10 @@ function collectEditor(){
       return;
     }
     if(!EDIT_FIELD_SET.has(key)){ out[key] = n[key] !== undefined ? n[key] : (spec.type==="multi_enum"||spec.type==="lines"?[]:""); return; }
-    if(spec.type === "multi_enum" || spec.uitype === "skills"){
+    if(spec.uitype === "skills"){
+      out[key] = Array.from(document.querySelectorAll(`#fields .skpick[data-key="${key}"] input[type=checkbox]`))
+        .filter(x => x.checked).map(x => x.value);
+    }else if(spec.type === "multi_enum"){
       out[key] = Array.from(document.querySelectorAll(`#fields .chipeditor[data-key="${key}"] .echip`)).map(x=>x.getAttribute("data-v"));
     }else{
       const el = document.querySelector(`#fields [data-f="${key}"]`);
@@ -2738,8 +2913,8 @@ function collectEditor(){
   delete out.system_keys;      // 所属体系只读派生，不把手工勾选结果写回补丁
   return out;
 }
-function saveEditor(){
-  const n = nodeOf(state.sel); if(!n) return;
+function commitEditor(){
+  const n = nodeOf(state.sel); if(!n) return false;
   const v = collectEditor();
   const spec = FIELDS.find(f => f.key === "roles") || {};
   const lim = SCHEMA.limits || {};
@@ -2748,18 +2923,19 @@ function saveEditor(){
   const ownLen = spec.custom_len != null ? spec.custom_len : (lim.role_custom_len || 20);
   const maxCls = roleLimit("class_max", 3);
   const total = roleTagsOf({classes: v.classes, roles: v.roles}).length;
-  if(total > maxAll){ $("editErr").textContent = "定位最多 " + maxAll + " 个"; return; }
-  if((v.classes || []).length > maxCls){ $("editErr").textContent = "定位分类最多 " + maxCls + " 个"; return; }
-  if((v.roles || []).length > maxOwn){ $("editErr").textContent = "特色最多 " + maxOwn + " 条"; return; }
+  if(total > maxAll){ $("editErr").textContent = "定位最多 " + maxAll + " 个"; return false; }
+  if((v.classes || []).length > maxCls){ $("editErr").textContent = "定位分类最多 " + maxCls + " 个"; return false; }
+  if((v.roles || []).length > maxOwn){ $("editErr").textContent = "特色最多 " + maxOwn + " 条"; return false; }
   const tooLong = (v.roles || []).find(x => String(x).length > ownLen);
-  if(tooLong){ $("editErr").textContent = "特色「" + tooLong + "」超过 " + ownLen + " 字"; return; }
-  edits[state.sel] = v;
-  saveEdits(); renderAll(); closeEditor();
+  if(tooLong){ $("editErr").textContent = "特色「" + tooLong + "」超过 " + ownLen + " 字"; return false; }
+  const prev = edits[state.sel];
+  if(!prev || JSON.stringify(prev) !== JSON.stringify(v)){ edits[state.sel] = v; saveEdits(); }
+  return true;
 }
 
 /* ---------- systems ---------- */
 let sysEditing = null;
-let graph = {nodes:[], edges:[], notes:[], skills:[]};
+let graph = {nodes:[], edges:[], notes:[], skills:[], terms:[]};
 let linkFrom = null, drag = null, noteDrag = null, pointer = null;
 function sysErr(msg){
   const el=$("sysErr"); if(!el) return;
@@ -2850,7 +3026,217 @@ function skillByKey(k){ return (graph.skills || []).find(x => String(x.key) === 
 /* 备注文本（备注文本）：id 形如 n<base36>，只在 graph.notes 里存在。
    2026-11-17 用户口径：备注文本也能像精灵卡一样当连线端点。 */
 function noteByKey(k){ return (graph.notes || []).find(x => String(x.id) === String(k)) || null; }
+/* ---------- 专属名词卡（2026-11-30）：画布注解，只标注释义，不参与连线 ---------- */
+const TERM_CARD_MAX = TERMS_MAX;
+const TERM_CARD_W = 200;
+// 卡片高度按内容自适应；只读 SVG 先于 DOM 生成，只能按字数估算（12px 字 / 166px 内容宽 ≈ 13 字每行）
+const TERM_FOLD_LINES = 4;
+function termIsLong(desc){ return String(desc || "").length > 70; }   // 超过 4 行才给折叠
+function termCardEstHeight(desc, open){
+  // 实测校准（2026-11-30）：8 字→60px、34 字→96px、236 字→366px，
+  // 即「42px 基础 + 每行 18px」、约 13.2 字一行（12px 字体 / 166px 内容宽）。
+  const n = String(desc || "").length;
+  const lines = Math.max(1, Math.ceil(n / 13.2));
+  const shown = (!open && termIsLong(desc)) ? Math.min(lines, TERM_FOLD_LINES) : lines;
+  return 42 + shown * 18;
+}
+function termCardHtml(row, editable){
+  const info = TERM_DATA[String(row.t)] || [];
+  const desc = String(info[0] || "词典里没有这条释义");
+  const long = termIsLong(desc);
+  // 图鉴是只读的，没有展开按钮 → 直接全文显示，别用省略号糊掉
+  const open = editable ? !!row.open : true;
+  const cls = `cterm${editable ? "" : " ro"}${long && !open ? " clamp" : ""}`;
+  return `<div class="${cls}" data-t="${esc(row.t)}" title="${esc(row.t + "：" + desc)}"
+    style="left:${Number(row.x)||0}px;top:${Number(row.y)||0}px">
+    <b>${esc(row.t)}</b><span>${esc(desc)}</span>
+    ${editable && long ? `<button class="more" type="button">${open ? "收起" : "展开全文"}</button>` : ""}
+    ${editable ? `<button class="tx" type="button" title="删除这张名词卡" aria-label="删除">×</button>` : ""}</div>`;
+}
+function drawTermCards(editable){
+  const box = $("sysTerms");
+  if(!box) return;
+  box.innerHTML = (graph.terms || []).map(r => termCardHtml(r, editable)).join("");
+  if(!editable) return;
+  box.querySelectorAll(".cterm").forEach(el => {
+    const key = el.getAttribute("data-t");
+    const row = (graph.terms || []).find(x => String(x.t) === String(key));
+    if(!row) return;
+    row.h = el.offsetHeight || termCardEstHeight((TERM_DATA[String(row.t)] || [])[0], row.open);
+    el.addEventListener("pointerdown", ev => {
+      if(ev.target.closest(".tx, .more")) return;
+      ev.preventDefault();
+      const p0 = canvasPos(ev);
+      const grabX = p0.x - row.x, grabY = p0.y - row.y;
+      el.classList.add("drag");
+      try{ el.setPointerCapture(ev.pointerId); }catch(e){}
+      const move = e2 => {
+        if(!Number.isFinite(e2.clientX) || !Number.isFinite(e2.clientY)) return;
+        autoScrollCanvas(e2);
+        const p = canvasPos(e2);
+        row.x = Math.max(4, p.x - grabX);
+        row.y = Math.max(4, p.y - grabY);
+        el.style.left = row.x + "px"; el.style.top = row.y + "px";
+        scheduleEdges();      // 舞台按内容撑开 + 连线跟随（16ms 合并）
+      };
+      const up = () => {
+        el.classList.remove("drag");
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", up);
+        drawGraph();
+      };
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", up);
+    });
+    const more = el.querySelector(".more");
+    // 按钮在可拖拽卡片里：不拦 pointerdown 会先进入拖拽，click 就“点不动”了
+    if(more) more.addEventListener("pointerdown", ev => ev.stopPropagation());
+    if(more) more.addEventListener("click", ev => {
+      ev.stopPropagation();
+      row.open = !row.open;
+      drawGraph();               // 高度变了，重算卡片与连线
+    });
+    const del = el.querySelector(".tx");
+    if(del) del.addEventListener("click", ev => {
+      ev.stopPropagation();
+      removeTermCard(key);
+    });
+  });
+}
+/* 这只精灵魂印里出现过的「精灵专属」名词（用原文包含判断，和渲染高亮同一套词表） */
+function termsOfSpirit(petId){
+  const n = nodeOf(String(petId)); if(!n) return [];
+  const text = soulClean(soulOf(n) || "");
+  return Object.keys(TERM_DATA).filter(k =>
+    (TERM_DATA[k][2] || "ex") === "ex" && text.includes(k));
+}
+/* 名词卡默认放在精灵卡右侧，避开已有卡片 */
+function posNearSpirit(petId, termName){
+  const pet = (graph.nodes || []).find(x => String(x.id) === String(petId));
+  if(!pet) return null;
+  const hEst = termCardEstHeight((TERM_DATA[String(termName)] || [])[0], false);
+  const boxes = canvasBoxes();
+  let x = (Number(pet.x) || 0) + GEO.editW + 18;
+  let y = (Number(pet.y) || 0) + ((graph.terms || []).length % 3) * 16;
+  for(let i = 0; i < 10; i++){
+    if(boxFree(x, y, TERM_CARD_W, hEst, boxes)) break;
+    x += 22; y += 28;
+  }
+  return {x: Math.max(8, x), y: Math.max(8, y)};
+}
+function addTermCard(name, at){
+  const t = String(name || "").trim();
+  if(!t) return;
+  graph.terms = graph.terms || [];
+  if(graph.terms.some(r => String(r.t) === t)){ toast("这张名词卡已经在画布上了"); return; }
+  if(graph.terms.length >= TERM_CARD_MAX){ toast("一张体系图最多放 " + TERM_CARD_MAX + " 张名词卡"); return; }
+  const canvas = $("sysCanvas"), n = graph.terms.length;
+  const x = (at && Number.isFinite(at.x)) ? at.x
+    : Math.max(8, (canvas.scrollLeft + canvas.clientWidth / 2) / (sysZoom || 1) - 79 + (n % 4) * 14);
+  const y = (at && Number.isFinite(at.y)) ? at.y
+    : Math.max(8, (canvas.scrollTop + canvas.clientHeight / 2) / (sysZoom || 1) - 30 + (n % 4) * 14);
+  graph.terms.push({t, x, y});
+  drawGraph();
+}
+function renderTermPick(q){
+  const box = $("termPickList");
+  if(!box) return;
+  const kw = String(q || "").trim().toLowerCase();
+  // 指定精灵时：只列「这只精灵魂印里出现过的专属名词」，避免在几十只精灵的词里翻
+  const base = termPickPet ? termsOfSpirit(termPickPet) : Object.keys(TERM_DATA);
+  const names = base
+    .filter(k => (TERM_DATA[k][2] || "ex") === "ex")
+    .filter(k => !kw || k.toLowerCase().includes(kw) ||
+      String((TERM_DATA[k] || [])[0] || "").toLowerCase().includes(kw))
+    .sort((a, b) => a.localeCompare(b, "zh"));
+  box.innerHTML = (names.length ? `<div class="muted" style="font-size:11px;padding:0 2px 4px">共 ${names.length} 条` +
+      (names.length > 200 ? `，显示前 200 条（输入可缩小）` : "") + `</div>` : "") +
+    (names.length ? names.slice(0, 200).map(k =>
+    `<button type="button" class="tp-item" data-term="${esc(k)}">
+      <b>${esc(k)}</b><span>${esc(String((TERM_DATA[k] || [])[0] || "（词典里没有这条释义）"))}</span>
+    </button>`).join("")
+    : `<div class="muted" style="padding:8px">${termPickPet
+        ? "这只精灵的魂印里没有识别到专属名词（也可能还没勾重点/未取回魂印）"
+        : "没有匹配的名词"}</div>`);
+  box.querySelectorAll("[data-term]").forEach(b => {
+    b.addEventListener("pointerdown", e => {
+      pickCarried = false;
+      pickPress = {kind: "term", name: b.getAttribute("data-term"),
+        row: null, x: e.clientX, y: e.clientY, timer: null};
+    });
+    b.addEventListener("click", () => {
+      if(pickCarried){ pickCarried = false; return; }   // 刚才是拖拽，不当作点击
+      const tn = b.getAttribute("data-term");
+      addTermCard(tn, termPickPet ? posNearSpirit(termPickPet, tn) : null);
+      const m = $("termPick"); if(m) m.classList.remove("on");
+    });
+  });
+}
+let termMenuId = null;
+function removeTermCard(name){
+  const tk = termKeyOf(name);
+  graph.terms = (graph.terms || []).filter(t => String(t.t) !== String(name));
+  graph.edges = (graph.edges || []).filter(e => String(e.a) !== tk && String(e.b) !== tk);
+  drawGraph();
+}
+function closeTermMenu(){ termMenuId = null; $("termMenu").hidden = true; }
+/* 所有右键菜单统一收起：开新菜单前先关旧的，避免两个同时挂在画布上 */
+function closeAllMenus(){
+  closeEdgeMenu(); closeNodeMenu(); closeSkMenu(); closeNoteMenu(); closeTermMenu();
+  closeSysCtxMenu(); closeEdgeColor();
+}
+function openTermMenu(name, x, y){
+  closeAllMenus();
+  termMenuId = String(name);
+  const menu = $("termMenu");
+  menu.hidden = false;
+  const w = menu.offsetWidth || 110, h = menu.offsetHeight || 70;
+  menu.style.left = Math.min(x + 8, window.innerWidth - w - 8) + "px";
+  menu.style.top = Math.min(y + 8, window.innerHeight - h - 8) + "px";
+}
+function closeTermPicker(){
+  const m = $("termPick"); if(m) m.classList.remove("on");
+}
+let termPickPet = null;
+function openTermPicker(petId){
+  // 注意：直接 addEventListener("click", openTermPicker) 会把事件对象当 petId 传进来，
+  // 于是按“不存在的精灵”过滤、列表全空。这里只认数字 id。
+  const ok = petId != null && /^\d+$/.test(String(petId));
+  termPickPet = ok ? String(petId) : null;
+  let box = $("termPick");
+  if(!box){
+    box = document.createElement("div");
+    box.className = "modal"; box.id = "termPick";
+    box.innerHTML = `<div class="box" style="width:min(520px,100%);max-height:80vh;overflow:auto">
+      <button class="xclose" type="button" aria-label="关闭">×</button>
+      <h3 style="margin:0 0 10px">添加专属名词卡</h3>
+      <input type="search" id="termPickQ" placeholder="搜索名词，如 天机" style="width:100%;margin-bottom:8px">
+      <div id="termPickList" style="display:flex;flex-direction:column;gap:4px"></div></div>`;
+    document.body.appendChild(box);
+    box.addEventListener("click", e => {
+      if(e.target === box || e.target.closest(".xclose")) box.classList.remove("on");
+    });
+    box.querySelector("#termPickQ").addEventListener("input", e => renderTermPick(e.target.value));
+  }
+  const pet = termPickPet ? nodeOf(termPickPet) : null;
+  const title = box.querySelector("h3");
+  if(title) title.textContent = pet ? ("添加专属名词 · " + pet.name) : "添加专属名词卡";
+  const q = $("termPickQ"); if(q) q.value = "";
+  renderTermPick("");
+  box.classList.add("on");
+  setTimeout(() => { const q2 = $("termPickQ"); if(q2) q2.focus(); }, 30);
+}
 const isNoteKey = k => !!noteByKey(k);
+/* 名词卡端点：key 形如 "T:洞天机"，与技能卡 s:pet:sid、备注 n* 区分开 */
+const TERM_KEY_PREFIX = "T:";
+const termKeyOf = name => TERM_KEY_PREFIX + String(name);
+function termByKey(k){
+  const s = String(k);
+  if(!s.startsWith(TERM_KEY_PREFIX)) return null;
+  const name = s.slice(TERM_KEY_PREFIX.length);
+  return (graph.terms || []).find(x => String(x.t) === name) || null;
+}
+const isTermKey = k => !!termByKey(k);
 function objByKey(k){
   const pet = graph.nodes.find(x => String(x.id) === String(k));
   return pet || skillByKey(k) || noteByKey(k);
@@ -2899,11 +3285,53 @@ function drawGraph(){
     const n = noteByKey(el.getAttribute("data-id")); if(!n) return;
     n.w = el.offsetWidth || GEO.noteW; n.h = el.offsetHeight || GEO.noteH;
   });
+  drawTermCards(true);
   $("sysHint").style.display =
-    (graph.nodes.length || (graph.skills||[]).length || (graph.notes||[]).length) ? "none" : "";
+    (graph.nodes.length || (graph.skills||[]).length || (graph.notes||[]).length ||
+     (graph.terms||[]).length) ? "none" : "";
   drawEdges();
   applySysZoom();
   autoFitSysZoom();
+}
+/* 画布坐标换算：必须计入滚动量与缩放，否则滚过之后落点/连线都会偏 */
+function canvasPos(ev){
+  const c = $("sysCanvas");
+  if(!c) return {x: 0, y: 0};
+  const r = c.getBoundingClientRect(), k = sysZoom || 1;
+  return {x: (ev.clientX - r.left + c.scrollLeft) / k,
+          y: (ev.clientY - r.top + c.scrollTop) / k};
+}
+/* 拖到画布边缘时自动滚动，否则指针停在屏幕边就再也拖不过去 */
+const AUTO_SCROLL_EDGE = (SCHEMA.limits && typeof SCHEMA.limits.autoscroll_edge === "number")
+  ? SCHEMA.limits.autoscroll_edge : 44;
+const AUTO_SCROLL_STEP = (SCHEMA.limits && typeof SCHEMA.limits.autoscroll_step === "number")
+  ? SCHEMA.limits.autoscroll_step : 18;
+function autoScrollCanvas(ev){
+  const c = $("sysCanvas");
+  if(!c) return false;
+  const r = c.getBoundingClientRect(), EDGE = AUTO_SCROLL_EDGE, STEP = AUTO_SCROLL_STEP;
+  let moved = false;
+  if(ev.clientX > r.right - EDGE){ c.scrollLeft += STEP; moved = true; }
+  else if(ev.clientX < r.left + EDGE){ c.scrollLeft -= STEP; moved = true; }
+  if(ev.clientY > r.bottom - EDGE){ c.scrollTop += STEP; moved = true; }
+  else if(ev.clientY < r.top + EDGE){ c.scrollTop -= STEP; moved = true; }
+  return moved;
+}
+/* 拖动时 pointermove 一秒能来上百次，全量 drawEdges 太浪费；16ms 合并一次。
+   不用 requestAnimationFrame：标签页在后台时它会被挂起，线会“卡住不动”。 */
+let edgesTimer = 0, edgesAt = 0;
+function scheduleEdges(){
+  const now = Date.now();
+  if(edgesTimer) return;
+  const wait = Math.max(0, 16 - (now - edgesAt));
+  edgesTimer = setTimeout(() => {
+    edgesTimer = 0; edgesAt = Date.now(); drawEdges();
+  }, wait);
+}
+function flushEdges(){
+  if(edgesTimer){ clearTimeout(edgesTimer); edgesTimer = 0; }
+  edgesAt = Date.now();
+  drawEdges();
 }
 function center(nd){ return {x:nd.x + GEO.editCx, y:nd.y + GEO.editCy}; }
 /* 连线端点：精灵卡用固定尺寸，技能卡用实测尺寸 */
@@ -2913,6 +3341,12 @@ function edgeEnd(k){
     const n = nodeOf(String(pet.id));
     return {x: pet.x + GEO.editCx, y: pet.y + GEO.editCy, w: GEO.editW, h: GEO.editH,
       name: n ? n.name : ("#" + pet.id)};
+  }
+  const tm = termByKey(k);
+  if(tm){
+    const w = TERM_CARD_W;
+    const h = Number(tm.h) || termCardEstHeight((TERM_DATA[String(tm.t)] || [])[0], tm.open);
+    return {x: (Number(tm.x) || 0) + w/2, y: (Number(tm.y) || 0) + h/2, w, h, name: String(tm.t)};
   }
   const sk = skillByKey(k);
   if(sk){
@@ -3009,10 +3443,11 @@ function edgeModels(edges, endsOf, skillPetOf){
     if(!a || !b) return;
     const isSk = isSkillKey(e.a) || isSkillKey(e.b);
     const isNt = isNoteKey(e.a) || isNoteKey(e.b);
+    const isTm = isTermKey(e.a) || isTermKey(e.b);
     const own = isSk && (String(petOf(e.a) ?? "") === String(e.b) ||
                          String(petOf(e.b) ?? "") === String(e.a));
     out.push({i, e, a, b, own,
-      kind: isSk ? "skill" : (isNt ? "note" : "pet"),
+      kind: isSk ? "skill" : (isNt ? "note" : (isTm ? "term" : "pet")),
       seg: edgeSegment(a, b)});
   });
   return out;
@@ -3024,6 +3459,7 @@ function drawEdges(){
     const {i, e, a, b, own, kind, seg} = m;
     // 精灵与「它自己的」技能卡之间用黄线，便于一眼区分技能归属
     const cls = "clink" + (kind === "skill" ? " sk" : "") + (kind === "note" ? " nt" : "")
+      + (kind === "term" ? " tm" : "")
       + (own ? " own" : "");
     const pen = kind;
     parts.push(`<line class="chit" data-i="${i}" x1="${seg.sx}" y1="${seg.sy}" x2="${seg.ex}" y2="${seg.ey}"></line>`);
@@ -3042,7 +3478,10 @@ function drawEdges(){
   const rects = graph.nodes.map(n => ({x:n.x, y:n.y, w:GEO.editW, h:GEO.editH}))
     .concat((graph.skills||[]).map(s => ({x:Number(s.x)||0, y:Number(s.y)||0, w:s.w||GEO.skW, h:s.h||GEO.skH})))
     .concat((graph.notes||[]).filter(n => linkedNoteIds.has(String(n.id)))
-      .map(n => ({x:Number(n.x)||0, y:Number(n.y)||0, w:n.w||GEO.noteW, h:n.h||GEO.noteH})));
+      .map(n => ({x:Number(n.x)||0, y:Number(n.y)||0, w:n.w||GEO.noteW, h:n.h||GEO.noteH})))
+    // 名词卡也算占位，否则连线标签会压到卡片上
+    .concat((graph.terms||[]).map(x => ({x:Number(x.x)||0, y:Number(x.y)||0, w:TERM_CARD_W,
+      h:Number(x.h) || termCardEstHeight((TERM_DATA[String(x.t)] || [])[0])})));
   const labelPos = layoutEdgeLabels(labelItems, rects);
   labelItems.forEach((it, k) => {
     const r = labelPos[k];
@@ -3056,13 +3495,16 @@ function drawEdges(){
   });
   const needH = Math.max(430, ...graph.nodes.map(n => (Number(n.y)||0) + GEO.editH + 24),
     ...(graph.skills||[]).map(s => (Number(s.y)||0) + (s.h||GEO.skH) + 24),
-    ...labelPos.map(r => r.y + r.h/2 + 20), ...(graph.notes||[]).map(n => (Number(n.y)||0) + 80));
+    ...labelPos.map(r => r.y + r.h/2 + 20), ...(graph.notes||[]).map(n => (Number(n.y)||0) + 80),
+    ...(graph.terms||[]).map(x => (Number(x.y)||0)
+      + (Number(x.h) || termCardEstHeight((TERM_DATA[String(x.t)] || [])[0], x.open)) + 18));
   // 舞台按内容撑开（宽高都算），画布本身尺寸固定：内容超出就内部滚动 + 用缩放看全
   const needW = Math.max(canvas.clientWidth || 800,
     ...graph.nodes.map(n => (Number(n.x)||0) + GEO.editW + 12),
     ...(graph.skills||[]).map(s => (Number(s.x)||0) + (s.w||GEO.skW) + 12),
     ...labelPos.map(r => r.x + r.w/2 + 14),
-    ...(graph.notes||[]).map(n => (Number(n.x)||0) + GEO.noteW + 16));
+    ...(graph.notes||[]).map(n => (Number(n.x)||0) + GEO.noteW + 16),
+    ...(graph.terms||[]).map(x => (Number(x.x)||0) + TERM_CARD_W + 18));
   const stage = $("sysStage");
   if(stage){
     stage.style.height = needH + "px";
@@ -3116,31 +3558,32 @@ function saveCanvasNote(){
     const row = graph.notes.find(n => String(n.id) === noteEditCtx.id);
     if(row) row.text = text;
   }else{
+    if((graph.notes||[]).length >= NOTES_MAX){ toast("一张体系图最多 " + NOTES_MAX + " 张备注"); return; }
     graph.notes.push({id:"n"+Date.now().toString(36), x:Math.round(noteEditCtx.x),
       y:Math.round(noteEditCtx.y), text});
   }
   closeCanvasNote(); drawGraph();
 }
 function openNoteMenu(id, x, y){
+  closeAllMenus();
   noteMenuId = String(id);
   const menu = $("noteMenu");
   menu.hidden = false;
-  const w = menu.offsetWidth || 140, h = menu.offsetHeight || 80;
+  const w = menu.offsetWidth || 110, h = menu.offsetHeight || 80;
   menu.style.left = Math.min(x, window.innerWidth - w - 8) + "px";
   menu.style.top = Math.min(y, window.innerHeight - h - 8) + "px";
-  closeNodeMenu(); closeEdgeMenu();
 }
 function closeNoteMenu(){ noteMenuId = null; $("noteMenu").hidden = true; }
 /* 图鉴里右键体系区块：直接打开该体系的编辑器 */
 let sysCtxKey = null;
 function openSysCtxMenu(key, x, y){
+  closeAllMenus();
   sysCtxKey = String(key);
   const menu = $("sysCtxMenu");
   menu.hidden = false;
-  const w = menu.offsetWidth || 150, h = menu.offsetHeight || 40;
+  const w = menu.offsetWidth || 90, h = menu.offsetHeight || 40;
   menu.style.left = Math.min(x, window.innerWidth - w - 8) + "px";
   menu.style.top = Math.min(y, window.innerHeight - h - 8) + "px";
-  closeNodeMenu(); closeEdgeMenu(); closeNoteMenu();
   const b = menu.querySelector("button"); if(b) b.focus();
 }
 function closeSysCtxMenu(){
@@ -3149,12 +3592,14 @@ function closeSysCtxMenu(){
 }
 function addNode(id){
   if(graph.nodes.some(x=>String(x.id)===String(id))) return;
+  if(graph.nodes.length >= NODES_MAX){ toast("一张体系图最多 " + NODES_MAX + " 只精灵"); return; }
   const p = layout(graph.nodes.length);
   graph.nodes.push({id:Number(id), x:p.x, y:p.y});
   drawGraph(); sysResults();
 }
 function addNodeAt(id, x, y){
   if(graph.nodes.some(x=>String(x.id)===String(id))) return;
+  if(graph.nodes.length >= NODES_MAX){ toast("一张体系图最多 " + NODES_MAX + " 只精灵"); return; }
   const canvas = $("sysCanvas");
   graph.nodes.push({id:Number(id),
     x: clamp(x - GEO.editCx, 4, canvas.clientWidth - GEO.editW - 8),
@@ -3175,23 +3620,36 @@ function removeSkill(key){
 }
 function addEdge(a,b){
   if(String(a)===String(b)) return;
-  const norm = k => (isSkillKey(k) || isNoteKey(k)) ? String(k) : Number(k);
+  const norm = k => (isSkillKey(k) || isNoteKey(k) || isTermKey(k)) ? String(k) : Number(k);
   const A = norm(a), B = norm(b);
   const pair = [String(A),String(B)].sort().join("|");
   if(graph.edges.some(e=>[String(e.a),String(e.b)].sort().join("|")===pair)) return;
+  const kind = isTermKey(A)||isTermKey(B) ? "term" : (isNoteKey(A)||isNoteKey(B) ? "note" : "skill");
+  const cap = kind === "term" ? TERMS_MAX : (kind === "note" ? NOTE_LINKS_MAX : SKILL_LINKS_MAX);
+  const used = graph.edges.filter(e => (kind === "term" ? (isTermKey(e.a)||isTermKey(e.b))
+    : kind === "note" ? (isNoteKey(e.a)||isNoteKey(e.b))
+    : (!isTermKey(e.a) && !isTermKey(e.b) && !isNoteKey(e.a) && !isNoteKey(e.b)))).length;
+  if(used >= cap){ toast("这类连线最多 " + cap + " 条"); return; }
   graph.edges.push({a:A, b:B, type:Object.keys(EDGE_TYPES)[0]||"resource", note:""});
   drawGraph();
 }
 /* ---------- 技能选择器（右键精灵卡 → 添加该精灵技能） ---------- */
 let skillPickerPet = null, skillPickerRows = [];
-function openSkillPicker(petId){
-  const n = nodeOf(String(petId)); if(!n) return;
-  skillPickerPet = String(petId);
-  skillPickerRows = orderedSkills(n);        // 与图鉴技能表同一套排序
+let skillOnlyKey = (() => {
+  try{ return localStorage.getItem("seer.skillOnlyKey") === "1"; }catch(e){ return false; }
+})();
+/* 只看重点技能：只认编辑面板勾选的 key_skills（与图鉴同一套判定） */
+function renderSkillList(){
+  const n = nodeOf(skillPickerPet);
+  if(!n) return;
+  const ks = keyStateOf(n);
+  // 这只精灵一条重点都没勾时，即使开关是开的也显示全部——否则弹层空白像坏了
+  const only = skillOnlyKey && ks.list.length > 0;
   const used = new Set((graph.skills||[]).map(s => String(s.key)));
-  $("skillTitle").textContent = "添加技能 · " + n.name;
-  $("skillList").innerHTML = skillPickerRows.map((r, i) => {
-    const key = skillKeyOf(petId, r);
+  const items = skillPickerRows.map((r, i) => ({r, i}))
+    .filter(x => !only || isKeySkill(ks, x.r));
+  $("skillList").innerHTML = items.map(({r, i}) => {
+    const key = skillKeyOf(skillPickerPet, r);
     const has = used.has(key);
     const meta = [r.p ? ("威力 " + r.p) : "威力 —", "PP " + (r.pp == null ? "—" : r.pp),
                   "先制 " + (r.pr == null ? "—" : r.pr)].join(" · ");
@@ -3200,7 +3658,20 @@ function openSkillPicker(petId){
       `${skillAttrChipHtml(r, {small:true})}<span class="sp-num">${esc(meta)}</span></span>` +
       `<span class="sp-e">${esc(String(r.e || "").trim() || "（无效果描述）")}</span></span>` +
       `<span class="sp-go">${has ? "已添加" : "添加"}</span></button>`;
-  }).join("") || `<div class="empty" style="padding:12px">这只精灵还没有取回技能数据</div>`;
+  }).join("") || `<div class="empty" style="padding:12px">${
+    only ? "这只精灵还没勾重点技能（在「编辑」里勾选后再看）" : "这只精灵还没有取回技能数据"}</div>`;
+  const cb = $("skillOnlyKey");
+  if(cb) cb.checked = skillOnlyKey;
+  const hint = $("skillOnlyHint");
+  if(hint) hint.textContent = only ? `（${items.length} / ${skillPickerRows.length}）`
+    : (skillOnlyKey ? "（这只精灵没勾重点，先显示全部）" : "");
+}
+function openSkillPicker(petId){
+  const n = nodeOf(String(petId)); if(!n) return;
+  skillPickerPet = String(petId);
+  skillPickerRows = orderedSkills(n);        // 与图鉴技能表同一套排序
+  $("skillTitle").textContent = "添加技能 · " + n.name;
+  renderSkillList();
   $("skillModal").classList.add("on");
 }
 function closeSkillPicker(){ $("skillModal").classList.remove("on"); }
@@ -3212,6 +3683,8 @@ function canvasBoxes(){
     w:s.w || GEO.skW, h:s.h || GEO.skH}));
   (graph.notes || []).forEach(n => out.push({x:Number(n.x)||0, y:Number(n.y)||0,
     w:GEO.noteW, h:70}));
+  (graph.terms || []).forEach(x => out.push({x:Number(x.x)||0, y:Number(x.y)||0,
+    w:TERM_CARD_W, h:Number(x.h) || termCardEstHeight((TERM_DATA[String(x.t)] || [])[0], x.open)}));
   return out;
 }
 const BOX_PAD = 10;
@@ -3223,6 +3696,7 @@ function addSkillToCanvas(petId, row, at){
   const key = skillKeyOf(petId, row);
   if(!row) return;
   if(skillByKey(key)){ toast("这张技能卡已经在画布上了"); return; }
+  if((graph.skills||[]).length >= SKILLS_MAX){ toast("一张体系图最多 " + SKILLS_MAX + " 张技能卡"); return; }
   const pet = graph.nodes.find(x => String(x.id) === String(petId));
   const canvas = $("sysCanvas");
   const w = GEO.skW, cw = canvas ? canvas.clientWidth : 800, ch = canvas ? canvas.clientHeight : 600;
@@ -3278,10 +3752,11 @@ function popSkillCard(key){
 }
 let edgeMenuIndex = -1, edgeMenuPos = {x:0, y:0};
 function openEdgeMenu(i, x, y){
+  closeAllMenus();
   const menu = $("edgeMenu");
   edgeMenuIndex = i; edgeMenuPos = {x, y};
   menu.hidden = false;
-  const w = menu.offsetWidth || 140, h = menu.offsetHeight || 80;
+  const w = menu.offsetWidth || 110, h = menu.offsetHeight || 80;
   menu.style.left = Math.min(x, window.innerWidth - w - 8) + "px";
   menu.style.top = Math.min(y, window.innerHeight - h - 8) + "px";
 }
@@ -3315,23 +3790,23 @@ function setEdgeColor(color){
 }
 let nodeMenuId = null;
 function openNodeMenu(id, x, y){
+  closeAllMenus();
   const menu = $("nodeMenu");
   nodeMenuId = String(id);
   menu.hidden = false;
-  const w = menu.offsetWidth || 170, h = menu.offsetHeight || 80;
+  const w = menu.offsetWidth || 110, h = menu.offsetHeight || 80;
   menu.style.left = Math.min(x + 8, window.innerWidth - w - 8) + "px";
   menu.style.top = Math.min(y + 8, window.innerHeight - h - 8) + "px";
-  closeEdgeMenu();
 }
 function closeNodeMenu(){ nodeMenuId = null; $("nodeMenu").hidden = true; }
 function openSkMenu(key, x, y){
+  closeAllMenus();
   const menu = $("skMenu");
   nodeMenuId = String(key);
   menu.hidden = false;
-  const w = menu.offsetWidth || 170, h = menu.offsetHeight || 80;
+  const w = menu.offsetWidth || 110, h = menu.offsetHeight || 80;
   menu.style.left = Math.min(x + 8, window.innerWidth - w - 8) + "px";
   menu.style.top = Math.min(y + 8, window.innerHeight - h - 8) + "px";
-  closeEdgeMenu();
 }
 function closeSkMenu(){ $("skMenu").hidden = true; }
 function startLinkMode(id){
@@ -3368,15 +3843,7 @@ function deleteEdge(){
 function fillSystem(item){
   $("sysName").value = item.name || "";
   $("sysCarrier").value = item.carrier || "";
-  // 原来图下方的纯文字关系标记已删除，改并入「体系正文」供编辑。
-  const base = String(item.section_note || item.body || "").trim();
-  const rel = edgeNotesText(item), MARK = "【连线备注】";
-  let article = base;
-  // 旧文件里可能已经写过「【关系备注】」，两种标记都算已存在，避免重复追加
-  if(rel && !base.includes(MARK) && !base.includes("【关系备注】"))
-    article = (base ? base + "\n\n" : "") + MARK + "\n" + rel;
-  $("sysArticle").value = article.slice(0, 2000);
-  graph = {nodes:[], edges:[], notes: [], skills: []};
+  graph = {nodes:[], edges:[], notes: [], skills: [], terms: []};
   const saved = (item.canvas && Array.isArray(item.canvas.nodes))
     ? new Map(item.canvas.nodes.map(x=>[String(x.id), x])) : new Map();
   [].concat(item.core||[], item.support||[], item.counter||[]).forEach((id,i) => {
@@ -3402,6 +3869,11 @@ function fillSystem(item){
     if(!Array.isArray(pair) || pair.length !== 2) return;
     graph.edges.push({a: pair[0], b: pair[1], type: Object.keys(EDGE_TYPES)[0]||"resource", note: ""});
   });
+  (item.canvas && Array.isArray(item.canvas.term_links) ? item.canvas.term_links : []).forEach(pair => {
+    if(!Array.isArray(pair) || pair.length !== 2) return;
+    graph.edges.push({a:String(pair[0]), b:String(pair[1]),
+      type:String(Object.keys(EDGE_TYPES)[0] || "resource"), note:""});
+  });
   (item.canvas && Array.isArray(item.canvas.note_links) ? item.canvas.note_links : []).forEach(l => {
     if(!l || !l.a || !l.b) return;
     graph.edges.push({a:String(l.a), b:String(l.b),
@@ -3410,6 +3882,10 @@ function fillSystem(item){
   const savedNotes = (item.canvas && Array.isArray(item.canvas.notes)) ? item.canvas.notes : [];
   graph.notes = savedNotes.map((n,i) => ({id:String(n.id || ("n"+i)),
     x:Number(n.x)||0, y:Number(n.y)||0, text:String(n.text||"").slice(0, NOTE_TEXT_MAX)}));
+  // 专属名词卡（2026-11-30）：只做注解，不参与连线，存 canvas.terms
+  graph.terms = ((item.canvas && Array.isArray(item.canvas.terms)) ? item.canvas.terms : [])
+    .map(r => ({t: String((r && r.t) || ""), x: Number(r && r.x) || 0, y: Number(r && r.y) || 0}))
+    .filter(r => r.t);
   // 连线颜色：canvas.edge_colors 以两端排序 key 存，精灵/技能卡/备注文本三类边共用
   // 连线备注：技能卡／备注文本的边从 canvas.link_notes 读回（旧文件回落到 note_links.note）
   const savedLinkNotes = (item.canvas && item.canvas.link_notes) || {};
@@ -3439,7 +3915,6 @@ function setSysMode(mode, key){
   const editing = !!sysEditing;
   $("sysName").disabled = editing;
   const item = editing ? sysData() : null;
-  $("sysArticle").disabled = false;
   $("sysDelete").hidden = !editing;
   $("sysSave").textContent = editing ? "保存体系改动" : "创建体系";
   sysErr("");
@@ -3461,12 +3936,15 @@ function openSystemManager(mode, key){
   $("sysFilter").value = "";
   SYS_FILTER.attr.clear(); closeSysFilterPanel(); renderSysFilterBar();
   $("sysModal").classList.add("on");
+  refreshDirCount(false);      // 标题后的「目录 N 个」：有授权就直接读磁盘
   linkFrom = null; pointer = null; drag = null; noteDrag = null;
   setSysMode(mode||"create", key);
 }
 function closeSystemManager(){
   $("sysModal").classList.remove("on");
   closeSysFilterPanel();
+  // 关窗时清掉待触发的节流重绘，避免在隐藏画布上白跑一次
+  if(edgesTimer){ clearTimeout(edgesTimer); edgesTimer = 0; }
   cancelLinkMode(); closeNodeMenu(); closeEdgeMenu(); closeEdgeEditor(); closeEdgeColor();
   closeCanvasNote(); closeNoteMenu();
 }
@@ -3478,8 +3956,11 @@ function sysValues(){
   // 涉及技能卡的边另存 canvas.skill_links，涉及备注文本的边另存 canvas.note_links，
   // 两类都不能进 chain_edges，否则校验脚本会把字符串 key 当精灵 id 报错。
   const noteEdges = graph.edges.filter(e => isNoteKey(e.a) || isNoteKey(e.b));
-  const petEdges = graph.edges.filter(e => !isNoteKey(e.a) && !isNoteKey(e.b) && !isSkillKey(e.a) && !isSkillKey(e.b));
-  const skillEdges = graph.edges.filter(e => !isNoteKey(e.a) && !isNoteKey(e.b) && (isSkillKey(e.a) || isSkillKey(e.b)));
+  const termEdges = graph.edges.filter(e => isTermKey(e.a) || isTermKey(e.b));
+  const petEdges = graph.edges.filter(e => !isNoteKey(e.a) && !isNoteKey(e.b) && !isTermKey(e.a) && !isTermKey(e.b)
+    && !isSkillKey(e.a) && !isSkillKey(e.b));
+  const skillEdges = graph.edges.filter(e => !isNoteKey(e.a) && !isNoteKey(e.b) && !isTermKey(e.a) && !isTermKey(e.b)
+    && (isSkillKey(e.a) || isSkillKey(e.b)));
   const pairs = petEdges.map(e=>[Number(e.a), Number(e.b)]);
   const edgeColors = {};
   graph.edges.forEach(e => {
@@ -3489,7 +3970,7 @@ function sysValues(){
   // 技能卡／备注文本这两类边的备注不能写进 edge_meta（那里的键必须是精灵 id），
   // 以前只存了连线两端，备注保存后就丢了——统一放 canvas.link_notes。
   const linkNotes = {};
-  [...skillEdges, ...noteEdges].forEach(e => {
+  [...skillEdges, ...noteEdges, ...termEdges].forEach(e => {
     const t = String(e.note || "").trim();
     if(t) linkNotes[edgeKeyOf(e.a, e.b)] = t;
   });
@@ -3504,6 +3985,8 @@ function sysValues(){
     skills: (graph.skills||[]).map(s=>({key:String(s.key), pet:Number(s.pet), sid:Number(s.sid)||0,
       name:String(s.name||""), x:Math.round(Number(s.x)||0), y:Math.round(Number(s.y)||0)})),
     skill_links: skillEdges.map(e=>[String(e.a), String(e.b)]),
+    terms: (graph.terms||[]).map(r=>({t:String(r.t), x:Math.round(Number(r.x)||0), y:Math.round(Number(r.y)||0)})),
+    term_links: termEdges.map(e=>[String(e.a), String(e.b)]),
     note_links: noteEdges.map(e=>({a:String(e.a), b:String(e.b),
       type:String(e.type||""), note:String(e.note||"").trim()}))
   };
@@ -3518,7 +4001,6 @@ function sysValues(){
     canvas: canvasOut,
     chain_edges: pairs, edge_meta: meta,
     carrier: $("sysCarrier").value.trim(),
-    section_note: $("sysArticle").value.trim(),
     evidence: "图形化新建（"+today+"）：画布成员 "+ids.length+" 只、连线 "+graph.edges.length+" 条；当季证据待补",
     sources: ids.length ? ["W:"+ids[0]] : [],
     status:"", review_note:"", aliases:[],
@@ -3544,8 +4026,7 @@ function syncEdgesFor(key, name, payload){
   edgeState = curEdges().filter(e => String(e.system_key) !== String(key)).concat(pairs.map(p => {
     const m = meta[p[0]+"-"+p[1]] || {};
     return {system_key:key, system_name:name, a:Number(p[0]), b:Number(p[1]),
-      type:m.type || Object.keys(EDGE_TYPES)[0] || "resource", note:m.note || "",
-      chain_status:(sysData()||{}).chain_status || ""};
+      type:m.type || Object.keys(EDGE_TYPES)[0] || "resource", note:m.note || ""};
   }));
   saveEdges();
 }
@@ -3562,9 +4043,8 @@ function saveSystem(){
     catch(e){ sysErr(e.message); return; }
     const patch = Object.assign({}, data, {key:key});
     delete patch.name; delete patch.kind;      // 名称／类型／章节不可改（类型 UI 已移除）
-    if(String(patch.section_note||"") === String(item.body||"")) delete patch.section_note;
     if(local){
-      Object.assign(local, patch, {section: local.section || key + "：" + (patch.carrier || "前端图形化新建")});
+      Object.assign(local, patch);
     }else{
       systemState.overwrite = (systemState.overwrite||[]).filter(x => String(x.key) !== key).concat([patch]);
       delete (systemState.edits||{})[key];
@@ -3584,7 +4064,6 @@ function saveSystem(){
     section: data.name + "：" + (data.carrier || "前端图形化新建，正文待补"),
     alternatives:{}, warning_edges:[], external:[],
     evidence_grade: (SYS_CFG.defaults||{}).evidence_grade || "机制推演／待核",
-    chain_status: (SYS_CFG.defaults||{}).chain_status || "顺序链待核（证据不足）",
     origin:"view_edit", created_at: new Date().toISOString().slice(0,10),
   });
   systemState.create = (systemState.create||[]).filter(x=>String(x.key)!==String(item.key)).concat([item]);
@@ -3595,7 +4074,7 @@ function saveSystem(){
 }
 function deleteSystem(){
   const item = sysData(); if(!item) return;
-  if(!confirm("删除体系「" + item.name + "」？导出补丁并落库后会同时移除 tactics.md 章节与 SKILL 速查行；--clear 可恢复。")) return;
+  if(!confirm("删除体系「" + item.name + "」？导出补丁并落库后会同时移除体系登记与 SKILL 速查行；--clear 可恢复。")) return;
   const key = String(item.key);
   const idx = (systemState.create||[]).findIndex(x => String(x.key) === key);
   if(idx >= 0) systemState.create.splice(idx, 1);
@@ -3973,9 +4452,9 @@ async function pullAll(){
     // 新增精灵的图（本地没有的）一并下载，缓存进 IndexedDB，之后离线也能看。
     const imgOk = await pullImages(rows.map(r => r.id), btn, "图像");
     renderAll();                         // 魂印已就绪，图像是增量，别等它才重绘
-    toast(`全量拉取完成：${rows.length} 只，新增 ${added} 只，魂印更新 ${soulUpd} 只${imgOk ? `，补图 ${imgOk} 只` : ""}；库内共 ${LIBRARY.length} 只，从列表底部＋添加（可勾选「只看未添加」）。`);
+    toast(`精灵拉取完成：${rows.length} 只，新增 ${added} 只，魂印更新 ${soulUpd} 只${imgOk ? `，补图 ${imgOk} 只` : ""}；库内共 ${LIBRARY.length} 只，从列表底部＋添加（可勾选「只看未添加」）。`);
   }catch(e){
-    toast("全量拉取失败：" + e.message);
+    toast("精灵拉取失败：" + e.message);
   }finally{
     pullBusy = false; pullBtn(btn, "", false);
   }
@@ -4079,6 +4558,7 @@ $("tpAdd").addEventListener("change", e => {
     : "已恢复显示列表内全部精灵");
 });
 document.addEventListener("click", e => {
+  if(!(e.target instanceof Element)) return;
   const fp = $("filterPanel");
   if(fp && !fp.hidden && !e.target.closest("#filterPanel") && !e.target.closest("#btnFilter")) closeFilterPanel();
   const tp = $("tagPeek");
@@ -4116,21 +4596,28 @@ $("roles").addEventListener("input", e => {
   saveRoleAdds();
 });
 document.addEventListener("change", e => {
+  if(!(e.target instanceof Element)) return;
   if(e.target.closest("#keyOnly")) setKeyOnly(e.target.checked);
 });
 document.addEventListener("keydown", e => {
+  if(!(e.target instanceof Element)) return;
   const p = e.target.closest(".addempty[data-plus], .roleadd");
   if(p && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); p.click(); }
 });
 $("btnEdit").addEventListener("click", openEditor);
-$("editClose").addEventListener("click", closeEditor);
-$("editX").addEventListener("click", closeEditor);
+$("editX").addEventListener("click", () => closeEditor());
+$("editModal").addEventListener("click", e => { if(e.target === e.currentTarget) closeEditor(); });
 $("btnPullAll").addEventListener("click", pullAll);
+$("sysAddTerm").addEventListener("click", () => openTermPicker());
+$("btnSysSync").addEventListener("click", syncSystemsFromRepo);
+$("dirCount").addEventListener("click", () => refreshDirCount(true));
+$("dirCount").addEventListener("keydown", e => {
+  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); refreshDirCount(true); }
+});
 $("btnNote").addEventListener("click", toggleShowNote);
-$("editSave").addEventListener("click", saveEditor);
 $("btnDelSpirit").addEventListener("click", () => {
   const n = nodeOf(state.sel); if(!n) return;
-  markDeleted(n.k, !isDeleted(n.k)); closeEditor(); renderAll();
+  markDeleted(n.k, !isDeleted(n.k)); closeEditor(false); renderAll();
 });
 $("fields").addEventListener("click", e => {
   const addOwn = e.target.closest(".addown");
@@ -4154,6 +4641,7 @@ $("fields").addEventListener("input", e => {
   const q = e.target.closest(".chipq"); if(q) filterOpts(q.closest(".chipmenu"), q.value);
 });
 document.addEventListener("click", e => {
+  if(!(e.target instanceof Element)) return;
   if(e.target.closest(".chipeditor")) return;
   document.querySelectorAll("#fields .chipmenu").forEach(m => m.hidden = true);
 });
@@ -4299,8 +4787,18 @@ $("libOnly").addEventListener("change", e => {
   libOnly = !!e.target.checked;
   renderLibraryResults(true);
 });
-$("libSort").addEventListener("change", e => {
-  libSort = e.target.value === "desc" ? "desc" : "asc";
+/* 排序按钮：一次点击在正序／倒序之间切换，文字跟着变，默认倒序 */
+function paintLibSort(){
+  const btn = $("libSort");
+  if(!btn) return;
+  btn.textContent = libSort === "desc" ? "序号 ↓" : "序号 ↑";
+  btn.title = libSort === "desc"
+    ? "当前倒序（序号大的在前），点一下切正序"
+    : "当前正序（序号小的在前），点一下切倒序";
+}
+$("libSort").addEventListener("click", () => {
+  libSort = libSort === "desc" ? "asc" : "desc";
+  paintLibSort();
   renderLibraryResults(true);
 });
 $("libMoreBtn").addEventListener("click", () => {
@@ -4322,8 +4820,16 @@ $("nodeMenu").addEventListener("click", e => {
   const id = nodeMenuId, act = b.getAttribute("data-act");
   if(act === "del") removeNode(id);
   else if(act === "skill") openSkillPicker(id);
+  else if(act === "term") openTermPicker(id);
   else startLinkMode(id);
   closeNodeMenu();
+});
+$("termMenu").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"); if(!b || termMenuId == null) return;
+  const name = termMenuId, act = b.getAttribute("data-act");
+  if(act === "del") removeTermCard(name);
+  else startLinkMode(termKeyOf(name));
+  $("termMenu").hidden = true; termMenuId = null;
 });
 $("skMenu").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]"); if(!b || nodeMenuId == null) return;
@@ -4392,6 +4898,7 @@ document.addEventListener("mouseout", e => {
   hideSkillTip();
 });
 document.addEventListener("click", e => {
+  if(!(e.target instanceof Element)) return;
   if(pickGhost) return;
   const card = e.target.closest(".skcard");
   if(!card){ if(skTipPinned){ skTipPinned = null; hideSkillTip(); } return; }
@@ -4418,13 +4925,21 @@ function setDropHint(on){
   c.classList.toggle("drop-hot", !!on);
   if(pickGhost) pickGhost.el.classList.toggle("over", !!on);
 }
-function startPickCarry(row, cx, cy){
+function startPickCarry(press, cx, cy){
   if(pickGhost) return;
   cancelPickPress();
   pickCarried = true;                    // 本次按下已用于拖拽，随后的 click 不再添加
+  const kind = (press && press.kind) || "skill";
   const wrap = document.createElement("div");
-  wrap.innerHTML = skillCardHtml({key:skillKeyOf(skillPickerPet, row), pet:skillPickerPet,
-    sid:Number(row.id)||0, name:String(row.n||""), x:0, y:0}, "skcard");
+  if(kind === "term"){
+    const info = TERM_DATA[press.name] || [];
+    wrap.innerHTML = `<div class="cterm ro" style="position:static;left:auto;top:auto;
+      width:${TERM_CARD_W}px;box-sizing:border-box">
+      <b>${esc(press.name)}</b><span>${esc(String(info[0] || "（词典里没有这条释义）"))}</span></div>`;
+  }else{
+    wrap.innerHTML = skillCardHtml({key:skillKeyOf(skillPickerPet, press.row), pet:skillPickerPet,
+      sid:Number(press.row.id)||0, name:String(press.row.n||""), x:0, y:0}, "skcard");
+  }
   const card = wrap.firstElementChild;
   if(!card) return;
   const ghost = document.createElement("div");
@@ -4436,10 +4951,13 @@ function startPickCarry(row, cx, cy){
   document.body.appendChild(ghost);
   ghostW = ghost.offsetWidth || GEO.skW;
   ghostH = ghost.offsetHeight || 70;
-  pickGhost = {el: ghost, row, w: ghostW, h: ghostH, tipW: 0, tipH: 0};
+  if(kind === "term"){ ghostW = ghost.offsetWidth || TERM_CARD_W; ghostH = ghost.offsetHeight || 96; }
+  pickGhost = {el: ghost, kind, name: press.name || "", row: press.row || null,
+    w: ghostW, h: ghostH, tipW: 0, tipH: 0};
   const c = canvasEl();
   ghostRect = c ? c.getBoundingClientRect() : null;
-  closeSkillPicker();                    // 拿起的同时收起列表
+  if(kind === "term") closeTermPicker();  // 拿起的同时收起列表
+  else closeSkillPicker();
   setDropHint(false);
   movePickGhost(cx, cy);
   toast("拖到画布上松开即可放置");
@@ -4484,8 +5002,11 @@ function dropPickGhost(cx, cy){
   const inside = cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
   if(!inside){ toast("没落在画布上，已取消"); return; }
   const k = sysZoom || 1;
-  addSkillToCanvas(skillPickerPet, g.row,
-    {x:(cx - r.left)/k - g.w/2, y:(cy - r.top)/k - g.h/2});
+  // 画布可滚动：松手坐标要加回 scrollLeft/Top，否则滚动后放下的卡片会整体左移
+  const at = {x:(cx - r.left + c.scrollLeft)/k - g.w/2,
+              y:(cy - r.top + c.scrollTop)/k - g.h/2};
+  if(g.kind === "term") addTermCard(g.name, {x: Math.max(4, at.x), y: Math.max(4, at.y)});
+  else addSkillToCanvas(skillPickerPet, g.row, at);
 }
 function cancelPickGhost(){
   if(ghostRaf){ cancelAnimationFrame(ghostRaf); ghostRaf = 0; }
@@ -4506,7 +5027,7 @@ $("skillList").addEventListener("pointerdown", e => {
   pickPress = {row, x:e.clientX, y:e.clientY, timer:null};
   pickPress.timer = setTimeout(() => {
     if(!pickPress) return;
-    startPickCarry(pickPress.row, pickPress.x, pickPress.y);
+    startPickCarry(pickPress, pickPress.x, pickPress.y);
   }, PICK_HOLD_MS);
 });
 /* pointerrawupdate 在支持的浏览器里给出更高频的坐标，拖拽更贴手；不支持时退回 pointermove */
@@ -4517,7 +5038,7 @@ window.addEventListener("pointermove", e => {
   if(pickGhost){ movePickGhost(e.clientX, e.clientY); return; }   // 已在手上：每次移动直接跟
   if(!pickPress) return;
   if(Math.hypot(e.clientX - pickPress.x, e.clientY - pickPress.y) > PICK_MOVE_TOL)
-    startPickCarry(pickPress.row, e.clientX, e.clientY);
+    startPickCarry(pickPress, e.clientX, e.clientY);
 }, {passive:true});
 window.addEventListener("pointerup", e => {
   if(pickGhost){ dropPickGhost(e.clientX, e.clientY); return; }
@@ -4528,6 +5049,11 @@ window.addEventListener("keydown", e => { if(e.key === "Escape" && pickGhost) ca
 window.addEventListener("blur", () => { if(pickGhost) cancelPickGhost(); });
 $("skillX").addEventListener("click", closeSkillPicker);
 $("skillCloseBtn").addEventListener("click", closeSkillPicker);
+$("skillOnlyKey").addEventListener("change", e => {
+  skillOnlyKey = !!e.target.checked;
+  try{ localStorage.setItem("seer.skillOnlyKey", skillOnlyKey ? "1" : "0"); }catch(err){}
+  renderSkillList();
+});
 $("skillList").addEventListener("click", e => {
   const btn = e.target.closest(".spick"); if(!btn || btn.disabled) return;
   if(pickCarried){ pickCarried = false; return; }   // 刚才是在拖，不是点
@@ -4568,7 +5094,8 @@ $("sysCtxMenu").addEventListener("click", e => {
   if(b.getAttribute("data-act") === "edit") openSystemManager("edit", key);
 });
 document.addEventListener("click", e => {
-  if(!e.target.closest("#edgeMenu")) closeEdgeMenu();
+  if(!(e.target instanceof Element)) return;
+  if(!e.target.closest(".edgemenu")) closeAllMenus();
   // 取色面板由菜单点开，同一次点击不能立刻关掉它
   if(!e.target.closest("#edgeColor") && !e.target.closest("#edgeMenu")) closeEdgeColor();
   if(!e.target.closest("#nodeMenu") && !e.target.closest(".cnode")) closeNodeMenu();
@@ -4580,17 +5107,29 @@ window.addEventListener("scroll", () => closeSysCtxMenu(), { capture: true, pass
 window.addEventListener("wheel", () => closeSysCtxMenu(), { capture: true, passive: true });
 // 魂印名词：点词在魂印下方展开释义（下方内容整体后移），再点同一词或点空白收起
 document.addEventListener("click", e => {
+  if(!(e.target instanceof Element)) return;
   if(e.target.closest("#termDial")){ cycleTermMode(); e.stopPropagation(); return; }
   const t = e.target.closest("#hero .tm");
   if(t){ focusTerm(t.getAttribute("data-t")); }
 });
 document.addEventListener("keydown", e => {
+  if(!(e.target instanceof Element)) return;
   const el = e.target.closest("#hero .tm");
   if(el && (e.key === "Enter" || e.key === " ")){ focusTerm(el.getAttribute("data-t")); e.preventDefault(); }
 });
 document.addEventListener("keydown", e => {
-  if(e.key === "Escape"){ closeEdgeMenu(); closeEdgeEditor(); closeNodeMenu(); closeLibrary();
-    cancelLinkMode(); closeNoteMenu(); closeCanvasNote(); closeSysCtxMenu(); closeEdgeColor(); }
+  if(e.key === "Escape"){
+    // 最上层优先：右键菜单 → 名词选择器 → 技能选择 → 图鉴 → 体系管理 → 编辑精灵
+    const menus = ["edgeMenu","nodeMenu","skMenu","noteMenu","termMenu","sysCtxMenu","edgeColor"];
+    if(menus.some(id => !$(id).hidden)){ closeAllMenus(); return; }
+
+    if($("termPick") && $("termPick").classList.contains("on")){ closeTermPicker(); return; }
+    if($("skillModal").classList.contains("on")){ closeSkillPicker(); return; }
+    if($("libModal") && $("libModal").classList.contains("on")){ closeLibrary(); return; }
+    if($("sysModal").classList.contains("on")){ closeSystemManager(); return; }
+    if($("editModal").classList.contains("on")){ closeEditor(); return; }
+  }
+  if(e.key === "Escape"){ closeEdgeEditor(); closeLibrary(); cancelLinkMode(); closeCanvasNote(); }
 });
 /* 文本输入浮层：抓标题栏拖动，不干扰输入区；位置在会话内保留。 */
 (function bindNoteBoxDrag(){
@@ -4657,9 +5196,6 @@ function sysExportPayload(){
   if(!key) return null;
   const item = Object.assign({}, base, draft, {key, name: base.name || draft.name || key});
   if(base.kind) item.kind = base.kind;
-  const body = String(draft.section_note || "").trim();
-  if(body) item.body = body;
-  delete item.section_note;
   const members = [].concat(item.core || [], item.support || [], item.counter || [])
     .map(id => ({id: Number(id), name: (nodeOf(String(id)) || {}).name || ""}));
   return Object.assign({$schema: SYS_FILE_SCHEMA,
@@ -4731,6 +5267,316 @@ async function importSystemFiles(files){
     (missing ? "；其中 " + missing + " 个成员不在本地精灵库，画布上会留空位" : ""));
 }
 
+/* ---------- 更新体系：从 GitHub 仓库 references/systems/ 拉取（同名不覆盖） ---------- */
+/* 只读远端、只增不改：
+   - 清单走 GitHub contents API（一次请求），文件先 raw 再 jsDelivr CDN；
+   - 同名（key 或 name 命中本机现有体系／本机已删体系）一律跳过，本机文件优先；
+   - 新增项只写 systemState.create，从不碰 overwrite／edits，所以可反复点、幂等。 */
+const SYS_REPO = {owner: "xinm43473-stack", repo: "seer-pvp", ref: "main", dir: "references/systems"};
+const SYS_SYNC_CFG = {workers: 3, delayMs: 120, timeoutMs: 15000};
+let sysSyncBusy = false;
+
+function repoApiUrl(){
+  return `https://api.github.com/repos/${SYS_REPO.owner}/${SYS_REPO.repo}/contents/${SYS_REPO.dir}?ref=${SYS_REPO.ref}`;
+}
+function repoCdnUrl(name){
+  return `https://cdn.jsdelivr.net/gh/${SYS_REPO.owner}/${SYS_REPO.repo}@${SYS_REPO.ref}/${SYS_REPO.dir}/` +
+    encodeURIComponent(name);
+}
+function repoRawUrl(name){
+  return `https://raw.githubusercontent.com/${SYS_REPO.owner}/${SYS_REPO.repo}/${SYS_REPO.ref}/` +
+    SYS_REPO.dir + "/" + encodeURIComponent(name);
+}
+async function repoFetchText(url){
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctl ? setTimeout(() => ctl.abort(), SYS_SYNC_CFG.timeoutMs) : null;
+  try{
+    const r = await fetch(url, ctl ? {signal: ctl.signal, cache: "no-store"} : {cache: "no-store"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return await r.text();
+  }finally{ if(timer) clearTimeout(timer); }
+}
+/* 下载通道：raw 永远最新（国内常被墙），jsDelivr CDN 稳（分支缓存最长 12 小时）。
+   第一个成功的通道固定下来给后续文件用；单个文件失败时再换另一条重试。 */
+let repoChannel = null;
+async function repoFetchSystem(name){
+  const order = repoChannel ? [repoChannel, repoChannel === "raw" ? "cdn" : "raw"] : ["raw", "cdn"];
+  let last;
+  // 两个镜像都试一遍算一轮；403/429 多为突发限流，退避后再来一轮
+  // （2026-11-30 实测：4 路并发时 21 个里会挂 1 个 HTTP 403）。
+  for(let round = 0; round < 2; round++){
+    for(const ch of order){
+      try{
+        const text = await repoFetchText(ch === "raw" ? repoRawUrl(name) : repoCdnUrl(name));
+        repoChannel = ch;
+        return text;
+      }catch(e){ last = e; }
+    }
+    if(round === 0) await sleep(700);
+  }
+  throw last;
+}
+/* 清单：只认仓库里的**实际文件**（GitHub contents API 返回的就是目录项）。
+   以前这里用 index.json#order 做兜底，等于「按索引判断有哪些体系」——索引一旦过期
+   就会去拉已删除的文件，2026-11-26 用户口径改掉：读不到目录就报错，不猜。 */
+async function repoSystemFiles(){
+  const doc = JSON.parse(await repoFetchText(repoApiUrl()));
+  if(!Array.isArray(doc)) throw new Error((doc && doc.message) || "仓库目录读取失败");
+  return doc.filter(x => x && x.type === "file" && /\.json$/i.test(x.name || "") &&
+    String(x.name).toLowerCase() !== "index.json")
+    .map(x => ({name: String(x.name), download_url: x.download_url || ""}));
+}
+/* 本机已有：现有体系（含本机新建／改过的）＋ 本机删掉的 key（删除是用户口径，同步不复活）。 */
+function localSystemNames(){
+  const keys = new Set(), names = new Set();
+  (DATA.systems || []).forEach(s => {
+    keys.add(String(s.key));
+    names.add(String(s.name || s.key));
+  });
+  (systemState.delete || []).forEach(k => keys.add(String(k)));
+  return {keys, names};
+}
+/* ---------- 写磁盘：File System Access API（file:// 下可用）---------- */
+/* 2026-11-26 用户要求：「更新体系」必须把文件写进 references/systems/，不能只改页面。
+   浏览器不能自己找路径，所以第一次点按钮会让你选一次 references/systems 文件夹；
+   句柄存进 IndexedDB，之后复用（权限掉了会再问一次）。 */
+const FS_DB = "seer_peak_fs_v1", FS_STORE = "fs";
+let systemsDirHandle = null;
+
+function fsDBOpen(){
+  return new Promise(res => {
+    if(!window.indexedDB) return res(null);
+    let req = null;
+    try{ req = indexedDB.open(FS_DB, 1); }catch(e){ return res(null); }
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains(FS_STORE)) db.createObjectStore(FS_STORE);
+    };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => res(null);
+  });
+}
+async function fsHandleGet(key){
+  const db = await fsDBOpen(); if(!db) return null;
+  return new Promise(res => {
+    try{
+      const t = db.transaction(FS_STORE, "readonly");
+      const r = t.objectStore(FS_STORE).get(key);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    }catch(e){ res(null); }
+  });
+}
+async function fsHandleSet(key, handle){
+  const db = await fsDBOpen(); if(!db) return false;
+  return new Promise(res => {
+    try{
+      const t = db.transaction(FS_STORE, "readwrite");
+      t.objectStore(FS_STORE).put(handle, key);
+      t.oncomplete = () => res(true);
+      t.onerror = () => res(false);
+    }catch(e){ res(false); }
+  });
+}
+/* 拿目录句柄：第一次要用户选（浏览器不给传路径，只能给 startIn 提示），
+   选过就存在 IndexedDB 里复用；不小心选了 references 这种父目录，会自动进 systems 子目录。 */
+async function ensureSystemsDir(){
+  if(systemsDirHandle) return systemsDirHandle;
+  if(typeof window.showDirectoryPicker !== "function") return null;
+  const saved = await fsHandleGet("systems");
+  if(saved){
+    try{
+      let perm = await saved.queryPermission({mode: "readwrite"});
+      if(perm === "prompt") perm = await saved.requestPermission({mode: "readwrite"});
+      if(perm === "granted"){ systemsDirHandle = saved; return saved; }
+    }catch(e){ /* 句柄失效，重新选 */ }
+  }
+  const opts = {id: "seer-systems", mode: "readwrite"};
+  if(saved) opts.startIn = saved;          // 有旧句柄就停在上次那个目录
+  let handle = await window.showDirectoryPicker(opts);
+  // 选了 references/ 这类父目录：自动下钻到里面的 systems
+  try{
+    handle = await handle.getDirectoryHandle("systems", {create: false});
+  }catch(e){ /* 没有 systems 子目录，就用选中的这个 */ }
+  systemsDirHandle = handle;
+  await fsHandleSet("systems", handle);
+  return handle;
+}
+/* 目录里已有的体系文件：文件名 → key（解析不出 key 记空串），另收一份 key 集合。 */
+async function scanSystemsDir(dir){
+  const files = new Map(), keys = new Set(), names = new Set();
+  for await (const [name, h] of dir.entries()){
+    if(!h || h.kind !== "file" || !/\.json$/i.test(name) || name.toLowerCase() === "index.json") continue;
+    let key = "", title = "";
+    try{
+      const obj = JSON.parse(await (await h.getFile()).text());
+      const sys = (obj && obj.system && typeof obj.system === "object") ? obj.system : (obj || {});
+      key = String(sys.key || "");
+      title = String(sys.name || key);
+    }catch(e){ /* 坏文件只按文件名算存在，不阻断整批 */ }
+    files.set(name, key);
+    if(key) keys.add(key);
+    if(title) names.add(title);
+  }
+  return {files, keys, names};
+}
+/* 把「目录 N 个 · 列表 M 个」画到体系管理标题后；同步结束时直接复用已扫结果，不再重扫。 */
+function paintDirCount(diskCount, pageCount, dirName){
+  const el = $("dirCount");
+  if(!el) return;
+  el.textContent = "目录 " + diskCount + " 个 · 列表 " + pageCount + " 个";
+  el.classList.add("on");
+  el.title = "目录：" + (dirName || "systems") + "（实际文件 " + diskCount +
+    " 个）／页面列表 " + pageCount + " 个";
+}
+/* 体系管理标题后的「目录 N 个」= references/systems 里的实际文件数。
+   interactive=true 时允许弹一次写权限（用户点这个标签就是手势）；否则只查询不打扰。 */
+async function refreshDirCount(interactive){
+  const el = $("dirCount");
+  if(!el) return;
+  let h = systemsDirHandle;
+  if(!h){ try{ h = await fsHandleGet("systems"); }catch(e){ h = null; } }
+  if(!h){
+    el.textContent = "目录未授权";
+    el.classList.remove("on");
+    el.title = "还没绑定 references/systems；点顶部「更新体系」选一次目录";
+    return;
+  }
+  try{
+    let perm = h.queryPermission ? await h.queryPermission({mode: "readwrite"}) : "granted";
+    if(perm !== "granted" && interactive && h.requestPermission){
+      perm = await h.requestPermission({mode: "readwrite"});
+    }
+    if(perm !== "granted"){
+      el.textContent = "目录待授权（点这里）";
+      el.classList.remove("on");
+      el.title = "目录已记住，浏览器需要你点一下才允许读取";
+      return;
+    }
+    systemsDirHandle = h;
+    const disk = await scanSystemsDir(h);
+    paintDirCount(disk.files.size, (DATA.systems || []).length, h.name);
+  }catch(e){
+    el.textContent = "目录读取失败";
+    el.classList.remove("on");
+    el.title = String((e && e.message) || e);
+  }
+}
+async function writeSystemsFile(dir, name, text){
+  const fh = await dir.getFileHandle(name, {create: true});
+  const w = await fh.createWritable();
+  await w.write(text);
+  await w.close();
+}
+async function syncSystemsFromRepo(){
+  if(sysSyncBusy) return;
+  const btn = $("btnSysSync");
+  sysSyncBusy = true; pullBtn(btn, "读取清单…", true);
+  const ctx = {dir: null, note: "", disk: null, written: 0, loaded: 0, skipped: 0, failed: []};
+  try{
+    // 选目录必须放在任何网络请求之前：showDirectoryPicker 依赖用户手势，
+    // 等 fetch 回来再弹会丢激活、直接 SecurityError，看起来就像"什么都没做"。
+    try{ ctx.dir = await ensureSystemsDir(); }
+    catch(e){
+      ctx.note = (e && e.name === "AbortError") ? "已取消选择文件夹"
+        : ("无法写入目录：" + ((e && e.message) || e));
+    }
+
+    const files = await repoSystemFiles();
+    if(!files.length){ toast("仓库里没有体系文件"); return; }
+
+    if(ctx.dir) ctx.disk = await scanSystemsDir(ctx.dir);
+    // 选错目录兜底：既没有体系文件、名字又不是 systems，就别往里写，问一次。
+    if(ctx.dir && !ctx.disk.files.size && String(ctx.dir.name || "").toLowerCase() !== "systems"){
+      const nl = String.fromCharCode(10);
+      const ok = confirm("这个文件夹里没有体系文件，名字也不是 systems：" + nl +
+        (ctx.dir.name || "（未命名）") + nl + nl +
+        "点“取消”回去重选 references/systems；确实要写进这里再点“确定”。");
+      if(!ok){
+        ctx.dir = null; ctx.disk = null; ctx.note = "已取消：所选文件夹不像 systems";
+        systemsDirHandle = null;          // 下次重新弹选择框
+      }
+    }
+
+    const page = localSystemNames();
+    systemState.create = systemState.create || [];
+    const dupOnDisk = (key, nm) => ctx.disk && (ctx.disk.keys.has(key) || ctx.disk.names.has(nm));
+    const dupOnPage = (key, nm) => page.keys.has(key) || page.names.has(nm);
+
+    let done = 0;
+    const queue = files.slice();
+    const worker = async () => {
+      while(queue.length){
+        const name = String(queue.shift().name);
+        try{
+          // 文件已在目录里：不重复下载（同名不覆盖是本功能的既定口径）。
+          if(ctx.disk && ctx.disk.files.has(name)){
+            ctx.skipped++;
+          }else{
+            const text = await repoFetchSystem(name);
+            const item = normalizeSystemFile(JSON.parse(text));
+            if(!item) throw new Error("不是体系文件");
+            const key = String(item.key), nm = String(item.name || key);
+            // 有目录时只按磁盘判重：页面里可能还留着以前"只写页面"的体系，
+            // 拿它判重会让一次真正的落盘变成"全部跳过"（2026-11-26 用户反馈）。
+            if(ctx.dir ? dupOnDisk(key, nm) : dupOnPage(key, nm)){
+              ctx.skipped++;
+            }else{
+              if(ctx.dir){
+                await writeSystemsFile(ctx.dir, name, text);
+                ctx.disk.files.set(name, key); ctx.disk.keys.add(key); ctx.disk.names.add(nm);
+                ctx.written++;
+              }
+              if(!dupOnPage(key, nm)){
+                systemState.create.push(item);
+                page.keys.add(key); page.names.add(nm);
+                ctx.loaded++;
+              }
+            }
+          }
+        }catch(e){
+          ctx.failed.push(name + "：" + ((e && e.message) || e));
+        }
+        done++;
+        pullBtn(btn, `更新体系 ${done}/${files.length}`, true);
+        await sleep(SYS_SYNC_CFG.delayMs);
+      }
+    };
+    await Promise.all(Array.from({length: Math.min(SYS_SYNC_CFG.workers, files.length)}, worker));
+
+    if(ctx.loaded){ saveSystems(); applySystemState(); renderAll(); }
+    if(ctx.disk) paintDirCount(ctx.disk.files.size, (DATA.systems || []).length, ctx.dir.name);
+    toast(syncSummary(files.length, ctx));
+  }catch(e){
+    toast("更新体系失败：" + e.message + "（检查网络或仓库地址）");
+  }finally{
+    sysSyncBusy = false; pullBtn(btn, "", false);
+    if(!ctx.disk) refreshDirCount(false);   // 没走磁盘分支时才重新查一次目录数量
+  }
+}
+
+/* 「更新体系」结束语：仓库数 / 落盘数 / 载入页面数 / 跳过数 / 失败原因。 */
+function syncSummary(total, ctx){
+  const parts = ["仓库 " + total + " 个"];
+  if(ctx.dir){
+    parts.push("写入 " + (ctx.dir.name || "所选目录") + " " + ctx.written + " 个文件（目录内共 " +
+      ctx.disk.files.size + " 个）");
+    if(ctx.loaded) parts.push("页面载入 " + ctx.loaded + " 个");
+  }else{
+    parts.push("未选文件夹，只载入页面 " + ctx.loaded + " 个");
+  }
+  if(ctx.skipped) parts.push("已存在跳过 " + ctx.skipped + " 个");
+  if(ctx.failed.length){
+    const shown = ctx.failed.slice(0, 3).join("；");
+    parts.push("失败 " + ctx.failed.length + " 个（" + shown + (ctx.failed.length > 3 ? "…" : "") + "）");
+  }
+  let msg = "更新体系：" + parts.join("｜");
+  if(ctx.dir && ctx.written) msg += "；跑 merge_systems.py ＋ rebuild_view.py 才会进构建";
+  if(!ctx.dir) msg += "；要落盘请用 python scripts/sync_systems_from_github.py" +
+    (ctx.note ? "（" + ctx.note + "）" : "");
+  return msg;
+}
+
 $("sysExport").addEventListener("click", exportSystemFile);
 $("sysImport").addEventListener("click", () => $("sysFile").click());
 $("sysImportDir").addEventListener("click", () => $("sysDir").click());
@@ -4783,6 +5629,9 @@ $("sysZoomBar").addEventListener("click", e => {
     if(note){ openNoteMenu(note.getAttribute("data-id"), e.clientX, e.clientY); return; }
     if(skEl){ openSkMenu(skEl.getAttribute("data-skey"), e.clientX, e.clientY); return; }
     if(card){ openNodeMenu(card.getAttribute("data-id"), e.clientX, e.clientY); return; }
+    // 名词卡有自己的菜单（连线/删除），右键不该顺手在它底下建备注文本
+    const termEl = e.target.closest(".cterm");
+    if(termEl){ openTermMenu(termEl.getAttribute("data-t"), e.clientX, e.clientY); return; }
     if(label) return;                     // 连线标签有自己的右键菜单
     closeNodeMenu(); closeEdgeMenu(); closeNoteMenu(); cancelLinkMode();
     const p = pos(e);
@@ -4791,6 +5640,7 @@ $("sysZoomBar").addEventListener("click", e => {
   /* 备注文本拖动：写回 graph.notes 的 x/y，随 canvas.notes 落库。 */
   function noteMove(e){
     if(!noteDrag) return;
+    autoScrollCanvas(e);
     // 与精灵卡一致：异常坐标会让备注文本突然跳到左上角，直接忽略。
     if(!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY) ||
        (e.clientX === 0 && e.clientY === 0)) return;
@@ -4799,11 +5649,12 @@ $("sysZoomBar").addEventListener("click", e => {
     if(Math.abs(dx) > 2400 || Math.abs(dy) > 2400) return;
     const row = (graph.notes||[]).find(n => String(n.id) === noteDrag.id);
     if(!row) return;
-    row.x = Math.max(4, Math.min(noteDrag.ox + dx, Math.max(4, canvas.clientWidth - 210)));
+    // 以前这里卡的是 canvas.clientWidth（视口宽），画布一宽就拖不到右边；改按坐标上限
+    row.x = Math.max(4, Math.min(noteDrag.ox + dx, COORD_MAX));
     row.y = Math.max(4, Math.min(noteDrag.oy + dy, COORD_MAX));
     const el = canvas.querySelector(`.cnote[data-id="${CSS.escape(noteDrag.id)}"]`);
     if(el){ el.style.left = row.x+"px"; el.style.top = row.y+"px"; }
-    drawEdges();                  // 备注文本下移时画布高度与 viewBox 同步撑开
+    scheduleEdges();              // 备注文本下移时画布高度与 viewBox 同步撑开
   }
   function noteEnd(){
     if(!noteDrag) return;
@@ -4813,10 +5664,11 @@ $("sysZoomBar").addEventListener("click", e => {
       try{ el.releasePointerCapture(noteDrag.pointerId); }catch(ex){}
     }
     noteDrag = null;
-    drawEdges();                  // 结束时不重算坐标，保持最后一次有效位置
+    flushEdges();                 // 结束时不重算坐标，保持最后一次有效位置
   }
   function moveTo(e){
     if(!drag) return;
+    autoScrollCanvas(e);
     // 异常坐标（合成事件 / 指针捕获丢失 / clientX=0）会让卡片突然跳到左上角，直接忽略。
     if(!Number.isFinite(e.clientX) || !Number.isFinite(e.clientY) ||
        (e.clientX === 0 && e.clientY === 0)) return;
@@ -4826,10 +5678,10 @@ $("sysZoomBar").addEventListener("click", e => {
     const nd = objByKey(drag.key); if(!nd) return;
     const isSkill = isSkillKey(drag.key);
     const w = isSkill ? (nd.w || GEO.skW) : GEO.editW, h = isSkill ? (nd.h || GEO.skH) : GEO.editH;
-    nd.x = Math.max(4, Math.min(drag.ox + dx, Math.max(4, canvas.clientWidth - w - 8)));
-    nd.y = Math.max(4, Math.min(drag.oy + dy, Math.max(4, canvas.clientHeight - h - 12)));
+    nd.x = Math.max(4, Math.min(drag.ox + dx, COORD_MAX));
+    nd.y = Math.max(4, Math.min(drag.oy + dy, COORD_MAX));
     if(drag.el){ drag.el.style.left = nd.x+"px"; drag.el.style.top = nd.y+"px"; }
-    drawEdges();
+    scheduleEdges();
   }
   function endDrag(){
     if(!drag) return;
@@ -4839,7 +5691,7 @@ $("sysZoomBar").addEventListener("click", e => {
       try{ card.releasePointerCapture(drag.pointerId); }catch(e){}
     }
     drag = null;
-    drawEdges();          // 结束时不再用事件坐标重算位置，保持最后一次有效坐标
+    flushEdges();         // 结束时不重算坐标，保持最后一次有效位置（顺带清掉待触发的节流重绘）
   }
   canvas.addEventListener("pointerdown", e => {
     if(e.button !== 0) return;
@@ -4866,6 +5718,16 @@ $("sysZoomBar").addEventListener("click", e => {
       }
       return;
     }
+    const termEl = e.target.closest(".cterm");
+    if(termEl){
+      if(linkFrom != null){
+        const key = termKeyOf(termEl.getAttribute("data-t"));
+        if(key !== String(linkFrom)) addEdge(linkFrom, key);
+        cancelLinkMode();
+        return;
+      }
+      return;                      // 非连线模式的点击由卡片自己的拖动处理
+    }
     const card = e.target.closest(".cnode, .skcard");
     const keyOf = el => el.classList.contains("skcard") ? el.getAttribute("data-skey") : el.getAttribute("data-id");
     // 连线模式：再点另一张卡即完成连线，不启动拖动、不改动任何位置。
@@ -4887,6 +5749,16 @@ $("sysZoomBar").addEventListener("click", e => {
     card.addEventListener("pointerup", endDrag);
     card.addEventListener("pointercancel", endDrag);
     e.preventDefault();
+  });
+  // 连线模式：临时线跟着指针走。
+  // 以前 pointer 从没被赋值 → 根本没有橡皮筋；这里不用 rAF 节流，直接重绘，
+  // 免得标签页不可见时 rAF 被浏览器挂起、线“卡住不动”。
+  canvas.addEventListener("pointermove", e => {
+    if(linkFrom == null) return;
+    const p = pos(e);
+    if(!Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
+    pointer = p;
+    drawEdges();
   });
   document.addEventListener("pointerup", endDrag);
   document.addEventListener("pointerup", noteEnd);
@@ -4910,11 +5782,7 @@ $("sysZoomBar").addEventListener("click", e => {
     const id = e.dataTransfer.getData("text/plain");
     if(id) addNodeAt(id, pos(e).x, pos(e).y);
   });
-  function pos(ev){
-    const r = canvas.getBoundingClientRect();
-    const k = sysZoom || 1;   // 画布按 sysZoom 缩放过，视觉差要换回原始 px
-    return {x: (ev.clientX - r.left) / k, y: (ev.clientY - r.top) / k};
-  }
+  function pos(ev){ return canvasPos(ev); }
 })();
 window.addEventListener("hashchange", () => {
   const k = decodeURIComponent(location.hash.slice(1));
@@ -4937,7 +5805,6 @@ function setPhoneView(v){
   }else{
     window.scrollTo(0, phoneScrollY || 0);
   }
-  syncPhoneBar();
   syncMHead();
 }
 function phonePushHash(k, fromList){
@@ -4951,26 +5818,16 @@ function phonePushHash(k, fromList){
     }
   }catch(e){}
 }
-function phoneGoList(){
-  // 由上面 pushState 进来的详情才有历史可退，直接用系统返回；否则直接换页
-  if(isPhone() && history.state && history.state.mv === "detail"){ history.back(); return; }
+/* 搜索行要贴在工具栏下面，工具栏高度随字体/横滑变化，量一次写进 CSS 变量 */
+$("mBackFloat").addEventListener("click", () => {
+  if(history.state && history.state.mv === "detail"){ history.back(); return; }
   setPhoneView("list");
   try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
-}
-function syncPhoneBar(){
-  const n = state.sel ? effective(state.sel) : null;
-  const t = $("mBarTitle"); if(t) t.textContent = n ? n.name : "";
-  const ed = $("mEdit"); if(ed) ed.disabled = !n;
-  const sy = $("mSys"); if(sy) sy.disabled = !n;
-}
-/* 搜索行要贴在工具栏下面，工具栏高度随字体/横滑变化，量一次写进 CSS 变量 */
+});
 function syncMHead(){
   const h = document.querySelector("header");
   if(h && isPhone()) document.documentElement.style.setProperty("--mhead", h.offsetHeight + "px");
 }
-$("mBack").addEventListener("click", phoneGoList);
-$("mEdit").addEventListener("click", () => { if(state.sel) openEditor(); });
-$("mSys").addEventListener("click", () => { if(state.sel) openSystemWithSpirit(); });
 window.addEventListener("popstate", () => {
   if(!isPhone()) return;
   const k = decodeURIComponent(location.hash.slice(1) || "");
@@ -5021,6 +5878,7 @@ function currentTheme(){
 })();
 
 applyNoteSwitch();           // 顶部备注开关：恢复上次状态
+paintLibSort();              // 精灵库排序按钮：默认倒序
 applySysZoom();              // 体系管理画布：恢复上次的缩放比例
 // 页头构建时间：重建一次就会更新，用来确认浏览器/预览面板拿到的是不是最新一版
 if(DATA.build){
@@ -5028,6 +5886,7 @@ if(DATA.build){
   if(bs){ bs.textContent = "构建 " + DATA.build; bs.hidden = false; }
 }
 loadPulledCache();          // 合并本机拉取缓存（全量新增 / 精选补全）
+refreshDirCount(false);     // 启动时静默读一次目录数量（有授权才读，不弹权限）
 applyLibraryAdds();          // 内部会合并体系状态并重算 node.systems
 imgCacheLoad();              // 异步读回拉取时缓存的图像（IndexedDB），到位后重绘
 const first = decodeURIComponent(location.hash.slice(1));

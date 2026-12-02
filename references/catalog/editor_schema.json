@@ -9,7 +9,7 @@
     "resolver": "scripts/editor_schema.py#editable_ids / #editable_keys"
   },
   "registries": {
-    "_rule": "以下注册表默认只读：前端只能以 select / checkbox 选择已登记项，禁止新增、删除、改名；唯一例外是 systems：允许通过 system_state 新增（creatable=true），但仍不可删除、不可改名，落库必须同步 tactics.md 与 SKILL.md。落库脚本必须拒绝未知 key、名称不一致或试图下发注册表定义的补丁。",
+    "_rule": "以下注册表默认只读：前端只能以 select / checkbox 选择已登记项，禁止新增、删除、改名；唯一例外是 systems：允许通过 system_state 新增（creatable=true），但仍不可删除、不可改名，落库必须同步 SKILL.md。落库脚本必须拒绝未知 key、名称不一致或试图下发注册表定义的补丁。",
     "systems": {
       "source": "references/data/systems.json#systems[].key",
       "label_field": "name",
@@ -17,7 +17,7 @@
       "creatable": true,
       "deletable": false,
       "rename": false,
-      "note": "「所属体系」与联动边的体系只能选已登记项；2026-11-08 起允许前端通过 system_state 新增体系（自动补 tactics.md 章节与 SKILL.md 速查行），但既有体系不可删除、不可改名。"
+      "note": "「所属体系」与联动边的体系只能选已登记项；2026-11-08 起允许前端通过 system_state 新增体系（自动补 SKILL.md 速查行），但既有体系不可删除、不可改名。"
     },
     "classes": {
       "source": "references/data/core_roles.json#role_classes",
@@ -107,7 +107,9 @@
     "role_custom_max": 2,
     "role_custom_len": 20,
     "note_max": 4000,
-    "role_class_max": 3
+    "role_class_max": 3,
+    "autoscroll_edge": 44,
+    "autoscroll_step": 18
   },
   "system_edit": {
     "enabled": true,
@@ -118,9 +120,8 @@
     "core_scope": "all",
     "defaults": {
       "kind": "同队联动",
-      "chain_status": "顺序链待核（证据不足）",
       "evidence_grade": "机制推演／待核",
-      "status": "前端新建体系；正文与当季证据待补"
+      "status": "前端新建体系；当季证据待补"
     },
     "limits": {
       "name_min": 1,
@@ -130,7 +131,6 @@
       "status_max": 200,
       "carrier_max": 200,
       "review_max": 600,
-      "article_max": 2000,
       "aliases_max": 8,
       "alias_item_max": 20,
       "sources_max": 8,
@@ -154,13 +154,15 @@
       "skill_key_max": 80,
       "skill_name_max": 40,
       "link_type_max": 20,
-      "link_note_max": 800
+      "link_note_max": 800,
+      "terms_max": 12,
+      "term_key_max": 40
     },
     "workflow": [
       "前端「体系管理」新建体系 → 本机 localStorage → 导出补丁带 system_state",
       "python scripts/apply_view_edits.py 补丁.json：先校验并写 references/view_system_edits.json，再落 systems.json",
-      "落库脚本自动补 tactics.md 章节、SKILL.md 速查行与体系计数；原有体系不改名、不删除",
-      "链路边仍走「关系联动」编辑器；新体系默认 chain_status=顺序链待核，补足当季证据后才进同队组"
+      "落库脚本自动补 SKILL.md 速查行与体系计数；原有体系不改名、不删除",
+      "链路边仍走「关系联动」编辑器"
     ]
   },
   "system_fields": [
@@ -250,13 +252,6 @@
       "max_items": 8,
       "item_max": 20,
       "hint": "社区缩写或俗称，用于检索"
-    },
-    {
-      "key": "section_note",
-      "label": "正文补充（写入 tactics.md）",
-      "type": "textarea",
-      "max": 2000,
-      "hint": "写成立条件、逐回合顺序、资源与失效点；留空则写入通用占位正文"
     }
   ],
   "fields": [
@@ -441,7 +436,7 @@
   },
   "extension_slots": {
     "_rule": "游戏持续更新：新体系／新精灵／新机制／新来源出现时，按下表落位，不需要改程序逻辑。",
-    "new_system": "前端「体系管理」新建（system_state）→ apply_view_edits.py → apply_system_view_edits.py 写 systems.json、tactics.md 章节、SKILL.md 速查行；既有体系不改名、不删除。也可由维护者手工写入 systems.json 并同步文档",
+    "new_system": "前端「体系管理」新建（system_state）→ apply_view_edits.py → apply_system_view_edits.py 写 systems.json 与 SKILL.md 速查行；既有体系不改名、不删除。也可由维护者手工写入 systems.json 并同步文档",
     "new_spirit": "在 roster.json 的 pending_research 增加条目 → 跑 build_spirit_index.py 重生成总表 → editable_ids() / editable_keys() 自动纳入，无需改 schema",
     "new_mechanism": "先用 custom_fields 扩展位记录；确认稳定后写进 core_roles.json 词表并跑 apply_core_roles.py，或在本文件 fields 增加正式字段",
     "new_field": "在本文件 fields 增加一项；现有类型 multi_enum / enum / textarea / lines / text / kv 直接可用",

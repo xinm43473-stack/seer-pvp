@@ -1,5 +1,6 @@
 # 构建 Windows 桌面版（onedir）：dist/desktop/SeerPeak.exe
-# 用法: pwsh -File desktop/exe/build_exe.ps1
+# 用法: pwsh -File desktop/exe/build_exe.ps1 [-Icon <ico 路径>]
+param([string]$Icon)
 $ErrorActionPreference = 'Stop'
 $proj = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $dist = Join-Path $proj 'dist\desktop'
@@ -27,11 +28,15 @@ $venv = $venvCandidates | Where-Object { Test-Path (Join-Path $_ 'Scripts\python
 if (-not $venv) { throw "缺少 venv（pywebview + pyinstaller）：$($venvCandidates -join ' / ')" }
 $py = Join-Path $venv 'Scripts\python.exe'
 
+if (-not $Icon) { $Icon = Join-Path $PSScriptRoot 'seerpeak.ico' }
+$pyiArgs = @('--noconfirm','--clean','--windowed','--onedir','--name','SeerPeak',
+  '--distpath',$dist,'--workpath',(Join-Path $work 'pyi'),'--specpath',$work,
+  '--add-data',"$app;app")
+if (Test-Path $Icon) { $pyiArgs += @('--icon',(Resolve-Path $Icon).Path); Write-Output "[build] icon: $((Resolve-Path $Icon).Path)" }
+else { Write-Warning "[build] icon not found: $Icon" }
+$pyiArgs += (Join-Path $PSScriptRoot 'launcher.py')
 Write-Output "[build] PyInstaller"
-& $py -m PyInstaller --noconfirm --clean --windowed --onedir --name SeerPeak `
-  --distpath $dist --workpath (Join-Path $work 'pyi') --specpath $work `
-  --add-data "$app;app" `
-  (Join-Path $PSScriptRoot 'launcher.py')
+& $py -m PyInstaller @pyiArgs
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed: $LASTEXITCODE" }
 
 $exe = Join-Path $dist 'SeerPeak\SeerPeak.exe'

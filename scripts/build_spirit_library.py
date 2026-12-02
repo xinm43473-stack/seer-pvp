@@ -60,10 +60,14 @@ def effect_entries(raw) -> list[dict]:
 
 # 前端禁用词（总表口径 F20261104）；库内文本一律不把它们带到页面上。
 BANNED = ("剔除", "作废", "自动留痕", "种族值过低", "单条魂印", "全量图鉴")
+# SeerAPI analyze 文本的术语锚点：`当回合结束后(329)`，括号里是术语表 id，
+# 只作客户端划线锚点，正文已含该词，页面上只会显示成不明数字 → 删掉。
+ANCHOR_RE = re.compile(r"[（(]\s*\d+\s*[)）]")
 
 
 def safe(text: str) -> str:
     s = re.sub(r"\[/?color[^\]]*\]", "", str(text or ""))
+    s = ANCHOR_RE.sub("", s)
     s = re.sub(r"<br\s*/?>", "\n", s, flags=re.I)
     s = re.sub(r"<[^>]+>", "", s)
     s = re.sub(r"\n{3,}", "\n\n", s).strip()

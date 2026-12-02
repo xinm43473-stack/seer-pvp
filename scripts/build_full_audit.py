@@ -33,30 +33,8 @@ from build_spirit_index import collect  # noqa: E402
 OUT = REF / "catalog" / "full_audit.json"
 RETIRED = ("剔除", "作废", "自动留痕", "种族值过低", "单条魂印", "全量图鉴")
 
-BODY_ELEMENTS = {
-    "成立条件": r"成立|条件|前提|需要",
-    "逐回合顺序": r"顺序|→|依次|先.{0,60}再|第[一二三1-9]回合|回合结束|登场后|下1只|下 1 只",
-    "资源": r"PP|背包|阵亡|血线|体力|名额|宝石|配置",
-    "失效点": r"失效|风险|反制|注意|不要|禁止|互斥|怕|被控",
-}
-
-
 def load(path: Path):
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def tactic_bodies(text: str) -> dict[str, str]:
-    heads = list(re.finditer(r"^(#{2,4})\s+(.+?)\s*$", text, re.M))
-    out = {}
-    for i, m in enumerate(heads):
-        level = len(m.group(1))
-        end = len(text)
-        for nxt in heads[i + 1:]:
-            if len(nxt.group(1)) <= level:
-                end = nxt.start()
-                break
-        out[m.group(2).strip()] = text[m.end():end].strip()
-    return out
 
 
 def main() -> int:
@@ -68,7 +46,6 @@ def main() -> int:
     strength = load(REF / "catalog" / "strength.json")
     chain = load(REF / "catalog" / "chain_audit.json")
     matchups = load(REF / "catalog" / "matchups.json") if (REF / "catalog" / "matchups.json").exists() else {"items": []}
-    bodies = tactic_bodies((REF / "docs" / "tactics.md").read_text(encoding="utf-8"))
 
     elves = {x["id"]: x for x in pool["elves"]}
     deep = {x["id"]: x for x in roster["spirits"]}
@@ -209,8 +186,6 @@ def main() -> int:
     # ---- 2) every named system -------------------------------------------
     system_items = []
     for item in systems:
-        body = bodies.get(item.get("section", ""), "")
-        elements = [k for k, pattern in BODY_ELEMENTS.items() if re.search(pattern, body)]
         members = (set(item.get("core", [])) | set(item.get("support", [])) |
                    set(item.get("counter", [])))
         ref_only = sorted(m for m in members if m not in active_ids and m in all_known)
@@ -221,12 +196,8 @@ def main() -> int:
             "name": item["name"],
             "kind": item["kind"],
             "evidence_grade": item.get("evidence_grade"),
-            "chain_status": item.get("chain_status"),
             "evidence_raw": item.get("evidence", ""),
             "section": item.get("section"),
-            "body_chars": len(body),
-            "body_elements": elements,
-            "body_short": len(body) < 250,
             "core_count": len(core),
             "single_core": len(core) < 2,
             "core": core,
@@ -236,8 +207,8 @@ def main() -> int:
             "unknown_members": unknown,
             "flags": (["体系成员含资料层精灵，仅作正文参照，不进可选列表"] if ref_only else [])
                      + (["体系成员 ID 未在任何资料层找到"] if unknown else [])
-                     + (["正文较短，操作链信息密度低，须复核"] if len(body) < 250 else [])
-                     + (["单核体系，顺序链只来自补位指向主核"] if len(core) < 2 else []),
+
+                     + (["单核体系，联动只来自补位指向主核"] if len(core) < 2 else []),
         })
 
     # ---- 3) every declared link ------------------------------------------
@@ -303,7 +274,6 @@ def main() -> int:
             "conflict_counts": dict(conflict_counts.most_common()),
             "priority_counts": dict(priority_counts.most_common()),
             "systems_with_reference_only": sum(1 for x in system_items if x["reference_only_members"]),
-            "systems_short_body": sum(1 for x in system_items if x["body_short"]),
             "systems_single_core": sum(1 for x in system_items if x["single_core"]),
         },
         "spirits": spirit_items,

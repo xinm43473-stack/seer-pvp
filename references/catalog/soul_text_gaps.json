@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-08",
-  "source": "data/pool.json dropped + data/soul_full.json（BWIKI 魂印全文）",
+  "generated_at": "2026-11-30",
+  "source": "data/bwiki/pool.json dropped + data/seerapi/soul_full.json（BWIKI 魂印全文）",
   "criteria": "F20261104：旧「单条魂印／种族值过低」自动剔除理由已作废，不再作为判断条件；本队列按 BWIKI 魂印全文与两位 UP 主作品覆盖重新排序复核。一代精灵王/上位合并属形态规则，只备查不自动翻案",
   "dropped_total": 757,
   "dropped_with_soul_text": 388,

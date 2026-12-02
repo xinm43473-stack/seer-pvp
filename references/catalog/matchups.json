@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "generated_at": "2026-11-05",
-  "purpose": "反向对位层：登记 tactics.md 正文可核的「谁拦谁／谁打谁」，与 systems.json 的同队联动严格分开。",
+  "purpose": "反向对位层：登记 旧体系文档 正文可核的「谁拦谁／谁打谁」，与 systems.json 的同队联动严格分开。",
   "rule": "只有 relation=反向对位 且 grade=实战复盘 的条目会进入关系前端的「反向对位」分组；待核组合设想只留痕，不生成任何关联卡片。systems.json 的 core/support 也只是体系成员，不得两两展开成直接配合。没关联就是没关联。",
   "grades": {
     "实战复盘": "正文有明确对位语句或实战自评，可用作 BP 参考",

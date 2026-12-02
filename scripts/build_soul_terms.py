@@ -13,6 +13,10 @@
    逐字取自魂印文本，来源标记 inline
 
 产物：data/derived/soul_terms.json
+
+2026-12-03：单字专属名词（术语表 kind 1 里只有 1 个字的机制名）以前被 `len>=2`
+一律丢掉，涂蝶的「幕」因此整段魂印查不到释义（只标出「白幕」）。现在改为白名单：
+只有确认是独立机制名、且不会和别的词撞的单字才收（见 SINGLE_OK）。
 """
 from __future__ import annotations
 
@@ -38,6 +42,16 @@ KIND_KEEP = set(KIND_CAT)
 CAT_NAME = {"eff": "通用效果名词", "ex": "精灵专属名词", "timing": "时点名词"}
 PLACEHOLDER = "待补"
 
+# 单字专属名词白名单：术语表里 kind 1 只有 1 个字的条目，本身是独立机制名，
+# 魂印里就是单字出现（涂蝶的「幕」、堕息·迹的「痕」、孤烛灯使的「烛」…）。
+# 前端的匹配是「长词优先」交替式，所以「白幕」「谧夜之幕」「致命裂痕」不会被子串命中。
+SINGLE_OK = {"幕", "痕", "烛", "曝", "仐", "叵", "乂", "卌", "卪", "讨"}
+# 刻意不收的单字（会撞词，标错比不标更糟）：
+#   刻 —— 3697／3734 的「（刻印，学习力）」；虽然「爵刻」「诫罚之刻」是长词能护住，
+#          但「刻印」不是词条，收进来会把刻印的「刻」标成痕机制。
+#   辛 —— 精灵名（3964 辛／辛克斯），标了会把精灵名当机制。
+SINGLE_BLOCKED = {"刻", "辛"}
+
 STOP_PREFIX = (
     "自身", "对手", "己方", "对方", "我方", "双方", "若", "则", "当", "每", "该", "此",
     "其", "且", "并", "同时", "如果", "否则", "以上", "以下", "所有", "每次", "每回合",
@@ -51,12 +65,16 @@ STOP_SUFFIX = ("状态", "效果", "技能", "能力", "伤害", "体力", "精�
 BAD_TAIL = ("之", "的", "与", "和", "或")
 NAME_RE = re.compile(r"^([\u4e00-\u9fa5·]{2,8})[：:](.{8,})$")
 CLEAN_RE = re.compile(r"\[sprite[^\]]*\]|\[color=[^\]]*\]|\[/color\]|\[/?b\]")
+# SeerAPI analyze 文本里的术语锚点：`当回合结束后(329)` 的 `(329)` 是术语表 id 占位，
+# 只作客户端划线锚点，正文本就含该词，渲染时一律删掉（见 rebuild_view.clean_soul）。
+ANCHOR_RE = re.compile(r"[（(]\s*\d+\s*[)）]")
 LEVEL_RE = re.compile(r"^\d+层$")
 
 
 def clean(text: str) -> str:
     t = str(text or "")
     t = CLEAN_RE.sub("", t)
+    t = ANCHOR_RE.sub("", t)                          # (329) 之类的术语锚点
     t = t.replace("<br>", "\n").replace("<br/>", "\n").replace("<br />", "\n")
     t = t.replace("{", "").replace("}", "")          # {吸取} → 吸取（原文术语标记）
     t = t.replace("\u3000", " ").replace("\xa0", " ")
@@ -98,15 +116,35 @@ def souls() -> list[tuple[str, str]]:
     return out
 
 
-def glossary_terms() -> dict[str, dict]:
-    terms: dict[str, dict] = {}
+def glossary_rows() -> list[dict]:
+    """术语表原始行：优先读 data/seerapi/glossary.json（单文件），回退旧 raw 目录。"""
+    doc = load_json(DATA / "seerapi/glossary.json")
+    if isinstance(doc, dict) and isinstance(doc.get("entries"), list):
+        return [r for r in doc["entries"] if isinstance(r, dict)]
     folder = RAW / "glossary_entry"
     if not folder.exists():
-        raise SystemExit("缺 data/seerapi_media/raw/glossary_entry；先跑 scripts/fetch_glossary.py")
+        raise SystemExit("缺 data/seerapi/glossary.json；先跑 python scripts/fetch_glossary.py")
+    rows = []
     for path in sorted(folder.glob("*.json")):
-        if path.name.startswith("_"):
-            continue
-        row = load_json(path) or {}
+        if not path.name.startswith("_"):
+            rows.append(load_json(path) or {})
+    return rows
+
+
+def effect_rows() -> list[dict]:
+    """异常状态表：优先 data/seerapi/battle_effects.json，回退旧 raw 目录。"""
+    doc = load_json(DATA / "seerapi/battle_effects.json")
+    if isinstance(doc, dict) and isinstance(doc.get("entries"), list):
+        return [r for r in doc["entries"] if isinstance(r, dict)]
+    rows = []
+    for path in sorted((RAW / "battle_effect").glob("*.json")):
+        rows.append(load_json(path) or {})
+    return rows
+
+
+def glossary_terms() -> dict[str, dict]:
+    terms: dict[str, dict] = {}
+    for row in glossary_rows():
         name = str(row.get("name") or "").strip()
         desc = str(row.get("desc") or "").strip()
         kind = row.get("kind")
@@ -115,7 +153,7 @@ def glossary_terms() -> dict[str, dict]:
         if not isinstance(kind, int):
             continue
         if kind in KIND_KEEP:
-            keep = len(name) >= 2
+            keep = len(name) >= 2 or (name in SINGLE_OK and name not in SINGLE_BLOCKED)
         else:
             keep = False          # 4 规则词：语法性通用词，不在魂印里逐句划线
         if not keep:
@@ -126,8 +164,7 @@ def glossary_terms() -> dict[str, dict]:
             continue
         terms[name] = {"d": desc, "s": "glossary", "k": kind, "c": KIND_CAT[kind]}
 
-    for path in sorted((RAW / "battle_effect").glob("*.json")):
-        row = load_json(path) or {}
+    for row in effect_rows():
         name = str(row.get("name") or "").strip()
         desc = str(row.get("desc") or "").strip()
         if name and desc and name not in terms:
@@ -191,6 +228,7 @@ def main() -> None:
         "rule": "只收可溯源释义；按官方术语表 kind 分三档：1 专属效果名→ex（精灵专属名词），"
                 "2 异常状态／3 吸取体力／6 特殊机制→eff（通用效果名词），5 时点词→timing（时点名词）；"
                 "`待补` 丢弃；4 规则词（回合类效果、固定伤害、先制…）属语法性通用词不收；"
+                "1 字词只收白名单里的独立机制名（幕／痕／烛…），撞词的不收（刻／辛）；"
                 "原文自带定义仅当名称未被术语表收录时补位，归 ex。",
         "stats": {
             "terms": len(terms),

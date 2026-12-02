@@ -93,6 +93,30 @@ def load():
         if item["id"] not in by_id:
             by_id[item["id"]] = item
             override_count += 1
+    # 2026-11-30：库里有、图鉴池没有的精灵（ingest_pets.py 增量入库的）也要能查，
+    # 否则「新精灵只能看页面、query 查不到」。这里用库行补一层，标注 library_only。
+    library = _load("derived/spirit_library.json", {"spirits": {}})
+    added_lib = 0
+    for _sid, row in (library.get("spirits") or {}).items():
+        try:
+            rid = int(row.get("id"))
+        except (TypeError, ValueError):
+            continue
+        if rid in by_id:
+            continue
+        bs = row.get("base_stats") or {}
+        six = {"体力": bs.get("hp"), "攻击": bs.get("atk"), "防御": bs.get("def"),
+               "特攻": bs.get("sp_atk"), "特防": bs.get("sp_def"), "速度": bs.get("spd")}
+        by_id[rid] = {
+            "id": rid, "name": row.get("name") or str(rid), "attr": row.get("attr") or "",
+            "total": bs.get("total") or sum(v for v in six.values() if isinstance(v, int)),
+            "stats": six, "soul": row.get("soul") or "", "tags": row.get("tags") or [],
+            "tier": "未评级", "score": 0, "intro": "", "series": "",
+            "beats": [], "weak_to": [], "clauses": [], "meta": {},
+            "library_only": True, "skill_ids": "",
+        }
+        added_lib += 1
+
     skills = _load("seerapi/skills.json", {})
     elf_skills = _load("seerapi/elf_skills.json", {})
     systems = _load("references/catalog/systems.json", {"systems": []})
@@ -115,7 +139,7 @@ def show(e, skills, elf_skills, full, deep, soul_full, systems=None,
          strength=None, chain=None, roles=None, media=None):
     tier = e.get("tier_display") or e.get("tier", "—")
     extra = "｜人工深研回捞" if e.get("manual_override") else ("｜环境位" if e.get("meta") else "")
-    print(f"\n#{e['id']} {e['name']}｜{e.get('attr','?')}系｜种族值 {e.get('total', 0)}｜"
+    print(f"\n#{e['id']} {e['name']}｜{e.get('attr','?')}系｜种族值 {e.get('total') or '—'}｜"
           f"机制文本复杂度 {tier}（非强度）{extra}")
     strength = strength or {}
     rating = next((x for x in strength.get("ratings", []) if x.get("id") == e["id"]), None)
@@ -186,7 +210,7 @@ def show(e, skills, elf_skills, full, deep, soul_full, systems=None,
                 if rec.get("a") == e["id"]:
                     grades[rec.get("b")] = rec.get("group") + "／" + rec.get("grade", "")
             links = d.get("synergies", [])
-            print(f"  已核联动：{len(links)} 条（synergies 只保留双向互证的已核顺序链）")
+            print(f"  已互证联动：{len(links)} 条（synergies 只保留双向互证的显式边）")
             for other in links:
                 print(f"    #{other} {grades.get(other, '未审计')}")
             if not links:
@@ -229,7 +253,7 @@ def show_system(systems, keyword, names):
         print(f"已命名体系 {len(items)} 项（python query.py --system 名称 查详情）：")
         for item in items:
             print(f"  {item['name']}｜核心 {'/'.join(str(i) for i in item.get('core', []))}"
-                  f"｜{item['kind']}｜{item.get('chain_status', item['status'])}"
+                  f"｜{item['kind']}｜{item['status']}"
                   f"｜证据 {item.get('evidence_grade', '—')}")
         return
     kw = keyword.casefold()
@@ -242,8 +266,7 @@ def show_system(systems, keyword, names):
         return
     for item in hit:
         print(f"\n【{item['name']}】｜{item['kind']}｜证据：{item['evidence']}｜状态：{item['status']}")
-        print(f"  证据等级：{item.get('evidence_grade', '—')}｜链路状态：{item.get('chain_status', '—')}"
-              f"｜{'成员按正文顺序链联动' if item.get('chain_status') == '顺序链已核' else '未核顺序链，禁止按成员名单两两配对'}")
+        print(f"  证据等级：{item.get('evidence_grade', '—')}")
         if item.get("aliases"):
             print(f"  别名：{'、'.join(item['aliases'])}")
         print(f"  核心：{'、'.join(label(i) for i in item.get('core', [])) or '—'}")
@@ -262,7 +285,7 @@ def show_system(systems, keyword, names):
         print(f"  来源：{'、'.join(item.get('sources', [])) or '—'}")
         if item.get("external"):
             print(f"  范围外线索：{'；'.join(item['external'])}")
-        print(f"  正文：references/docs/tactics.md → {item['section']}")
+        print(f"  章节：{item.get('section','—')}")
 
 
 def show_role(roles, keyword, names, alias_ids=None):
@@ -301,7 +324,7 @@ def show_role(roles, keyword, names, alias_ids=None):
             print(f"    - {line}")
         print(f"  边界：{g['relation']}")
         print(f"  来源：{'、'.join(g.get('sources', [])) or '—'}")
-        print(f"  正文：references/docs/tactics.md → {roles.get('section', '相似定位（同类功能位，不是联动）')}")
+        print(f"  章节：{roles.get('section', '相似定位（同类功能位，不是联动）')}")
         if g.get("user_hint"):
             print(f"  用户点名：{g['user_hint']}")
 
@@ -516,7 +539,7 @@ def main():
               f"相似定位 {len(roles.get('groups', []))} 组｜"
               f"人工强度评级 {len(strength.get('ratings', []))} 只｜"
               f"SeerAPI 资料 {len(media.get('spirits', {}))} 只（--media 查魂印／技能／图像）｜"
-              f"已核顺序链 {len(chain.get('verified_pairs', []))} 对")
+              f"已互证 {len(chain.get('verified_pairs', []))} 对")
         return
 
     if not hit:

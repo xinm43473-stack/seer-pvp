@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-08",
-  "source": "data/pool.json 自动评分（本地机制完整度，非社区月榜）",
+  "generated_at": "2026-11-30",
+  "source": "data/bwiki/pool.json 自动评分（本地机制完整度，非社区月榜）",
   "criteria": "pool.tier 属 T0/T1/T2 且未写入 roster.json 的 spirits（未写逐回合战术链）",
   "t0_t2_total": 367,
   "missing_deep_dive": 272,
@@ -694,7 +694,7 @@
         "控场",
         "封属"
       ],
-      "in_pending_research": false,
+      "in_pending_research": true,
       "soul_clauses": 2
     },
     {
@@ -805,7 +805,7 @@
         "控场",
         "命中/闪避"
       ],
-      "in_pending_research": false,
+      "in_pending_research": true,
       "soul_clauses": 3
     },
     {
@@ -3413,7 +3413,7 @@
         "续航",
         "控场"
       ],
-      "in_pending_research": false,
+      "in_pending_research": true,
       "soul_clauses": 2
     },
     {

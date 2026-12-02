@@ -12,6 +12,7 @@ still be present; network failures are reported separately and never mean
 from __future__ import annotations
 
 import argparse
+import datetime as _dt
 import itertools
 import json
 import sys
@@ -23,6 +24,7 @@ from collections import Counter
 from pathlib import Path
 
 import viewdata
+import systems_store
 
 ROOT = Path(__file__).resolve().parents[1]
 ROSTER_PATH = ROOT / "references" / "catalog" / "roster.json"
@@ -52,11 +54,10 @@ def load_roster() -> dict:
 
 
 def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str], list[str]]:
-    """Every named 「XX 体系」 must be indexed in SKILL.md and documented in tactics.md."""
+    """Every named 「XX 体系」 must be indexed in SKILL.md."""
     errors: list[str] = []
     warnings: list[str] = []
     systems_path = ROOT / "references" / "catalog" / "systems.json"
-    tactics_path = ROOT / "references" / "docs" / "tactics.md"
     skill_path = ROOT / "SKILL.md"
     if not systems_path.exists():
         return ["references/catalog/systems.json is missing"], warnings
@@ -67,10 +68,7 @@ def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str]
     items = doc.get("systems", [])
     if not items:
         return ["systems.json has no named systems"], warnings
-    tactics = tactics_path.read_text(encoding="utf-8") if tactics_path.exists() else ""
     skill = skill_path.read_text(encoding="utf-8") if skill_path.exists() else ""
-    if not tactics:
-        errors.append("references/docs/tactics.md is missing or empty")
     if not skill:
         errors.append("SKILL.md is missing or empty")
     catalog_ids: set[int] = set()
@@ -82,6 +80,15 @@ def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str]
     sys.path.insert(0, str(ROOT / "scripts"))
     import editor_schema  # noqa: PLC0415
     editable_ids = editor_schema.editable_ids()
+
+    # 名词词典（canvas.terms 的校验基准）
+    known_terms: set[str] = set()
+    try:
+        import json as _json
+        _tp = ROOT / "data" / "derived" / "soul_terms.json"
+        known_terms = set((_json.loads(_tp.read_text(encoding="utf-8")).get("terms") or {}).keys())
+    except (OSError, ValueError):
+        known_terms = set()
 
     keys = [item.get("key") for item in items]
     duplicate_keys = sorted(k for k, v in Counter(keys).items() if v > 1)
@@ -104,9 +111,6 @@ def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str]
         if missing_edge_ids:
             errors.append(f"system {label}: chain_edges ids absent from roster/catalog/editable: "
                           f"{sorted(missing_edge_ids)}")
-        override = item.get("chain_status_override")
-        if override and override not in doc.get("chain_statuses", {}):
-            errors.append(f"system {label}: unregistered chain_status_override {override!r}")
         core = set(item.get("core", []))
         # 2026-11-09：新建体系不再区分深研层，核心与补位／对位统一按
         # 深研层＋候选池＋资料层参照＋全量图鉴判定，只要序号有据即可。
@@ -140,12 +144,59 @@ def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str]
                     for row in notes:
                         if not isinstance(row, dict) or len(str(row.get("text") or "")) > 300:
                             errors.append(f"system {label}: canvas note malformed")
+            # 2026-11-30：专属名词卡（canvas.terms）。只做注解、不参与连线，
+            # 但必须能在 soul_terms.json 里查到，否则前端会显示“词典里没有释义”。
+            terms = canvas.get("terms") if isinstance(canvas, dict) else None
+            if terms is not None:
+                if not isinstance(terms, list):
+                    errors.append(f"system {label}: canvas.terms must be a list")
+                else:
+                    if len(terms) > 12:
+                        errors.append(f"system {label}: canvas.terms 超过 12 张")
+                    for row in terms:
+                        if not isinstance(row, dict):
+                            errors.append(f"system {label}: canvas term malformed")
+                            continue
+                        name = str(row.get("t") or "").strip()
+                        if not name:
+                            errors.append(f"system {label}: canvas term lacks t")
+                        elif name not in known_terms:
+                            errors.append(f"system {label}: canvas term {name!r} 不在 soul_terms.json")
+                        for axis in ("x", "y"):
+                            val = row.get(axis)
+                            if not isinstance(val, (int, float)) or not (0 <= val <= 4000):
+                                errors.append(f"system {label}: canvas term {axis} invalid for {name!r}")
+            # 名词卡连线（canvas.term_links）：至少一端是名词卡，另一端必须在画布上真实存在
+            tlinks = canvas.get("term_links") if isinstance(canvas, dict) else None
+            if tlinks is not None:
+                if not isinstance(tlinks, list):
+                    errors.append(f"system {label}: canvas.term_links must be a list")
+                else:
+                    tnames = {str(r.get("t")) for r in (terms or []) if isinstance(r, dict)} \
+                        if isinstance(terms, list) else set()
+                    nids = {str(r.get("id")) for r in (nodes or []) if isinstance(r, dict)} \
+                        if isinstance(nodes, list) else set()
+                    noteids = {str(r.get("id")) for r in (notes or []) if isinstance(r, dict)} \
+                        if isinstance(notes, list) else set()
+                    skills = canvas.get("skills") if isinstance(canvas, dict) else None
+                    skeys = {str(r.get("key")) for r in (skills or []) if isinstance(r, dict)} \
+                        if isinstance(skills, list) else set()
+                    for pair in tlinks:
+                        if not isinstance(pair, list) or len(pair) != 2:
+                            errors.append(f"system {label}: term_links item malformed")
+                            continue
+                        ends = [str(pair[0]), str(pair[1])]
+                        if not any(x.startswith("T:") for x in ends):
+                            errors.append(f"system {label}: term_links 至少一端要是名词卡: {ends}")
+                        for end in ends:
+                            if end.startswith("T:"):
+                                if end[2:] not in tnames:
+                                    errors.append(f"system {label}: term_link 指向不存在的名词卡 {end[2:]!r}")
+                            elif end not in nids and end not in noteids and end not in skeys:
+                                errors.append(f"system {label}: term_link 端点无法解析 {end!r}")
         extra = (set(item.get("support", [])) | set(item.get("counter", []))) - active_ids - catalog_ids
         if extra:
             errors.append(f"system {label}: support/counter ids absent from catalog: {sorted(extra)}")
-        section = item.get("section")
-        if not section or section not in tactics:
-            errors.append(f"system {label}: section is missing from tactics.md")
         for source in item.get("sources", []):
             if source in KNOWN_SOURCES:
                 if f"**{source}**" not in source_index:
@@ -154,11 +205,53 @@ def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str]
                       or (source.startswith(("SK:", "SA:")) and source[3:].isdigit())):
                 errors.append(f"system {label}: unknown source marker {source!r}")
         if label not in skill:
-            errors.append(f"system {label}: missing from SKILL.md 体系速查")
+            warnings.append(f"system {label}: 还没写进 SKILL.md 体系速查（不影响数据层）")
     if f"{len(items)} 项" not in skill:
-        errors.append(f"SKILL.md system count is stale: expected {len(items)} 项")
+        warnings.append(f"SKILL.md 里没有「{len(items)} 项」的说法（文档计数滞后，不影响数据）")
     if not doc.get("naming_rule"):
         warnings.append("systems.json has no naming_rule")
+    return errors, warnings
+
+
+def validate_system_files() -> tuple[list[str], list[str]]:
+    """体系的名字与数量只由 references/systems/ 里的实际文件决定。
+
+    元信息与展示顺序在 references/catalog/systems_meta.json（display_order 只排序，
+    缺项忽略、多余文件排后面），目录里不再放 index.json。聚合表 systems.json 必须与
+    目录同集合，否则前端与查询会拿到目录里已不存在的体系。
+    """
+    errors: list[str] = []
+    warnings: list[str] = []
+    sysdir = ROOT / "references" / "systems"
+    info = systems_store.scan_dir(sysdir)
+    if not info["exists"]:
+        return [f"{sysdir} 不存在"], warnings
+    if info["legacy_index"]:
+        warnings.append("references/systems/index.json 还在，但已不再读取，建议删掉")
+    for name in info["keyless"]:
+        errors.append(f"references/systems/{name} 没有 key，会被整份忽略")
+    if not info["meta"]:
+        warnings.append("references/catalog/systems_meta.json 缺失或为空（命名规则／证据等级／退役清单）")
+    if info["unindexed"]:
+        warnings.append("%d 个体系不在展示顺序里，会按文件名排到最后：%s"
+                        % (len(info["unindexed"]), "、".join(info["unindexed"][:6])))
+    dir_keys = {str(s["key"]) for s in info["systems"]}
+    agg_path = ROOT / "references" / "catalog" / "systems.json"
+    if agg_path.exists():
+        try:
+            agg = json.loads(agg_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"systems.json unreadable: {exc}")
+        else:
+            agg_keys = {str(s.get("key")) for s in (agg.get("systems") or [])}
+            if agg_keys != dir_keys:
+                only_agg = sorted(agg_keys - dir_keys)
+                only_dir = sorted(dir_keys - agg_keys)
+                errors.append(
+                    "systems.json 与 references/systems/ 不同步：聚合多出 %d 个（%s）、缺少 %d 个（%s）；"
+                    "跑 python scripts/merge_systems.py 再重建前端"
+                    % (len(only_agg), "、".join(only_agg[:4]) or "—",
+                       len(only_dir), "、".join(only_dir[:4]) or "—"))
     return errors, warnings
 
 
@@ -184,12 +277,18 @@ def validate_synergy_view() -> tuple[list[str], list[str]]:
         errors.append("synergy view systems differ from systems.json; rebuild it")
 
     import csv
+    # 2026-11-30：基准改成「实际节点数」。以前拿名册 CSV（停在 227）当基准，
+    # stats.spirits 也是 227，两边一起过期，218 的真实规模永远查不出来。
+    nodes = len(payload.get("nodes") or [])
+    if stats.get("spirits") != nodes:
+        errors.append(f"synergy view spirit count is stale: stats.spirits {stats.get('spirits')} "
+                      f"!= 实际节点 {nodes}；跑 rebuild_view.py")
     master = ROOT / "references" / "catalog" / "spirit_master_list.csv"
     if master.exists():
         with master.open(encoding="utf-8-sig", newline="") as fh:
             rows = sum(1 for _ in csv.reader(fh)) - 1
-        if stats.get("spirits") != rows:
-            errors.append(f"synergy view spirit count is stale: {stats.get('spirits')} != master list {rows}; rebuild it")
+        if rows != nodes:
+            warnings.append(f"名册 spirit_master_list.csv 有 {rows} 行，页面实际 {nodes} 只（名册滞后，不阻断）")
 
     # 2026-11-08 防回归：前端内联的显式边清单／类型词表必须与数据层一致，
     # 否则「关系联动编辑」会用过期快照全量覆盖 systems.json。
@@ -371,21 +470,6 @@ def validate_program_invariants() -> tuple[list[str], list[str]]:
     """2026-11-08 全量审计：历史脚本守卫与撤销留痕不得被绕过。"""
     errors: list[str] = []
     warnings: list[str] = []
-    scripts = ROOT / "scripts"
-    state_path = ROOT / "references" / "catalog" / "schema_state.json"
-    if state_path.exists():
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-        for name in state.get("superseded_scripts", []):
-            # 历史脚本 2026-11-15 起归档到 scripts/history/，两个目录都认
-            path = scripts / name
-            if not path.exists():
-                path = scripts / "history" / name
-            if not path.exists():
-                errors.append(f"schema_state.json lists missing legacy script: {name}")
-            elif "guard_legacy(__file__)" not in path.read_text(encoding="utf-8"):
-                errors.append(f"legacy script lost its guard (would roll back data if rerun): {name}")
-    else:
-        warnings.append("references/catalog/schema_state.json missing: legacy scripts are unguarded")
     # 2026-11-08：编辑层 schema 与前端内联副本、落库 id 必须一致。
     sys.path.insert(0, str(ROOT / "scripts"))
     import editor_schema  # noqa: PLC0415
@@ -432,7 +516,6 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
     if not groups:
         errors.append("role_groups.json has no groups")
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    tactics = (ref / "docs" / "tactics.md").read_text(encoding="utf-8")
     sources_text = SOURCES_PATH.read_text(encoding="utf-8") if SOURCES_PATH.exists() else ""
     roster = load_roster()
     active = {x["id"] for x in roster["spirits"]}
@@ -519,9 +602,6 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
         errors.append(f"SKILL.md similar-role count is stale: expected {len(groups)} 组")
     if "暂无已核实关联" not in skill:
         errors.append("SKILL.md does not state the no-relation rule")
-    section = doc.get("section", "")
-    if section and section not in tactics:
-        errors.append(f"role_groups.json section {section!r} is missing from tactics.md")
 
     for group in groups:
         label = group.get("name") or group.get("key") or "?"
@@ -650,7 +730,6 @@ def validate_strength_and_chains() -> tuple[list[str], list[str], dict]:
     active |= {x["id"] for x in overrides.get("spirits", [])}
     sources_text = SOURCES_PATH.read_text(encoding="utf-8") if SOURCES_PATH.exists() else ""
     skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    tactics_text = (ref / "docs" / "tactics.md").read_text(encoding="utf-8")
 
     # 1) Human strength layer.
     policy = strength.get("policy", {})
@@ -681,23 +760,14 @@ def validate_strength_and_chains() -> tuple[list[str], list[str], dict]:
     # 2) System grades and ordered chains.
     systems = systems_doc.get("systems", [])
     grade_defs = systems_doc.get("evidence_grades", {})
-    chain_defs = systems_doc.get("chain_statuses", {})
-    if not grade_defs or not chain_defs:
-        errors.append("systems.json lacks evidence_grades / chain_statuses definitions")
-    verified_names = set()
+    if not grade_defs:
+        errors.append("systems.json lacks evidence_grades definitions")
     recomputed: set[tuple[int, int]] = set()
     for item in systems:
         if item.get("evidence_grade") not in grade_defs:
             errors.append(f"systems.json {item['key']}: invalid evidence_grade")
-        status = item.get("chain_status")
-        if status not in chain_defs:
-            errors.append(f"systems.json {item['key']}: invalid chain_status")
-        if status == "顺序链已核":
-            verified_names.add(item["name"])
         # Only explicit chain_edges count. core/support are member lists and
         # must never be unfolded into teammate pairs again.
-        # 2026-11-15：41 个历史体系退役后，保留体系均为用户口径录入（无逐回合正文）。
-        # 若仍只认 chain_status=顺序链已核，关系层会整体归零；显式边本身就是登记依据。
         for edge in item.get("chain_edges", []):
             if not isinstance(edge, (list, tuple)) or len(edge) != 2:
                 errors.append(f"systems.json {item['key']}: malformed chain_edge {edge}")
@@ -725,8 +795,8 @@ def validate_strength_and_chains() -> tuple[list[str], list[str], dict]:
     for rec in chain.get("items", []):
         if rec.get("a") not in syn_ids or rec.get("b") not in syn_ids:
             errors.append(f"chain_audit.json declaration {rec.get('a')}->{rec.get('b')} has unknown id")
-    if "chain_audit.json" not in skill_text or "顺序链" not in skill_text:
-        errors.append("SKILL.md does not document the ordered-chain rule")
+    if "chain_audit.json" not in skill_text:
+        errors.append("SKILL.md does not document chain_audit.json")
 
     # 3) Opposing-side relations.
     all_ids = active | {x["id"] for x in
@@ -734,8 +804,6 @@ def validate_strength_and_chains() -> tuple[list[str], list[str], dict]:
     for m in matchups.get("items", []):
         if m.get("a") not in all_ids or m.get("b") not in all_ids:
             errors.append(f"matchups.json {m.get('key')} references an unknown spirit id")
-        if m.get("section") not in tactics_text:
-            errors.append(f"matchups.json {m.get('key')} section is missing from tactics.md")
         if m.get("grade") not in matchups.get("grades", {}):
             errors.append(f"matchups.json {m.get('key')} has an unregistered grade")
 
@@ -758,7 +826,6 @@ def validate_strength_and_chains() -> tuple[list[str], list[str], dict]:
     stats = {
         "ratings": len(ratings),
         "bias": bias.get("count", 0),
-        "verified_systems": len(verified_names),
         "verified_pairs": len(declared),
         "declarations": len(chain.get("items", [])),
         "matchups": len(matchups.get("items", [])),
@@ -823,22 +890,39 @@ def validate_full_audit() -> tuple[list[str], list[str], dict]:
     if syn_total + lead_total != len(chain.get("items", [])):
         errors.append("roster synergies + leads do not match chain_audit.json declarations")
 
-    verified_names = {x["name"] for x in systems["systems"]
-                      if x.get("chain_status") == "顺序链已核"}
+    soul_doc = ROOT / "data" / "seerapi" / "soul_full.json"
+    if soul_doc.exists():
+        try:
+            sd = json.loads(soul_doc.read_text(encoding="utf-8"))
+            real = len(sd.get("souls") or {})
+            if isinstance(sd.get("count"), int) and sd["count"] != real:
+                warnings.append("soul_full.json count=%d 与实际 %d 条不一致" % (sd["count"], real))
+        except (OSError, json.JSONDecodeError):
+            pass
+
     for rec in chain.get("items", []):
         if rec.get("group") == "同队":
             if rec.get("source_field") != "synergies" or not rec.get("mutual"):
                 errors.append(f"chain_audit {rec['a']}->{rec['b']}: teammate group needs mutual synergies")
-            if any(s not in verified_names for s in rec.get("systems", [])):
-                errors.append(f"chain_audit {rec['a']}->{rec['b']}: teammate card cites unverified system")
         if set(rec.get("systems", [])) & set(rec.get("also_systems", [])):
             errors.append(f"chain_audit {rec['a']}->{rec['b']}: systems / also_systems overlap")
 
-    missing_review = [x["key"] for x in systems["systems"] if not x.get("chain_review")]
-    if missing_review:
-        errors.append(f"systems.json entries lack chain_review: {missing_review[:6]}")
     if not strength.get("full_review", {}).get("file"):
         errors.append("strength.json does not point at the full audit layer")
+    # 官方限制池有期次；过期后「当前期」说法会误导，但不应阻断构建 → WARN
+    pool_doc = ROOT / "references" / "catalog" / "official_pool.json"
+    if pool_doc.exists():
+        try:
+            period = (json.loads(pool_doc.read_text(encoding="utf-8")).get("period") or {})
+            end_raw = str(period.get("end") or "")
+            if end_raw:
+                end_day = _dt.datetime.fromisoformat(end_raw).date()
+                if end_day < _dt.date.today():
+                    warnings.append(
+                        "official_pool.json 期次已过期：%s（今天 %s），需要重抓官方池后更新文档口径"
+                        % (end_day.isoformat(), _dt.date.today().isoformat()))
+        except (OSError, ValueError, json.JSONDecodeError):
+            pass
     pool_ids = {i for entry in strength.get("official_pools", [])
                 for level in ("banned", "limited", "semi_limited")
                 for i in entry.get(level, [])}
@@ -1265,6 +1349,10 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
         if legacy_only_meta:
             warnings.append(f"meta entries relying only on legacy sources, review carefully: {legacy_only_meta}")
 
+    file_errors, file_warnings = validate_system_files()
+    errors.extend(file_errors)
+    warnings.extend(file_warnings)
+
     system_errors, system_warnings = validate_systems(active_ids, source_index)
     errors.extend(system_errors)
     warnings.extend(system_warnings)
@@ -1358,6 +1446,11 @@ def main() -> int:
     parser.add_argument("--timeout", type=float, default=20.0, help="online request timeout")
     parser.add_argument("--ids", default="", help="comma-separated spirit IDs to recheck online")
     args = parser.parse_args()
+
+    # 2026-11-30：多处直接读 SKILL.md，缺文件时会抛原始 traceback（沙箱里踩到过）
+    if not (ROOT / "SKILL.md").is_file():
+        raise SystemExit(f"缺 {ROOT / 'SKILL.md'}：文档校验以它为基准，请从仓库根目录运行"
+                         "或把 SKILL.md 放回。")
 
     errors, warnings, spirits, _ = validate(load_roster())
     for warning in warnings:

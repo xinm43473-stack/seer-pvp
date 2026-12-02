@@ -38,6 +38,8 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
 
 TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"[ \t\r]+")
+# 术语锚点（`当回合结束后(329)`）：SeerAPI 给客户端划线用的术语表 id，不是正文。
+ANCHOR_RE = re.compile(r"[（(]\s*\d+\s*[)）]")
 
 
 def get(url, retry=4):
@@ -57,6 +59,7 @@ def clean(text):
         return ""
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = TAG_RE.sub("", text)
+    text = ANCHOR_RE.sub("", text)
     text = WS_RE.sub(" ", text)
     lines = [x.strip(" \u3000") for x in text.split("\n")]
     return "\n".join(x for x in lines if x)

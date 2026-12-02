@@ -26,11 +26,11 @@
 | 全量复查 | `catalog/full_audit.json` | 227 只 / 21 体系 / 24 链路 | 逐只证据标记、冲突与复核优先级；**复核队列不是强度榜** |
 | 深研深度 | `catalog/depth_audit.json` | 17/133 完整链 | 一句话占位 `play` 不算深研 |
 | 状态补核 | `catalog/soul_expansions.json` | 7 条 | BWIKI 只写状态名时，按「效果IDs」追技能页核出的原文 |
-| 强化形态 | `catalog/advance_forms.json` | 22 只 | 强化后换过魂印的精灵；前版文本由 `rebuild_view.sync_soul_versions()` 从资料层取，缺的 4 只写在本文件里 |
+| 强化形态 | `catalog/advance_forms.json` | 22 只 | 强化后换过魂印的精灵；强化前后的魂印对照由资料层的 `soul_prev`／`soul` 字段承载（旧函数 `sync_soul_versions()` 已不存在） 从资料层取，缺的 4 只写在本文件里 |
 | 主题覆盖 | `catalog/creator_index.json` | 119 只专题／46 在深研层 | 收录唯一依据；提及层已删除 |
 | 来源白名单 | `catalog/source_markers.json` | 78 个标记 | 新增来源标记只改这里 ＋ `sources.md` |
 | 编辑字段注册表 | `catalog/editor_schema.json` ＋ `scripts/editor_schema.py` | schema 3.2 / 13 字段 | 字段、词表、上限的唯一来源；前端动态渲染，校验脚本共用 |
-| 脚本守卫 | `catalog/schema_state.json` ＋ `scripts/legacy_guard.py` | 11 个 | 重跑会回退数据层的一次性脚本，默认跳过 |
+
 
 ID 覆盖：2987–4950 共 1964 个序号，已记录 1960 个；跳号 3085／3431／4399／4543 为官方未使用或数据缺号，非遗漏。
 
