@@ -679,10 +679,19 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
 
     # 2026-11-06: 用户反馈「换精灵但相似定位组一直不变」。面板必须按当前
     # 选中精灵过滤，不能恒定渲染全库清单；全库清单只能由显式开关打开。
-    role_start = view_text.find("function renderRoles()")
-    role_end = view_text.find("function renderAll()", role_start)
-    role_fn = view_text[role_start:role_end] if role_start >= 0 else ""
-    if ("state.sel" not in role_fn and "state.selected" not in role_fn) or "DATA.roles" not in role_fn:
+    # 2026-12-06：相似定位与被克制精灵合并成 renderPickBlock(kind)，选中过滤在
+    # renderPickBlock 里（state.sel），内置分组在 pickActiveIds 里（DATA.roles）——
+    # 所以检查这两段，而不是死盯 renderRoles 的函数体。
+    def _fn_body(name: str, stop: str) -> str:
+        i = view_text.find("function " + name)
+        if i < 0:
+            return ""
+        j = view_text.find("function " + stop, i)
+        return view_text[i:j] if j >= 0 else view_text[i:]
+
+    block_fn = _fn_body("renderPickBlock", "renderRoles")
+    pick_fn = _fn_body("pickActiveIds", "addToPick")
+    if ("state.sel" not in block_fn) or "pickActiveIds" not in block_fn or "DATA.roles" not in pick_fn:
         errors.append("synergy view similar-role panel is not selection-aware; "
                       "修 scripts/synergy_view_template.html 后 rerun rebuild_view.py")
 

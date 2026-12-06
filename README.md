@@ -43,7 +43,7 @@
 
 > 发行包只发布在 GitHub Release（仓库内不再保存 `release/` 与 `dist/*.zip`）；也可直接用命令行拉取：
 > ```text
-> https://github.com/xinm43473-stack/seer-pvp/releases/download/v1.0.1/SeerPeak-win64.zip
+> https://github.com/xinm43473-stack/seer-pvp/releases/download/v1.0.2/SeerPeak-win64.zip
 > ```
 
 解压后的目录结构：
@@ -51,6 +51,7 @@
 ```text
 SeerPeak/
 ├── SeerPeak.exe      # 启动入口
+├── systems/          # 体系文件，一个体系一个 .json，可复制、备份、自行添加
 └── _internal/        # 运行时、前端页面与图片资源，勿删
 ```
 
@@ -124,7 +125,7 @@ pwsh desktop\exe\build_exe.ps1
 python scripts\check_roster.py      # 名册与硬编码计数一致性，要求 0 ERROR
 python scripts\editor_schema.py     # 编辑器数据 schema 不变量
 python scripts\audit_mechanics.py   # 机制与联动审计，要求 0 条
-python scripts\smoke_test.py        # 端到端冒烟，要求 59/59
+python scripts\smoke_test.py        # 端到端冒烟，要求 83/83
 ```
 
 ## 数据与统计

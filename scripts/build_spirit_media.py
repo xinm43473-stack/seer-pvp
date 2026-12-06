@@ -203,9 +203,11 @@ def main() -> int:
             })
         if not soul_rows:
             missing_soul.append(pid)
-        # 只显示最新一版：优先「当前生效版」（带格式化结算文本），否则取 id 最大的一条。
-        primary = next((x for x in soul_rows if x["has_format"]), None) or (
-            max(soul_rows, key=lambda x: int(x["id"])) if soul_rows else None)
+        # 只显示最新一版：**id 最大＝最新**（SeerAPI 同一只的老魂印在前、强化/新版在后，id 递增）。
+        # 2026-12-05：以前是「有 desc_formatting_adjustment 的那条优先」，遇到「老版带格式化、
+        # 新版只有 desc」就退回老版（月冕 4147 显示 1376 而不是 2110），与 sync_latest_soul.py
+        # 的 max(id) 口径互相打架。has_format 只作字段保留，不再参与版本判定。
+        primary = max(soul_rows, key=lambda x: int(x["id"])) if soul_rows else None
         for row in soul_rows:
             row["is_primary"] = bool(primary and row["id"] == primary["id"])
         soul_text = (primary or {}).get("text", "")

@@ -55,14 +55,15 @@ def main() -> int:
     dropped_ids = {x["id"] for x in pool["dropped"]
                    if isinstance(x, dict) and isinstance(x.get("id"), int)}
     all_catalog_ids = elf_ids | dropped_ids
-    id_range = roster["catalog"].get("id_range", [2987, 4950])
     # Keep catalog counts in sync if build_dataset.py rebuilt the pool under
     # the F20261104 rules (no stat-total / soul-clause drops).
     roster["catalog"]["available_count"] = len(pool["elves"])
     id_range = (roster.get("catalog") or {}).get("id_range") or [2987, 4950]
     roster["scope"]["max_id"] = int(id_range[1])       # 跟着 catalog 的范围走，别用全库 max（会被 13311 之类带偏）
     roster["scope"]["catalog_available"] = roster["catalog"]["available_count"]
-    soul_doc["count"] = len(souls)                     # 条目数以实际为准，别再手写
+    # 魂印条目数不在这里回写：soul_full.json 只读不写，条目数由下面
+    # roster["catalog"]["soul_full"]["id_count"] 统一出（2026-12-06：以前这里写
+    # soul_doc["count"] = len(souls)，而 souls 要到第 5 步才赋值，脚本必崩）。
     roster["catalog"]["dropped_count"] = len(pool["dropped"])
     roster["catalog"]["covered_ids"] = len(all_catalog_ids)
     roster["catalog"]["jump_ids"] = sorted(set(range(id_range[0], id_range[1] + 1)) - all_catalog_ids)

@@ -204,6 +204,42 @@ def main() -> int:
     else:
         add("PASS", "库技能", f"{len(librows)} 只都有技能")
 
+    # 6b 魂印版本口径：primary 必须是 id 最大那条（2026-12-05 统一）
+    # 以前 build_* 用「有格式化文本的优先」，与 sync_latest_soul 的 max(id) 是两套规则，
+    # 21 只图鉴精灵因此显示旧魂印（月冕 1376 而不是 2110）。这里守住，别让数据再退回去。
+    stale_primary = []
+    for group in (librows, list((media or {}).values())):
+        for row in group:
+            marks = [m for m in (row.get("soulmarks") or [])
+                     if isinstance(m, dict) and m.get("id") is not None]
+            if len(marks) < 2:
+                continue
+            prim = next((m for m in marks if m.get("primary") or m.get("is_primary")), None)
+            if prim is None:
+                continue
+            if int(prim["id"]) != max(int(m["id"]) for m in marks):
+                stale_primary.append((row.get("name"), prim["id"], max(int(m["id"]) for m in marks)))
+    if stale_primary:
+        add("FAIL", "魂印版本", f"{len(stale_primary)} 只的 primary 不是 id 最大：{stale_primary[:3]}",
+            "python scripts/repair_soul_primary.py → rebuild_view.py")
+    else:
+        add("PASS", "魂印版本", "primary 均为 id 最大（最新一版）")
+
+    # 6c 技能字段口径：media 的 info 只能是战报短句，不能等于 effects 拼接
+    # （2026-12-05：repair_skill_effects 曾把 info 写成效果全文，前端技能表把同一段话显示两遍）
+    dup_info = 0
+    for row in (media or {}).values():
+        for sk in row.get("skills") or []:
+            effs = [str(x).strip() for x in (sk.get("effects") or []) if str(x).strip()]
+            info = str(sk.get("info") or "").strip()
+            if info and effs and info == "；".join(effs):
+                dup_info += 1
+    if dup_info:
+        add("WARN", "技能字段", f"{dup_info} 条技能的 info 与 effects 相同（技能表会重复显示）",
+            "python scripts/repair_skill_info.py → rebuild_view.py")
+    else:
+        add("PASS", "技能字段", "info=战报短句、effects=效果，不重复")
+
     # 7 收录边界：图鉴池是筛选层，库里比它多出来的属于「只入库」，
     #    query.py 已加库回退，仍然可查——这里只报数量，不再当告警。
     pool = load(POOL, {}) or {}

@@ -331,10 +331,15 @@ h4.sub::before{content:"";width:3px;height:12px;border-radius:2px;background:var
   transition:border-color .16s,background .16s,color .16s}
 .addempty:hover,.addempty:focus-visible{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);outline:none}
 .addempty span{transform:translateY(-1px)}
-/* 同定位精灵卡：头像 / 名称 / 备注 三行 */
-.rolecards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:6px}
-.rolecard{border:1px solid var(--line);border-radius:var(--r-md);background:var(--field);padding:9px;cursor:pointer;
+/* 成员卡（相似定位 / 被克制）：卡片定宽，末尾「＋」格撑满剩余空白，空白中心就是＋ */
+.rolecards{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
+.rolecard{flex:0 0 150px;width:150px;position:relative;
+  border:1px solid var(--line);border-radius:var(--r-md);background:var(--field);padding:9px;cursor:pointer;
   display:flex;flex-direction:column;gap:7px;transition:border-color .15s,box-shadow .15s,transform .15s}
+.addtile{flex:1 1 160px;min-height:150px;border:1px dashed var(--line-strong);border-radius:var(--r-md);
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--faint);font-size:32px;line-height:1;transition:border-color .16s,background .16s,color .16s}
+.addtile:hover,.addtile:focus-visible{border-color:var(--blue);background:var(--blue-bg);color:var(--blue);outline:none}
 .rolecard:hover{border-color:var(--blue-line);box-shadow:var(--sh-2);transform:translateY(-1px)}
 .rc-av{height:88px;display:flex;align-items:center;justify-content:center;border-radius:var(--r-sm);overflow:hidden;
   background:var(--grad-plate)}
@@ -348,9 +353,13 @@ h4.sub::before{content:"";width:3px;height:12px;border-radius:2px;background:var
 .roleadd{flex:none;border:1px solid var(--line-strong);border-radius:var(--r-xs);padding:3px 11px;background:var(--field);
   color:var(--muted);font-size:11.5px;cursor:pointer;transition:border-color .15s,color .15s,background .15s}
 .roleadd:hover,.roleadd:focus-visible{border-color:var(--blue);color:var(--blue);background:var(--blue-bg);outline:none}
-.rc-note{font-size:11px;line-height:1.6;color:var(--muted);min-height:32px;padding-top:6px;
-  border-top:1px dashed var(--line);white-space:pre-wrap;outline:none;cursor:text;word-break:break-word}
-.rc-note:focus{background:var(--row-hover);color:var(--text);box-shadow:inset 0 0 0 1px var(--blue-line);border-radius:4px}
+/* 备注不在卡片里常驻占位：平时不占高度，鼠标悬浮（或正在编辑）才浮出来 */
+.rc-note{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:6;display:none;max-height:150px;overflow:auto;
+  background:var(--field);border:1px solid var(--line-strong);border-radius:var(--r-sm);box-shadow:var(--sh-2);
+  padding:7px 9px;font-size:11px;line-height:1.6;color:var(--text);
+  white-space:pre-wrap;outline:none;cursor:text;word-break:break-word}
+.rolecard:hover .rc-note,.rolecard:focus-within .rc-note{display:block}
+.rc-note:focus{box-shadow:0 0 0 2px var(--blue-line),var(--sh-2)}
 .rc-note:empty:before{content:attr(data-ph);color:var(--grip)}
 /* 编辑精灵：所属体系只读展示 */
 .readonly{display:flex;flex-wrap:wrap;gap:6px;min-height:38px;align-items:center;border:1px solid var(--line);
@@ -944,6 +953,7 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
     <section class="card" id="hero"></section>
     <section class="card" id="systemsView"></section>
     <section class="card" id="roles"></section>
+    <section class="card" id="counters"></section>
   </main>
 </div>
 </div>
@@ -1033,6 +1043,7 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
     </div>
     <div class="foot">
       <div class="sysfile">
+        <button class="btn" id="sysOpenDir" type="button" hidden>打开体系文件夹</button>
         <button class="btn" id="sysExport" type="button">导出体系文件</button>
         <button class="btn" id="sysImport" type="button">导入体系文件</button>
         <button class="btn" id="sysImportDir" type="button">导入整个文件夹</button>
@@ -1094,8 +1105,14 @@ html[data-theme="dark"] .themebtn .ic-moon{display:none}
   </div>
 </div>
 
+<!-- 图鉴里右键某个体系区块：编辑它，或以当前精灵起手新建一个体系 -->
 <div class="edgemenu" id="sysCtxMenu" hidden>
   <button type="button" data-act="edit">编辑</button>
+  <button type="button" data-act="add">添加体系</button>
+</div>
+<!-- 相似定位 / 被克制的成员卡右键菜单：右键只弹菜单，点「移出」才真的删 -->
+<div class="edgemenu" id="pickMenu" hidden>
+  <button type="button" data-act="remove" class="danger">移出本组</button>
 </div>
 
 <div class="fpanel" id="filterPanel" hidden>
@@ -1144,6 +1161,11 @@ const ROLE_LIMIT_KEYS = {max: ["max", "role_max", 5], class_max: ["class_max", "
                          custom_len: ["custom_len", "role_custom_len", 20]};
 const ROLE_FIELD = FIELDS.find(f => f.key === "roles") || {};
 const SYS_CFG = SCHEMA.system_edit || {};
+/* 体系名称可否在编辑态修改：只认 schema（system_edit.name_editable），
+   缺字段时按可改处理；代码里不再写死 disabled。名称长度上限同样取 schema。 */
+const NAME_EDITABLE = SYS_CFG.name_editable !== false;
+const SYS_NAME_MAX = (SYS_CFG.limits && typeof SYS_CFG.limits.name_max === "number")
+  ? SYS_CFG.limits.name_max : 60;
 const EDGE_TYPES = TERMS.edge_types || {};
 const EDGE_NOTE_MIN = (SCHEMA.limits && typeof SCHEMA.limits.edge_note_min === "number")
   ? SCHEMA.limits.edge_note_min : 0;
@@ -1192,7 +1214,16 @@ let roleAdds = (() => {
   return (v && typeof v === "object" && !Array.isArray(v))
     ? v : JSON.parse(JSON.stringify(ROLE_ADDS_BASE));
 })();
-let libContext = "list";        // "list"＝列表末尾＋；"role"＝同定位精灵＋
+/* 被克制精灵：克制这只精灵的对手（天敌）。与相似定位同一套交互，
+   但数据没有内置分组（属性相克表不在本地），所以整组都由用户维护。 */
+const COUNTER_KEY = EDIT_KEY + "_counters";
+const COUNTER_ADDS_BASE = (DATA.counter_adds && DATA.counter_adds.groups) || {};
+let counterAdds = (() => {
+  const v = loadJSON(COUNTER_KEY);
+  return (v && typeof v === "object" && !Array.isArray(v))
+    ? v : JSON.parse(JSON.stringify(COUNTER_ADDS_BASE));
+})();
+let libContext = "list";        // "list"＝列表末尾＋；"role"＝同定位；"counter"＝被克制
 const nodeOf = k => allMap.get(String(k)) || null;
 /* 「这只精灵现在在不在左侧列表」的唯一判定：数据层存在 **且** 没被软删除。
    注意 nodeOf() 对已删精灵仍然为真（删除只写 deletions 标记、不删节点），
@@ -1292,21 +1323,91 @@ function saveRoleAdds(){
   saveJSON(ROLE_KEY, changed ? roleAdds : null);
  
 }
+function saveCounterAdds(){
+  const changed = JSON.stringify(counterAdds) !== JSON.stringify(COUNTER_ADDS_BASE);
+  saveJSON(COUNTER_KEY, changed ? counterAdds : null);
+}
+/* 「相似定位」与「被克制精灵」共用同一套读写：只有 store 不同
+   （role 有内置分组可叠，counter 纯手动）。避免两块各写一套增删规则。 */
+const pickStore = kind => kind === "counter" ? counterAdds : roleAdds;
+const pickSave = kind => kind === "counter" ? saveCounterAdds : saveRoleAdds;
+const pickLabel = kind => kind === "counter" ? "被克制精灵" : "同定位精灵";
+function pickRows(kind, owner){
+  return (pickStore(kind)[String(owner)] || []).filter(x => !x.hidden);
+}
+function pickActiveIds(kind, owner){
+  const own = String(owner);
+  if(kind === "counter") return pickRows("counter", own).map(x => String(x.id));
+  const hidden = new Set((roleAdds[own] || []).filter(x => x.hidden).map(x => String(x.id)));
+  const ids = [];
+  const push = k => { if(!hidden.has(k) && !ids.includes(k)) ids.push(k); };
+  // 1 内置分组：组内成员本来就互相显示
+  (DATA.roles || []).forEach(g => {
+    if(!(g.members||[]).map(String).includes(own)) return;
+    (g.members||[]).forEach(id => push(String(id)));
+  });
+  // 2 自己加的
+  pickRows("role", own).forEach(a => push(String(a.id)));
+  // 3 别人把「我」加进了他的相似定位 → 我这边也显示他（2026-12-06 双向）
+  //   关系只存单向（A 的数组里有 B），显示时对称推导；被克制不做这一步（不对称）。
+  Object.keys(roleAdds).forEach(other => {
+    if(other === own) return;
+    const hit = (roleAdds[other] || []).some(x => String(x.id) === own && !x.hidden);
+    if(hit) push(other);
+  });
+  return ids;
+}
+function addToPick(kind, sid){
+  const owner = String(state.sel);
+  const store = pickStore(kind);
+  const list = store[owner] || (store[owner] = []);
+  const row = list.find(x => String(x.id) === String(sid));
+  if(row && !row.hidden){ toast("这只精灵已经在" + pickLabel(kind) + "里了"); return false; }
+  if(row) delete row.hidden; else list.push({id: sid, note: ""});
+  // 相似定位是双向关系：对方之前要是把「我」删掉过（留了 hidden），这次添加要一并恢复
+  if(kind === "role"){
+    const back = store[String(sid)] || [];
+    const mirror = back.find(x => String(x.id) === owner);
+    if(mirror && mirror.hidden) delete mirror.hidden;
+  }
+  pickSave(kind)();
+  return true;
+}
+/* 隐藏一条成员关系：同一 id 只留一行 hidden，避免反复增删把数组堆成垃圾 */
+function hidePickRow(store, who, target){
+  const list = store[who] || (store[who] = []);
+  const row = list.find(x => String(x.id) === String(target));
+  store[who] = list.filter(x => String(x.id) !== String(target))
+    .concat([{id: Number(target), note: (row && row.note) || "", hidden: true}]);
+}
+function removeFromPick(kind, id){
+  const sid = Number(id), owner = String(state.sel);
+  const store = pickStore(kind);
+  hidePickRow(store, owner, sid);
+  // 相似定位是双向关系：从我这删掉，对方那边也不显示我（被克制不对称，只删一边）
+  if(kind === "role") hidePickRow(store, String(sid), owner);
+  pickSave(kind)();
+  renderAll();
+  if($("libModal").classList.contains("on")) renderLibraryResults();   // 库面板没开就别白渲染一遍
+  const name = (LIB_MAP.get(sid) || {}).name || (nodeOf(String(sid)) || {}).name || ("#" + sid);
+  toast("已从" + pickLabel(kind) + "移除：" + name + "（导出补丁后落库）");
+}
 function addFromLibrary(id){
   const sid = Number(id);
   if(!LIB_MAP.has(sid)) return;
   const cand = libraryNode(sid);
   const hasSoul = !!(cand && soulOf(cand).trim());   // 含资料层/库魂印回落，别只看 LIB_MAP.soul
-  if(libContext === "role"){
-    const owner = String(state.sel);
-    const list = roleAdds[owner] || (roleAdds[owner] = []);
-    const row = list.find(x => String(x.id) === String(sid));
-    if(row && !row.hidden){ toast("这只精灵已经在同定位里了"); return; }
+  if(libContext === "role" || libContext === "counter"){
+    const kind = libContext;
+    // 先判能不能进列表再写关系：无魂印的精灵 ensureInList 会返回 none，
+    // 以前是先 addToPick 再 ensureInList，于是关系写进去了、列表没进，
+    // 提示还照常说「已加入」——留下半截状态。这里把 none 挡在写关系之前。
+    if(!hasSoul){ toast("这只精灵没有魂印，进不了列表，也就加不进" + pickLabel(kind)); return; }
+    if(!addToPick(kind, sid)) return;
     const grown = ensureInList(sid, hasSoul);      // 不在列表就（恢复／）加入列表
-    if(row) delete row.hidden; else list.push({id: sid, note: ""});
-    saveRoleAdds(); closeLibrary(); renderAll();
+    closeLibrary(); renderAll();
     hydrateSkills(sid);
-    toast("已加入同定位精灵：" + LIB_MAP.get(sid).name +
+    toast("已加入" + pickLabel(kind) + "：" + LIB_MAP.get(sid).name +
       (grown === "added" ? "（并加入精灵列表）" : grown === "restored" ? "（并恢复列表）" : ""));
     return;
   }
@@ -1332,30 +1433,26 @@ function ensureInList(id, hasSoul){
   saveLibraryAdds(); applyLibraryAdds();
   return "added";
 }
-function removeRoleMember(id){
-  const sid = Number(id), owner = String(state.sel);
-  const list = roleAdds[owner] || (roleAdds[owner] = []);
-  const row = list.find(x => String(x.id) === String(sid));
-  if(row) row.hidden = true; else list.push({id: sid, note: "", hidden: true});
-  saveRoleAdds(); renderLibraryResults(); renderAll();
-  const name = (LIB_MAP.get(sid) || {}).name || (nodeOf(String(sid)) || {}).name || ("#" + sid);
-  toast("已从同定位移除：" + name + "（导出补丁后落库）");
-}
+function removeRoleMember(id){ removeFromPick("role", id); }
 function openLibrary(){
   $("libQ").value = "";
-  libOnly = false;
+  const pick = libContext === "role" ? "同定位精灵" : libContext === "counter" ? "被克制精灵" : "";
+  // 「挑一组」模式默认只看左侧列表（2026-12-06 用户要求）：候选基本都在列表里，
+  // 全库近两千只一打开就刷屏；本组已有的成员恒保留（inList || 已在组里），方便直接删。
+  // 列表模式（从精灵库添加）仍是「只看未添加」默认关。开关照旧可手动切。
+  libOnly = !!pick;
   const only = $("libOnly");
-  if(only) only.checked = false;
+  if(only) only.checked = libOnly;
   resetLibFilter();                     // 每次打开从零开始，避免上次条件残留
   closeLibFilterPanel();
-  $("libTitle").textContent =
-    libContext === "role" ? "编辑同定位精灵" : "从精灵库添加";
+  $("libTitle").textContent = pick ? ("编辑" + pick) : "从精灵库添加";
   const onlyText = $("libOnlyText");
-  if(onlyText) onlyText.textContent = libContext === "role" ? "只看左侧列表" : "只看未添加";
+  if(onlyText) onlyText.textContent = pick ? "只看左侧列表" : "只看未添加";
   $("libModal").classList.add("on");
   renderLibraryResults(true);
 }
 function openRoleLibrary(){ libContext = "role"; openLibrary(); }
+function openCounterLibrary(){ libContext = "counter"; openLibrary(); }
 function closeLibrary(){
   closeLibFilterPanel();
   $("libModal").classList.remove("on");
@@ -1461,8 +1558,9 @@ function resetLibFilter(){
 }
 function libMatched(){
   const q = String($("libQ").value || "").trim().toLowerCase();
-  const roleMode = libContext === "role";
-  const memberIds = roleMode ? new Set(roleActiveIds(state.sel).map(String)) : null;
+  // 相似定位 / 被克制 两种「挑一组」模式共用一套筛选与顶置逻辑，只有 store 不同
+  const pickKind = libContext === "counter" ? "counter" : libContext === "role" ? "role" : "";
+  const memberIds = pickKind ? new Set(pickActiveIds(pickKind, state.sel)) : null;
   const out = LIBRARY.filter(x => {
     if(q && ![x.name, x.id, x.attr].join(" ").toLowerCase().includes(q)) return false;
     if(!attrFilterHit(x.attr, LIB_FILTER.attr)) return false;
@@ -1473,22 +1571,22 @@ function libMatched(){
     //   列表模式「只看未添加」＝还没加入左侧列表；
     //   同定位模式「只看左侧列表」＝只要左侧列表里那批（本组已有的恒保留，方便直接删除）。
     const inList = inListOf(x.id);          // 软删除后应重新出现在「未添加」里
-    return roleMode ? (inList || memberIds.has(String(x.id))) : !inList;
+    return pickKind ? (inList || memberIds.has(String(x.id))) : !inList;
   });
   // 新拉取的精灵序号最大，倒序即可让它们排在最前。
   out.sort(libSort === "desc"
     ? (a, b) => Number(b.id) - Number(a.id)
     : (a, b) => Number(a.id) - Number(b.id));
-  if(!roleMode) return out;
-  // 同定位：已加入本组的顶置，其余保持所选排序
+  if(!pickKind) return out;
+  // 已加入本组（同定位／被克制）的顶置，其余保持所选排序
   const head = [], rest = [];
   out.forEach(x => (memberIds.has(String(x.id)) ? head : rest).push(x));
   return head.concat(rest);
 }
 function renderLibraryResults(reset){
   if(reset) libLimit = LIB_PAGE;
-  const roleMode = libContext === "role";
-  const own = roleMode ? roleActiveIds(state.sel).map(String) : [];
+  const pickKind = libContext === "counter" ? "counter" : libContext === "role" ? "role" : "";
+  const own = pickKind ? pickActiveIds(pickKind, state.sel).map(String) : [];
   const all = libMatched();
   const rows = all.slice(0, libLimit);
   // 全库近两千只：分页渲染，但计数与「加载更多」始终反映真实总量。
@@ -1503,15 +1601,15 @@ function renderLibraryResults(reset){
   const keepTop = box.scrollTop;
   box.innerHTML = rows.map(x => {
     const inList = inListOf(x.id);
-    const inRole = roleMode && own.includes(String(x.id));
-    const disabled = !roleMode && inList;
+    const inPick = pickKind && own.includes(String(x.id));
+    const disabled = !pickKind && inList;
     const isNew = !PULL_BASE_IDS.has(Number(x.id));
-    // 已在同定位的状态由「删除」按钮表达，不再写「已在同定位」文字
-    const meta = roleMode
-      ? (inRole ? "" : (inList ? " · 已在列表" : " · 将一并加入列表"))
+    // 已在本组的状态由「删除」按钮表达，不再写「已加入」文字
+    const meta = pickKind
+      ? (inPick ? "" : (inList ? " · 已在列表" : " · 将一并加入列表"))
       : (disabled ? " · 已在列表" : "");
-    const btn = roleMode
-      ? (inRole ? `<button type="button" class="danger" data-remove="${esc(x.id)}">删除</button>`
+    const btn = pickKind
+      ? (inPick ? `<button type="button" class="danger" data-remove="${esc(x.id)}" data-pick="${pickKind}">删除</button>`
                 : `<button type="button" data-add="${esc(x.id)}">添加</button>`)
       : `<button type="button" data-add="${esc(x.id)}"${disabled ? " disabled" : ""}>${disabled ? "已添加" : "添加"}</button>`;
     // 头像按 H5 → jsDelivr → ghfast → gh-proxy 兜底；lazy 只加载可视行，
@@ -1586,8 +1684,21 @@ function portraitOf(n){
 }
 function soulOf(n){
   if(n.soul_mark) return String(n.soul_mark);
-  const list = mediaRow(n).soul || []; const p = list.find(x=>x.primary) || list[0];
-  return p ? String(p.text||"") : String(libOf(n).soul || "");
+  // 「当前魂印」只有一条规则：**id 最大＝最新**（SeerAPI 老版在前、强化/新版在后）。
+  // 2026-12-05：以前直接信资料层的 primary，而且是资料层优先于库——资料层若比库旧
+  // （灾厄女神 3396：资料层停在 709、库里已有 2170），页面就会显示旧魂印。
+  // 现在两边各取 id 最大的那条，谁新用谁。
+  const pick = list => {
+    const rows = (list || []).filter(x => x && x.id != null);
+    return rows.length
+      ? rows.reduce((a, b) => (Number(b.id) || 0) > (Number(a.id) || 0) ? b : a)
+      : null;
+  };
+  const mRow = pick(mediaRow(n).soul), lRow = pick(libOf(n).soulmarks);
+  if(mRow && lRow) return String(((Number(lRow.id) || 0) > (Number(mRow.id) || 0) ? lRow : mRow).text || "");
+  if(mRow) return String(mRow.text || "");
+  if(lRow) return String(lRow.text || "");
+  return String(libOf(n).soul || "");
 }
 /* 魂印只显示**最新一版**（2026-11-20 用户口径：删掉「强化前／强化后」开关）。
    node.soul_mark 是当前结算文本，资料层/库里的旧版（soulmarks[0]）不再展示，
@@ -1726,32 +1837,34 @@ function cycleTermMode(){
         （圣甲·盖亚有个普通强化技能就叫「战意」，于是挂上了别人的站意机制）；
      ② 只有专属名词（ex）扫技能。通用效果／时点名词只认魂印正文，否则一只精灵
         十几个技能会把烧伤／冻伤／中毒／睡眠… 全带进来，和它的魂印毫无关系。 */
-function skillTermText(n){
-  if(renderMode !== "ex") return "";
+function skillTermText(n, mode){
+  if((mode || renderMode) !== "ex") return "";
   return (skillsOf(n) || []).map(s => s.e).filter(Boolean).join("\n");
 }
 /* 当前档命中的全部名词：魂印正文（+ 专属档的技能效果），再按释义里点名的同族词补齐。
-   按首次出现顺序，同词只算一次。 */
-function termHits(text, extras){
-  const re = TERM_MODE_RE[renderMode];
+   按首次出现顺序，同词只算一次。
+   mode 可显式传入——画布「专属名词」选择器要按 ex 档取词，不能跟着右侧图鉴当前档位走。 */
+function termHits(text, extras, mode){
+  const m = mode || renderMode;
+  const re = TERM_MODE_RE[m];
   if(!re) return [];
   const out = [], seen = new Set();
   const scan = src => {
     if(!src) return;
     const rx = new RegExp(re.source, "g");
-    let m;
-    while((m = rx.exec(soulClean(src))) !== null){
-      const name = m[1] || m[0];
+    let hit;
+    while((hit = rx.exec(soulClean(src))) !== null){
+      const name = hit[1] || hit[0];
       if(seen.has(name) || !TERM_DATA[name]) continue;
       seen.add(name); out.push(name);
     }
   };
   scan(text);
   const extraList = Array.isArray(extras) ? extras : (extras ? [extras] : []);
-  extraList.forEach(scan);
+  if(m === "ex") extraList.forEach(scan);   // 技能效果只算专属档
   // 同族补齐：只补**释义里逐字点名**的同族词（「幕」的释义写着白幕／红幕／蓝幕／黄幕／黑幕），
   // 且只在专属档生效。不要按「后缀相同」补——那会把别家的「谧夜之幕」也拉进来。
-  if(renderMode === "ex") out.slice().forEach(k => {
+  if(m === "ex") out.slice().forEach(k => {
     const desc = String((TERM_DATA[k] || [])[0] || "");
     Object.keys(TERM_DATA).forEach(t2 => {
       if(seen.has(t2) || t2.length <= k.length) return;
@@ -1795,9 +1908,11 @@ function skillsOf(n){
     return {n:(p[0]||"").trim(), e:rest.join("；").trim(), p:null, pp:null, pr:null, d:""}; }).filter(x=>x.n);
 }
 /* 技能展示顺序（图鉴与技能选择器共用）：
-   重点技能 → 第五 → 神谕 → 特训 → 其余；同一档内按源顺序「倒序」，
-   即高学习等级／靠后的技能排在前面（2026-11-18 用户要求技能表倒序）。
-   源数据本身是学习等级升序，所以倒序遍历源下标即可，不需要另存 lv。 */
+   重点技能 → 第五 → 神谕 → 特训 → 其余；同一档内按**学习等级降序**（高等级／后解锁在前），
+   等级相同再按源顺序倒序（2026-11-18 用户要求技能表倒序）。
+   2026-12-05：以前只靠「源顺序倒序」实现，默认源数据永远是升序——但库里有些行被构建脚本
+   排成降序（月冕 4147 存的是 77,76,61…），前端再倒一次就变成 1 级小技能在最前，
+   与 media 来源的精灵完全相反。现在显式按 `lv` 排，不再赌数据顺序。 */
 function orderedSkills(n){
   const rows = skillsOf(n), keys = keySkillsOf(n);
   const pos = new Map(rows.map((r, i) => [r, i]));
@@ -1810,7 +1925,9 @@ function orderedSkills(n){
   return rows.slice().sort((a, b) => {
     const ra = rank(a), rb = rank(b);
     if(ra !== rb) return ra - rb;
-    return (pos.get(b) || 0) - (pos.get(a) || 0);   // 同档内倒序
+    const la = Number(a.lv) || 0, lb = Number(b.lv) || 0;
+    if(la !== lb) return lb - la;
+    return (pos.get(b) || 0) - (pos.get(a) || 0);   // 同等级：源顺序倒序
   });
 }
 function keySkillsOf(n){ return ((effective(n.k)||n).key_skills || []).map(String); }
@@ -1876,6 +1993,14 @@ const ATTR_ICON = {"草":1,"水":2,"火":3,"飞行":4,"电":5,"机械":6,"地面
 /* 属性技能（分类=4）不参与元素克制，数据里的 type 一律是占位的「普通」，
    游戏里给它一枚专属图标（pettype/prop.png，蓝色六角星）。 */
 const SPECIAL_ATTR_ICON = {"属性技能": "prop"};
+/* 属性图标的 CDN 兜底（与立绘同一套仓库与镜像顺序）：pettype 目录在
+   SeerAPI/seer-unity-assets 的 newseer/assets/art/ui/assets/pettype/<id>.png */
+const GH_TYPE = "https://gcore.jsdelivr.net/gh/SeerAPI/seer-unity-assets@main/newseer/assets/art/ui/assets/pettype/";
+const GH_TYPE_ALT = [
+  "https://fastly.jsdelivr.net/gh/SeerAPI/seer-unity-assets@main/newseer/assets/art/ui/assets/pettype/",
+  "https://ghfast.top/https://raw.githubusercontent.com/SeerAPI/seer-unity-assets/main/newseer/assets/art/ui/assets/pettype/",
+  "https://gh-proxy.com/https://raw.githubusercontent.com/SeerAPI/seer-unity-assets/main/newseer/assets/art/ui/assets/pettype/"
+];
 function attrTypeId(name){
   const key = String(name == null ? "" : name).replace(/[\s·・/、,，+]+/g, "");
   if(!key) return 0;
@@ -1886,7 +2011,12 @@ function attrTypeId(name){
 function attrIconHtml(name, cls){
   const id = attrTypeId(name);
   if(!id) return "";
-  return `<img class="${cls || "fic"}" src="../assets/seerapi/pettype/${id}.png" alt="">`;
+  // 本地 assets 优先（离线可用），取不到就走 CDN 兜底：桌面版「纯程序没素材」打包
+  // 不带 assets/，属性图标全靠这条链（2026-12-06）。不带 data-name，兜底全失败时
+  // imgFallback 只隐藏图标、不塞首字占位（徽标里已经有文字）。
+  const fb = [GH_TYPE, ...GH_TYPE_ALT].map(b => `${b}${id}.png`).join("|");
+  return `<img class="${cls || "fic"}" src="../assets/seerapi/pettype/${id}.png"` +
+    ` data-fb="${esc(fb)}" onerror="imgFallback(this)" alt="">`;
 }
 /* 属性徽标：图标 + 文字。多属性（如「次元龙」）拆成两枚图标，文字仍连写。 */
 function attrChipHtml(attr, opts){
@@ -2156,6 +2286,7 @@ function openSystemWithSpirit(){
   const n = nodeOf(state.sel); if(!n || n.id == null) return;
   openSystemManager("create");
   addNode(n.id);          // 新建体系时把当前精灵先放上画布
+  $("sysName").focus();   // 画布已经起好手，直接让用户填名字
 }
 function renderHero(){
   const n = effective(state.sel);
@@ -2683,28 +2814,12 @@ $("systemsView").addEventListener("click", e => {
   zoomSet(key, k);
   applyGraphZoom(box, k);
 });
-function roleRows(owner){
-  return (roleAdds[String(owner)] || []).filter(x => !x.hidden);
-}
-function roleActiveIds(owner, groups){
-  const own = String(owner);
-  const hidden = new Set((roleAdds[own] || []).filter(x => x.hidden).map(x => String(x.id)));
-  const ids = [];
-  (groups || DATA.roles || []).forEach(g => {
-    if(!(g.members||[]).map(String).includes(own)) return;
-    (g.members||[]).forEach(id => {
-      const k = String(id);
-      if(!hidden.has(k) && !ids.includes(k)) ids.push(k);
-    });
-  });
-  roleRows(own).forEach(a => {
-    const k = String(a.id);
-    if(!ids.includes(k)) ids.push(k);
-  });
-  return ids;
-}
-function roleNoteOf(id, note){
+/* 成员卡备注的默认值：相似定位可以回落「这只精灵自己的实战备注 / 定位组差异说明」，
+   被克制不能——那两段话讲的是它自己怎么用，不是「它克制谁」，套上去等于显示错文案。
+   2026-12-06：以前两块共用 roleNoteOf，被克制卡会把对方的实战备注当成克制说明。 */
+function roleNoteOf(id, note, kind){
   if(note) return String(note);
+  if(kind === "counter") return "";
   const e = effective(String(id));
   if(e && e.note) return String(e.note);
   if(e && e.editor_note) return String(e.editor_note);
@@ -2719,34 +2834,53 @@ function roleNoteOf(id, note){
   }
   return "";
 }
-function renderRoles(){
-  const n = nodeOf(state.sel);
-  const box = $("roles");
-  if(!n){ box.innerHTML = ""; return; }
-  const own = String(state.sel), adds = roleRows(own);
-  const groups = (DATA.roles||[]).filter(g => (g.members||[]).map(String).includes(own));
-  const cards = roleActiveIds(own, groups).map(k => {
-    const a = adds.find(x => String(x.id) === k);
-    return {id:k, note: roleNoteOf(k, a && a.note)};
-  });
-  const head = `<div class="subrow"><h4 class="sub">相似定位 · ${cards.length}</h4>
-    <button class="roleadd" type="button" data-role-add title="编辑同定位精灵" aria-label="编辑同定位精灵">编辑</button></div>`;
-  if(!cards.length){ box.innerHTML = head; return; }
-  box.innerHTML = head + `<div class="rolecards">${cards.map(c => {
-    const node = nodeOf(c.id), lib = LIB_MAP.get(Number(c.id)) || {};
-    const name = node ? node.name : (lib.name || ("#" + c.id));
-    const src = node ? avatarOf(node).src : (lib.avatar || "");
-    const img = src ? `<img src="${esc(src)}" onerror="imgFallback(this)">`
-      : `<span>${esc(String(name).slice(0,1))}</span>`;
-    return `<div class="rolecard" data-id="${esc(c.id)}" title="${esc(name)}">
-      <div class="rc-av">${img}</div>
-      <div class="rc-line"><span class="rc-nm">${esc(name)}</span></div>
-      <div class="rc-attr">${attrChipHtml(node ? node.attr : lib.attr, {small:true})}</div>
-      <div class="rc-note" contenteditable="true" spellcheck="false" data-note-id="${esc(c.id)}"
-        data-ph="备注">${esc(c.note)}</div></div>`;
-  }).join("")}</div>`;
+/* 一张成员卡（相似定位／被克制共用同一份 DOM 结构、同一套备注字段） */
+function memberCardHtml(c){
+  const node = nodeOf(c.id), lib = LIB_MAP.get(Number(c.id)) || {};
+  const name = node ? node.name : (lib.name || ("#" + c.id));
+  // 走完整的兜底链（本地 assets → CDN）：以前只取 .src、没带 data-fb，
+  // 「纯程序没素材」的桌面版里这些卡片头像会直接空掉（2026-12-06）。
+  const av = node ? avatarOf(node) : imgChain([lib.avatar], "head", c.id);
+  const img = av.src ? `<img src="${esc(av.src)}" data-fb="${esc(av.fb)}" onerror="imgFallback(this)">`
+    : `<span>${esc(String(name).slice(0,1))}</span>`;
+  return `<div class="rolecard" data-id="${esc(c.id)}" title="${esc(name)}（右键移出）">
+    <div class="rc-av">${img}</div>
+    <div class="rc-line"><span class="rc-nm">${esc(name)}</span></div>
+    <div class="rc-attr">${attrChipHtml(node ? node.attr : lib.attr, {small:true})}</div>
+    <div class="rc-note" contenteditable="true" spellcheck="false" data-note-id="${esc(c.id)}"
+      data-ph="备注">${esc(c.note)}</div></div>`;
 }
-function renderAll(){ renderList(); renderHero(); renderSystems(); renderRoles(); }
+/* 相似定位 / 被克制 两块只差一个 store 与文案，渲染走同一条路：
+   有成员 → 卡片列表；没有成员 → 与「所属体系 / 联动」同款的虚线＋空框（整块可点＝添加）。 */
+function renderPickBlock(kind, boxId, title, addText, dataAttr){
+  const n = nodeOf(state.sel);
+  const box = $(boxId);
+  if(!n){ box.innerHTML = ""; return; }
+  const own = String(state.sel);
+  const adds = pickRows(kind, own);
+  const ids = pickActiveIds(kind, own);
+  const cards = ids.map(k => {
+    const a = adds.find(x => String(x.id) === k);
+    return {id: k, note: roleNoteOf(k, a && a.note, kind)};
+  });
+  const head = `<div class="subrow"><h4 class="sub">${title} · ${cards.length}</h4>
+    <button class="roleadd" type="button" ${dataAttr} title="编辑${title}" aria-label="编辑${title}">编辑</button></div>`;
+  if(!cards.length){
+    box.innerHTML = head + emptyPlus(boxId, addText);
+    return;
+  }
+  // 有卡片时，剩余空白处也留一个「＋」格（撑满整行空白，＋在中心）：
+  // 左键点它即添加，不必非等到「一个成员都没有」才能加。
+  box.innerHTML = head + `<div class="rolecards">${cards.map(memberCardHtml).join("")}` +
+    `<div class="addtile" data-plus="${esc(boxId)}" role="button" tabindex="0" title="${esc(addText)}" aria-label="${esc(addText)}"><span>＋</span></div></div>`;
+}
+function renderRoles(){
+  renderPickBlock("role", "roles", "相似定位", "添加同定位精灵（点空白处）", "data-role-add");
+}
+function renderCounters(){
+  renderPickBlock("counter", "counters", "被克制精灵", "添加克制它的对手（点空白处）", "data-counter-add");
+}
+function renderAll(){ renderList(); renderHero(); renderSystems(); renderRoles(); renderCounters(); }
 function select(k, push){
   const n = nodeOf(k); if(!n) return;
   const fromList = phoneIsList();      // 从列表点进卡片才压历史栈，详情里换选中不叠层
@@ -3106,9 +3240,11 @@ function drawTermCards(editable){
 /* 这只精灵魂印里出现过的「精灵专属」名词（用原文包含判断，和渲染高亮同一套词表） */
 function termsOfSpirit(petId){
   const n = nodeOf(String(petId)); if(!n) return [];
-  const text = soulClean(soulOf(n) || "");
-  return Object.keys(TERM_DATA).filter(k =>
-    (TERM_DATA[k][2] || "ex") === "ex" && text.includes(k));
+  // 与右侧图鉴的名词块**同一套口径**（termHits 的 ex 档：魂印正文 ＋ 技能效果 ＋ 伞词家族补齐）。
+  // 2026-12-05：以前这里只做「魂印正文 includes」，涂蝶的红幕／黄幕／蓝幕／虚之彩 只写在
+  // 第五技能效果里，右键精灵→「专属名词」一个都列不出来，画布上根本加不了卡；
+  // 而图鉴右侧却列着 7 条 —— 两处口径打架，看起来就像「只给图鉴做了个特殊适配」。
+  return termHits(soulOf(n) || "", skillTermText(n, "ex"), "ex");
 }
 /* 名词卡默认放在精灵卡右侧，避开已有卡片 */
 function posNearSpirit(petId, termName){
@@ -3142,7 +3278,7 @@ function renderTermPick(q){
   const box = $("termPickList");
   if(!box) return;
   const kw = String(q || "").trim().toLowerCase();
-  // 指定精灵时：只列「这只精灵魂印里出现过的专属名词」，避免在几十只精灵的词里翻
+  // 指定精灵时：只列「这只精灵自己的专属名词」（与图鉴名词块同口径），避免在几百条里翻
   const base = termPickPet ? termsOfSpirit(termPickPet) : Object.keys(TERM_DATA);
   const names = base
     .filter(k => (TERM_DATA[k][2] || "ex") === "ex")
@@ -3156,7 +3292,7 @@ function renderTermPick(q){
       <b>${esc(k)}</b><span>${esc(String((TERM_DATA[k] || [])[0] || "（词典里没有这条释义）"))}</span>
     </button>`).join("")
     : `<div class="muted" style="padding:8px">${termPickPet
-        ? "这只精灵的魂印里没有识别到专属名词（也可能还没勾重点/未取回魂印）"
+        ? "这只精灵的魂印和技能效果里都没有识别到专属名词（也可能还没取回魂印/技能）"
         : "没有匹配的名词"}</div>`);
   box.querySelectorAll("[data-term]").forEach(b => {
     b.addEventListener("pointerdown", e => {
@@ -3183,7 +3319,23 @@ function closeTermMenu(){ termMenuId = null; $("termMenu").hidden = true; }
 /* 所有右键菜单统一收起：开新菜单前先关旧的，避免两个同时挂在画布上 */
 function closeAllMenus(){
   closeEdgeMenu(); closeNodeMenu(); closeSkMenu(); closeNoteMenu(); closeTermMenu();
-  closeSysCtxMenu(); closeEdgeColor();
+  closeSysCtxMenu(); closeEdgeColor(); closePickMenu();
+}
+/* 相似定位／被克制的成员卡右键菜单：只记上下文，真正删除由菜单项触发 */
+let pickMenuCtx = null;
+function openPickMenu(kind, id, x, y){
+  closeAllMenus();
+  pickMenuCtx = {kind, id: String(id)};
+  const menu = $("pickMenu");
+  menu.hidden = false;
+  const w = menu.offsetWidth || 110, h = menu.offsetHeight || 40;
+  menu.style.left = Math.min(x + 8, window.innerWidth - w - 8) + "px";
+  menu.style.top = Math.min(y + 8, window.innerHeight - h - 8) + "px";
+  const b = menu.querySelector("button"); if(b) b.focus();
+}
+function closePickMenu(){
+  pickMenuCtx = null;
+  const m = $("pickMenu"); if(m) m.hidden = true;
 }
 function openTermMenu(name, x, y){
   closeAllMenus();
@@ -3913,7 +4065,14 @@ function sysData(){ return (DATA.systems||[]).find(s=>s.key===sysEditing||s.name
 function setSysMode(mode, key){
   sysEditing = mode === "edit" ? String(key) : null;
   const editing = !!sysEditing;
-  $("sysName").disabled = editing;
+  // 名称能不能改由 editor_schema.json#system_edit.name_editable 决定（唯一来源，
+  // 不在代码里写死）。2026-12-06 用户反馈「体系名称无法简单正常更改」：schema 原来是
+  // false、代码又直接 disabled，两处一起锁死。现在 schema 放开，名字就是体系的身份
+  // （key 与文件名都跟着名字走），改名会连同本机文件一起搬，标题上写清楚。
+  const nameBox = $("sysName");
+  nameBox.disabled = editing && !NAME_EDITABLE;
+  nameBox.maxLength = SYS_NAME_MAX;         // 长度上限跟着 schema 走，不写死 60
+  nameBox.title = editing ? "改名会同步改体系文件与连线归属" : "";
   const item = editing ? sysData() : null;
   $("sysDelete").hidden = !editing;
   $("sysSave").textContent = editing ? "保存体系改动" : "创建体系";
@@ -4030,6 +4189,39 @@ function syncEdgesFor(key, name, payload){
   }));
   saveEdges();
 }
+/* 体系改名：把「旧 key」整体搬成「新名字」。
+   体系的身份就是名字——key、references/systems 里的文件名、连线上的 system_key
+   全都从名字来。只改显示名会留下「旧名.json 里装着新名」的怪文件，下次扫目录
+   就变成两个体系；所以这里登记、连线、本机文件三处一起搬（2026-12-06）。
+
+   库内体系（BASE_SYSTEMS 里的）没法直接改 key：applySystemState 的 overwrite 补丁
+   按 key 匹配，改了 key 就匹配不上。做法是「旧 key 标记删除 + 新 key 整条新建」，
+   新条目是当前这一条的完整克隆，一个字段都不丢。 */
+function renameSystemInState(oldKey, newName){
+  const oldK = String(oldKey), newK = String(newName);
+  const cur = (DATA.systems || []).find(s => String(s.key) === oldK);
+  if(!cur) return null;
+  const item = JSON.parse(JSON.stringify(cur));
+  const oldName = String(cur.name || oldK);
+  item.key = newK; item.name = newK;
+  // 章节首行通常以体系名开头（「XX体系（2026-11-13 用户口径录入）」），跟着改
+  if(typeof item.section === "string" && item.section.indexOf(oldName) === 0)
+    item.section = newK + item.section.slice(oldName.length);
+  const st = systemState;
+  st.overwrite = (st.overwrite || []).filter(x => String(x.key) !== oldK);
+  if(st.edits){ delete st.edits[oldK]; delete st.edits[newK]; }
+  const i = (st.create || []).findIndex(x => String(x.key) === oldK);
+  if(i >= 0) st.create.splice(i, 1);
+  else st.delete = [...new Set([...(st.delete || []), oldK])];
+  // 新名字如果正好是「以前删掉过的体系」，必须从删除名单里放出来，否则存了也不显示
+  st.delete = (st.delete || []).filter(k => String(k) !== newK);
+  st.create = (st.create || []).filter(x => String(x.key) !== newK).concat([item]);
+  // 连线归属：system_key / system_name 一起搬，别让旧名字的线留在新体系外
+  edgeState = curEdges().map(e => String(e.system_key) === oldK
+    ? Object.assign({}, e, {system_key: newK, system_name: newK}) : e);
+  saveEdges();
+  return item;
+}
 function saveSystem(){
   const data = sysValues();
   if(!data.core.length){ sysErr("画布还没有精灵：从左侧拖一只进来"); return; }
@@ -4037,26 +4229,45 @@ function saveSystem(){
 
   if(sysEditing){
     const item = sysData(); if(!item) return;
-    const key = String(item.key);
-    const local = (systemState.create||[]).find(x => String(x.key) === key);
-    try{ syncEdgesFor(key, item.name, data); }
+    const oldKey = String(item.key);
+    const newName = String(data.name || "").trim();
+    if(!newName){ sysErr("体系名称不能为空"); return; }
+    const renaming = newName !== String(item.name || oldKey);
+    if(renaming && (DATA.systems || []).some(s => s !== item &&
+        (String(s.key) === newName || String(s.name) === newName))){
+      sysErr("已有同名体系：" + newName); return;
+    }
+    const key = renaming ? newName : oldKey;
+    try{
+      if(renaming) renameSystemInState(oldKey, newName);
+      syncEdgesFor(key, newName, data);
+    }
     catch(e){ sysErr(e.message); return; }
-    const patch = Object.assign({}, data, {key:key});
-    delete patch.name; delete patch.kind;      // 名称／类型／章节不可改（类型 UI 已移除）
+    const patch = Object.assign({}, data, {key: key});
+    delete patch.name; delete patch.kind;      // 名称走上面的改名分支；类型 UI 已移除
+    const local = (systemState.create||[]).find(x => String(x.key) === key);
     if(local){
       Object.assign(local, patch);
     }else{
       systemState.overwrite = (systemState.overwrite||[]).filter(x => String(x.key) !== key).concat([patch]);
       delete (systemState.edits||{})[key];
     }
+    sysEditing = key;                     // 改名后继续编辑的是新 key
     saveSystems(); applySystemState(); closeSystemManager(); renderAll();
-    toast("已保存「" + item.name + "」：" + data.core.length + " 只精灵 / " +
-      data.chain_edges.length + " 条连线（本机暂存）");
+    const saved = (DATA.systems || []).find(x => String(x.key) === key);
+    if(saved) desktopSaveSystem(saved);
+    // 旧文件必须清掉：否则本机体系库里「旧名.json + 新名.json」两个文件并存，
+    // 下次启动会被当成两个体系补回页面。两个名字归一化后同名时不能删（那会删掉刚写的）。
+    if(renaming && safeFileName(oldKey) !== safeFileName(key)) desktopDeleteSystem(oldKey);
+    toast((renaming ? "已改名并保存「" + newName + "」：" : "已保存「" + newName + "」：") +
+      data.core.length + " 只精灵 / " + data.chain_edges.length + " 条连线（本机暂存）");
     return;
   }
 
   if(!data.name){ sysErr("先填一个名称即可（不必以「体系」结尾，字数不限）"); return; }
-  if((DATA.systems||[]).some(s=>String(s.key)===data.name)){ sysErr("已有同名体系：" + data.name); return; }
+  if((DATA.systems||[]).some(s=>String(s.key)===data.name || String(s.name)===data.name)){
+    sysErr("已有同名体系：" + data.name); return;
+  }
   try{ syncEdgesFor(data.name, data.name, data); }
   catch(e){ sysErr(e.message); return; }
   const item = Object.assign({}, data, {
@@ -4066,9 +4277,14 @@ function saveSystem(){
     evidence_grade: (SYS_CFG.defaults||{}).evidence_grade || "机制推演／待核",
     origin:"view_edit", created_at: new Date().toISOString().slice(0,10),
   });
+  // 名字若正好是「以前删掉的体系」，要从删除名单里放出来：
+  // desktopPersistMissing 会跳过 deleted 里的 key，不放出来就落不了盘。
+  systemState.delete = (systemState.delete||[]).filter(k => String(k) !== String(item.key));
   systemState.create = (systemState.create||[]).filter(x=>String(x.key)!==String(item.key)).concat([item]);
   saveSystems();
   applySystemState(); closeSystemManager(); renderAll();
+  const saved = (DATA.systems || []).find(x => String(x.key) === String(item.key));
+  if(saved) desktopSaveSystem(saved);
   toast("已创建「" + item.name + "」：" + data.core.length + " 只精灵 / " +
     data.chain_edges.length + " 条连线，导出补丁后落库");
 }
@@ -4083,6 +4299,7 @@ function deleteSystem(){
   delete (systemState.edits||{})[key];
   edgeState = curEdges().filter(e => String(e.system_key) !== key);
   saveEdges(); saveSystems(); applySystemState(); closeSystemManager(); renderAll();
+  desktopDeleteSystem(key);
   toast("已删除「" + item.name + "」（本机暂存）；导出补丁后落库");
 }
 
@@ -4579,29 +4796,48 @@ $("systemsView").addEventListener("click", e => {
   if(e.target.closest(".addempty[data-plus]")){ openSystemWithSpirit(); return; }
   const c = e.target.closest(".gnode[data-k]"); if(c) select(c.dataset.k);
 });
-$("roles").addEventListener("click", e => {
-  if(e.target.closest("[data-role-add], .addempty[data-plus]")){ openRoleLibrary(); return; }
-  if(e.target.closest(".rc-note")) return;      // 备注编辑不触发跳转
-  const c = e.target.closest(".rolecard[data-id]");
-  if(c) select(c.getAttribute("data-id"));
-});
-$("roles").addEventListener("input", e => {
-  const el = e.target.closest(".rc-note");
-  if(!el) return;
-  const own = String(state.sel), id = String(el.getAttribute("data-note-id"));
-  const list = roleAdds[own] || (roleAdds[own] = []);
-  const text = String(el.textContent || "").trim().slice(0, 300);
-  const row = list.find(x => String(x.id) === id);
-  if(row) row.note = text; else list.push({id: Number(id), note: text});
-  saveRoleAdds();
-});
+/* 相似定位 / 被克制：左键空白（＋框）或「编辑」→ 库面板挑精灵；点卡片跳转；右键移出。
+   两块共用同一套绑定，只有 kind 不同。 */
+function bindPickBlock(boxId, kind){
+  const box = $(boxId);
+  if(!box) return;
+  box.addEventListener("click", e => {
+    if(e.target.closest("[data-role-add], [data-counter-add], .addempty[data-plus], .addtile[data-plus]")){
+      if(kind === "counter") openCounterLibrary(); else openRoleLibrary();
+      return;
+    }
+    if(e.target.closest(".rc-note")) return;      // 备注编辑不触发跳转
+    const c = e.target.closest(".rolecard[data-id]");
+    if(c) select(c.getAttribute("data-id"));
+  });
+  box.addEventListener("input", e => {
+    const el = e.target.closest(".rc-note");
+    if(!el) return;
+    const own = String(state.sel), id = String(el.getAttribute("data-note-id"));
+    const store = pickStore(kind);
+    const list = store[own] || (store[own] = []);
+    const text = String(el.textContent || "").trim().slice(0, 300);
+    const row = list.find(x => String(x.id) === id);
+    if(row) row.note = text; else list.push({id: Number(id), note: text});
+    pickSave(kind)();
+  });
+  // 右键只弹菜单，点「移出本组」才真的删（2026-12-06 用户要求别一右键就删）
+  box.addEventListener("contextmenu", e => {
+    const c = e.target.closest(".rolecard[data-id]");
+    if(!c) return;                                // 空白处保留浏览器菜单（点＋即可添加）
+    e.preventDefault();
+    openPickMenu(kind, c.getAttribute("data-id"), e.clientX, e.clientY);
+  });
+}
+bindPickBlock("roles", "role");
+bindPickBlock("counters", "counter");
 document.addEventListener("change", e => {
   if(!(e.target instanceof Element)) return;
   if(e.target.closest("#keyOnly")) setKeyOnly(e.target.checked);
 });
 document.addEventListener("keydown", e => {
   if(!(e.target instanceof Element)) return;
-  const p = e.target.closest(".addempty[data-plus], .roleadd");
+  const p = e.target.closest(".addempty[data-plus], .addtile[data-plus], .roleadd");
   if(p && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); p.click(); }
 });
 $("btnEdit").addEventListener("click", openEditor);
@@ -4610,9 +4846,15 @@ $("editModal").addEventListener("click", e => { if(e.target === e.currentTarget)
 $("btnPullAll").addEventListener("click", pullAll);
 $("sysAddTerm").addEventListener("click", () => openTermPicker());
 $("btnSysSync").addEventListener("click", syncSystemsFromRepo);
-$("dirCount").addEventListener("click", () => refreshDirCount(true));
+$("dirCount").addEventListener("click", () => {
+  if(isDesktop()){ desktopCall("open_systems_dir").catch(() => {}); return; }
+  refreshDirCount(true);
+});
 $("dirCount").addEventListener("keydown", e => {
-  if(e.key === "Enter" || e.key === " "){ e.preventDefault(); refreshDirCount(true); }
+  if(e.key !== "Enter" && e.key !== " ") return;
+  e.preventDefault();
+  if(isDesktop()){ desktopCall("open_systems_dir").catch(() => {}); return; }
+  refreshDirCount(true);
 });
 $("btnNote").addEventListener("click", toggleShowNote);
 $("btnDelSpirit").addEventListener("click", () => {
@@ -4811,7 +5053,7 @@ $("libMoreBtn").addEventListener("click", () => {
 });
 $("libResults").addEventListener("click", e => {
   const rm = e.target.closest("button[data-remove]");
-  if(rm){ removeRoleMember(rm.getAttribute("data-remove")); return; }
+  if(rm){ removeFromPick(rm.getAttribute("data-pick") || "role", rm.getAttribute("data-remove")); return; }
   const b = e.target.closest("button[data-add]");
   if(b && !b.disabled) addFromLibrary(b.getAttribute("data-add"));
 });
@@ -5086,12 +5328,22 @@ $("systemsView").addEventListener("contextmenu", e => {
   e.preventDefault();
   openSysCtxMenu(seg.getAttribute("data-sys-key"), e.clientX, e.clientY);
 });
+$("pickMenu").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]");
+  if(!b || !pickMenuCtx) return;
+  const ctx = pickMenuCtx;
+  closePickMenu();
+  if(b.getAttribute("data-act") === "remove") removeFromPick(ctx.kind, ctx.id);
+});
 $("sysCtxMenu").addEventListener("click", e => {
   const b = e.target.closest("button[data-act]");
   if(!b || sysCtxKey == null) return;
   const key = sysCtxKey;
   closeSysCtxMenu();
-  if(b.getAttribute("data-act") === "edit") openSystemManager("edit", key);
+  const act = b.getAttribute("data-act");
+  if(act === "edit") openSystemManager("edit", key);
+  // 「添加体系」：新建一个空体系，画布上已经放着当前这只图鉴精灵（2026-12-06 用户要求）
+  else if(act === "add") openSystemWithSpirit();
 });
 document.addEventListener("click", e => {
   if(!(e.target instanceof Element)) return;
@@ -5099,6 +5351,7 @@ document.addEventListener("click", e => {
   // 取色面板由菜单点开，同一次点击不能立刻关掉它
   if(!e.target.closest("#edgeColor") && !e.target.closest("#edgeMenu")) closeEdgeColor();
   if(!e.target.closest("#nodeMenu") && !e.target.closest(".cnode")) closeNodeMenu();
+  if(!e.target.closest("#pickMenu")) closePickMenu();
   if(!e.target.closest("#noteMenu") && !e.target.closest(".cnote")) closeNoteMenu();
   if(!e.target.closest("#sysCtxMenu")) closeSysCtxMenu();
 });
@@ -5189,6 +5442,170 @@ $("sysClose").addEventListener("click", closeSystemManager);
 const SYS_FILE_SCHEMA = "seer-system/1";
 const safeFileName = s => String(s || "体系").replace(/[\\/:*?"<>|\r\n]+/g, "_").trim() || "体系";
 
+/* ---------- 桌面版（pywebview）本机文件桥 ---------- */
+/* 打包成 exe 后是 WebView2，浏览器自带的两条写盘路都不通：<a download> 没有下载处理器，
+   点「导出体系文件」什么都不会发生；File System Access API（showDirectoryPicker）不存在，
+   写不进 references/systems。桌面壳（desktop/exe/launcher.py）因此注册了 js_api：
+     · 导出 → 系统「另存为」，位置由用户自己挑；
+     · 导入 → 系统文件多选 / 选文件夹；
+     · 另有一个固定的本机体系库 %LOCALAPPDATA%\SeerPeak\systems，保存体系时自动落一个 .json，
+       下次启动把库里页面还没有的体系补回来。
+   检测不到 window.pywebview 时下面所有分支都不生效，行为与浏览器版完全一致。 */
+const DESKTOP = {api: null, dir: "", files: 0, migrated: false};
+
+function desktopApi(){
+  const w = window.pywebview;
+  return (w && w.api && typeof w.api.list_systems === "function") ? w.api : null;
+}
+const isDesktop = () => !!DESKTOP.api;
+function desktopCall(method){
+  const api = DESKTOP.api;
+  if(!api || typeof api[method] !== "function")
+    return Promise.reject(new Error("桌面接口不可用：" + method));
+  return Promise.resolve(api[method].apply(api, Array.prototype.slice.call(arguments, 1)));
+}
+/* 落盘用同一套导出格式：带 $schema / exported_at / members，换台设备也能直接导入。 */
+function desktopPayload(item){
+  const members = [].concat(item.core || [], item.support || [], item.counter || [])
+    .map(id => ({id: Number(id), name: (nodeOf(String(id)) || {}).name || ""}));
+  return Object.assign({$schema: SYS_FILE_SCHEMA,
+    exported_at: new Date().toISOString().slice(0, 19), members}, item);
+}
+async function desktopSaveSystem(item, quiet){
+  if(!isDesktop() || !item || !item.key) return false;
+  try{
+    const res = await desktopCall("save_system", safeFileName(item.key) + ".json",
+      JSON.stringify(desktopPayload(item), null, 2));
+    if(res && res.ok){
+      const n = Number(res.count);
+      DESKTOP.files = Number.isFinite(n) ? n : DESKTOP.files;   // 0 也是有效值，别用 || 吞掉
+      if(!quiet) refreshDirCount(false);
+      return true;
+    }
+    toast("本机体系文件没写进去：" + ((res && res.error) || "未知错误"));
+  }catch(e){
+    toast("本机体系文件没写进去：" + ((e && e.message) || e));
+  }
+  return false;
+}
+async function desktopDeleteSystem(key){
+  if(!isDesktop()) return;
+  try{
+    const res = await desktopCall("delete_system", safeFileName(key) + ".json");
+    // 以前这里把失败整个吞掉：页面里体系没了、磁盘上的 .json 还在，
+    // 下次启动 desktopApplyLibrary 又把它补回来，看起来像「删不掉」。
+    if(res && res.ok === false) toast("体系已从页面删除，但本机文件没删掉：" + (res.error || "未知错误"));
+    refreshDirCount(false);
+  }catch(e){
+    toast("体系已从页面删除，但本机文件没删掉：" + ((e && e.message) || e));
+  }
+}
+/* 本机库 → 页面：只补页面里没有的 key／name，绝不覆盖。
+   页面 localStorage 才是这台设备最后的状态，磁盘文件只是它的副本。
+   2026-12-06：必须跳过 systemState.delete —— 用户在页面删掉的体系，磁盘文件如果
+   当时没删成（被占用/只读），以前会被这里原样复活，等于「删了又自己回来」。 */
+function desktopApplyLibrary(files){
+  let added = 0;
+  const gone = new Set((systemState.delete || []).map(String));
+  (files || []).forEach(f => {
+    let item = null;
+    try{ item = normalizeSystemFile(JSON.parse(f.text)); }catch(e){ return; }
+    if(!item) return;
+    const key = String(item.key), nm = String(item.name || key);
+    if(gone.has(key)) return;
+    if((DATA.systems || []).some(s => String(s.key) === key || String(s.name || s.key) === nm)) return;
+    upsertSystem(item);
+    added++;
+  });
+  if(added){ saveSystems(); applySystemState(); renderAll(); }
+  return added;
+}
+/* 页面 → 体系文件夹：页面里每个体系都落成一个 .json，磁盘上已有的跳过，
+   用户删掉的（systemState.delete）也跳过。第一次开桌面版就能在 systems/ 里
+   看到跟 HTML 版 references/systems 一样的完整文件结构。 */
+async function desktopPersistMissing(){
+  if(!isDesktop()) return 0;
+  let res;
+  try{ res = await desktopCall("list_systems"); }catch(e){ return 0; }
+  const onDisk = new Set();
+  ((res && res.files) || []).forEach(f => {
+    try{
+      const s = normalizeSystemFile(JSON.parse(f.text));
+      if(s) onDisk.add(String(s.key));
+    }catch(e){}
+  });
+  const deleted = new Set((systemState.delete || []).map(String));
+  let n = 0;
+  for(const s of (DATA.systems || [])){
+    if(!s || !s.key) continue;
+    if(deleted.has(String(s.key))) continue;
+    if(onDisk.has(String(s.key))) continue;
+    if(await desktopSaveSystem(s, true)) n++;
+  }
+  return n;
+}
+async function desktopMigrateLibrary(){
+  if(!isDesktop() || DESKTOP.migrated) return 0;
+  DESKTOP.migrated = true;
+  return desktopPersistMissing();
+}
+async function desktopImportSystems(fromFolder){
+  if(!isDesktop()) return;
+  try{
+    const res = await desktopCall(fromFolder ? "import_folder" : "import_systems");
+    if(!res) return;
+    if(res.busy){ toast(res.error || "已经有一个文件对话框开着，先处理它再点"); return; }
+    if(res.canceled) return;
+    const files = (res.files || []).filter(f => f && typeof f.text === "string")
+      .map(f => ({name: f.name || "system.json", text: () => Promise.resolve(f.text)}));
+    if(!files.length){ toast("选中的文件里没有读到内容"); return; }
+    await importSystemFiles(files);
+    // 导入只写页面（systemState.create）；桌面版要顺手落一份到本机体系库，
+    // 否则用户关掉窗口前看不到文件、还以为没导进去。
+    await desktopPersistMissing();
+    if((res.failed || []).length) toast("有 " + res.failed.length + " 个文件没读进来：" +
+      res.failed.slice(0, 2).map(f => f.name).join("、"));
+  }catch(e){
+    toast("导入失败：" + ((e && e.message) || e));
+  }
+}
+async function desktopBoot(){
+  if(DESKTOP.api) return;
+  const api = desktopApi();
+  if(!api) return;
+  DESKTOP.api = api;
+  try{
+    const info = await desktopCall("info");
+    if(info && info.systems_dir) DESKTOP.dir = info.systems_dir;
+  }catch(e){}
+  const openBtn = $("sysOpenDir");
+  if(openBtn){
+    openBtn.hidden = false;
+    openBtn.addEventListener("click", () => desktopCall("open_systems_dir"));
+  }
+  const written = await desktopMigrateLibrary();
+  try{
+    const res = await desktopCall("list_systems");
+    if(res && res.files){
+      DESKTOP.files = res.files.length;
+      const added = desktopApplyLibrary(res.files);
+      if(added) toast("体系文件夹补回 " + added + " 个体系");
+      else if(written) toast("已把 " + written + " 个体系写成文件：" + (DESKTOP.dir || ""));
+    }
+  }catch(e){}
+  refreshDirCount(false);
+}
+function desktopWait(attempt){
+  if(DESKTOP.api) return;
+  if(desktopApi()){ desktopBoot(); return; }
+  if(attempt < 100) setTimeout(() => desktopWait(attempt + 1), 120);
+}
+/* pywebview 在页面脚本跑完之后才注入 api：ready 事件 + 轮询，两条路都等。
+   ready 事件由 pywebview 派发在 window 上（document 收不到，挂在 document 上那条是死代码）。 */
+const desktopOnReady = () => { if(!DESKTOP.api) desktopBoot(); };
+window.addEventListener("pywebviewready", desktopOnReady);
+setTimeout(() => desktopWait(0), 300);
+
 function sysExportPayload(){
   const base = sysData() || {};
   const draft = sysValues();
@@ -5202,10 +5619,24 @@ function sysExportPayload(){
     exported_at: new Date().toISOString().slice(0, 19), members}, item);
 }
 
-function exportSystemFile(){
+async function exportSystemFile(){
   const payload = sysExportPayload();
   if(!payload){ toast("先给体系起个名字（或打开已有体系）再导出"); return; }
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json;charset=utf-8"});
+  const text = JSON.stringify(payload, null, 2);
+  if(isDesktop()){
+    if(exportSystemFile._busy){ toast("上一个导出对话框还开着，先把那个处理掉"); return; }
+    exportSystemFile._busy = true;
+    try{
+      const res = await desktopCall("export_system", safeFileName(payload.key) + ".json", text);
+      if(res && res.ok) toast("已导出：" + res.path);
+      else if(res && res.canceled) toast("已取消导出");
+      else if(res && res.busy) toast("已经有一个文件对话框开着，先处理它再点");
+      else toast("导出失败：" + ((res && res.error) || "未知错误"));
+    }catch(e){ toast("导出失败：" + ((e && e.message) || e)); }
+    finally{ exportSystemFile._busy = false; }
+    return;
+  }
+  const blob = new Blob([text], {type: "application/json;charset=utf-8"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = safeFileName(payload.key) + ".json";
@@ -5434,6 +5865,24 @@ function paintDirCount(diskCount, pageCount, dirName){
 async function refreshDirCount(interactive){
   const el = $("dirCount");
   if(!el) return;
+  if(isDesktop()){
+    try{
+      // 只数个数：count_systems 不读文件内容（以前走 list_systems 会把每个 .json
+      // 的全文读一遍再经 IPC 传回来，只为了显示一个数字）。
+      const res = await desktopCall("count_systems");
+      const n = Number(res && res.count) || 0;
+      DESKTOP.files = n;
+      el.textContent = "体系 " + n + " 个 · 列表 " + (DATA.systems || []).length + " 个";
+      el.classList.toggle("on", n > 0);
+      el.title = "体系文件夹（一个体系一个 .json，可直接复制）：" +
+        ((res && res.dir) || DESKTOP.dir || "") + "　点一下打开文件夹";
+    }catch(e){
+      el.textContent = "体系文件夹读取失败";
+      el.classList.remove("on");
+      el.title = String((e && e.message) || e);
+    }
+    return;
+  }
   let h = systemsDirHandle;
   if(!h){ try{ h = await fsHandleGet("systems"); }catch(e){ h = null; } }
   if(!h){
@@ -5476,10 +5925,13 @@ async function syncSystemsFromRepo(){
   try{
     // 选目录必须放在任何网络请求之前：showDirectoryPicker 依赖用户手势，
     // 等 fetch 回来再弹会丢激活、直接 SecurityError，看起来就像"什么都没做"。
-    try{ ctx.dir = await ensureSystemsDir(); }
-    catch(e){
-      ctx.note = (e && e.name === "AbortError") ? "已取消选择文件夹"
-        : ("无法写入目录：" + ((e && e.message) || e));
+    // 桌面版没有目录句柄，拉到的新体系直接写本机体系库，不弹选择框。
+    if(!isDesktop()){
+      try{ ctx.dir = await ensureSystemsDir(); }
+      catch(e){
+        ctx.note = (e && e.name === "AbortError") ? "已取消选择文件夹"
+          : ("无法写入目录：" + ((e && e.message) || e));
+      }
     }
 
     const files = await repoSystemFiles();
@@ -5544,8 +5996,10 @@ async function syncSystemsFromRepo(){
     };
     await Promise.all(Array.from({length: Math.min(SYS_SYNC_CFG.workers, files.length)}, worker));
 
+    if(ctx.loaded && isDesktop()) ctx.written = await desktopPersistMissing();
     if(ctx.loaded){ saveSystems(); applySystemState(); renderAll(); }
     if(ctx.disk) paintDirCount(ctx.disk.files.size, (DATA.systems || []).length, ctx.dir.name);
+    else if(isDesktop()) refreshDirCount(false);      // 桌面版没有目录句柄，标题旁计数要自己刷
     toast(syncSummary(files.length, ctx));
   }catch(e){
     toast("更新体系失败：" + e.message + "（检查网络或仓库地址）");
@@ -5558,7 +6012,10 @@ async function syncSystemsFromRepo(){
 /* 「更新体系」结束语：仓库数 / 落盘数 / 载入页面数 / 跳过数 / 失败原因。 */
 function syncSummary(total, ctx){
   const parts = ["仓库 " + total + " 个"];
-  if(ctx.dir){
+  if(isDesktop()){
+    if(ctx.written) parts.push("写入本机体系库 " + ctx.written + " 个");
+    parts.push("页面载入 " + ctx.loaded + " 个");
+  }else if(ctx.dir){
     parts.push("写入 " + (ctx.dir.name || "所选目录") + " " + ctx.written + " 个文件（目录内共 " +
       ctx.disk.files.size + " 个）");
     if(ctx.loaded) parts.push("页面载入 " + ctx.loaded + " 个");
@@ -5571,6 +6028,7 @@ function syncSummary(total, ctx){
     parts.push("失败 " + ctx.failed.length + " 个（" + shown + (ctx.failed.length > 3 ? "…" : "") + "）");
   }
   let msg = "更新体系：" + parts.join("｜");
+  if(isDesktop()) return msg + (ctx.written ? "；文件在「体系管理」标题旁的本机库" : "");
   if(ctx.dir && ctx.written) msg += "；跑 merge_systems.py ＋ rebuild_view.py 才会进构建";
   if(!ctx.dir) msg += "；要落盘请用 python scripts/sync_systems_from_github.py" +
     (ctx.note ? "（" + ctx.note + "）" : "");
@@ -5578,8 +6036,14 @@ function syncSummary(total, ctx){
 }
 
 $("sysExport").addEventListener("click", exportSystemFile);
-$("sysImport").addEventListener("click", () => $("sysFile").click());
-$("sysImportDir").addEventListener("click", () => $("sysDir").click());
+$("sysImport").addEventListener("click", () => {
+  if(isDesktop()){ desktopImportSystems(false); return; }
+  $("sysFile").click();
+});
+$("sysImportDir").addEventListener("click", () => {
+  if(isDesktop()){ desktopImportSystems(true); return; }
+  $("sysDir").click();
+});
 $("sysFile").addEventListener("change", e => {
   importSystemFiles(e.target.files);
   e.target.value = "";
@@ -5897,6 +6361,7 @@ else renderAll();                     // 空数据也要渲染一次空态提示
 phoneBooting = false;
 if(isPhone()) setPhoneView(first && nodeOf(first) ? "detail" : "list");
 syncMHead();
+desktopBoot();             // 桌面版才生效：接管体系库落盘与导出／导入
 </script>
 </body>
 </html>

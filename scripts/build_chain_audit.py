@@ -59,22 +59,6 @@ def evidence_grade(item: dict) -> str:
     return "机制推演／待核"
 
 
-def evidence_grade(item: dict) -> str:
-    kind = item.get("kind", "")
-    ev = item.get("evidence", "")
-    if kind == "待核" or "待核线索（" in ev:
-        return "待核线索"
-    top = ("月榜" in ev) or ("实战复盘" in ev)
-    soft = any(w in ev for w in ("推演", "待核", "设计复盘", "社区口径", "发布日待核", "仅 B 站"))
-    if top and soft:
-        return "混合证据（部分待核）"
-    if top:
-        return "实战／月榜"
-    if any(w in ev for w in ("社区", "攻略", "专栏", "核验")):
-        return "社区／攻略"
-    return "机制推演／待核"
-
-
 def chain_edges(item: dict) -> set[tuple[int, int]]:
     """Explicit directed edges registered in systems.json; never inferred."""
     out = set()

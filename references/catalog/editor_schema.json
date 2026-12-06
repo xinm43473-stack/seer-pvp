@@ -115,7 +115,7 @@
     "enabled": true,
     "create_key": "system_state",
     "edit_key": "system_edits",
-    "name_editable": false,
+    "name_editable": true,
     "delete_enabled": false,
     "core_scope": "all",
     "defaults": {
@@ -171,7 +171,7 @@
       "label": "体系名称",
       "type": "text",
       "max": 60,
-      "hint": "名称随意，不必以「体系」结尾，也不设字数下限；创建后不可改名"
+      "hint": "名称随意，不必以「体系」结尾，也不设字数下限；改名会连同体系文件与连线归属一起搬（key 即名字）"
     },
     {
       "key": "kind",

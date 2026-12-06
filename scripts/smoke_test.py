@@ -62,6 +62,84 @@ PROBE = r"""
       ok("图鉴显示备注", !!dnote && dnote.textContent.trim().split("\n").length >= 2,
          dnote ? dnote.textContent.trim().split("\n").length + " 行" : "无备注");
 
+      // 相似定位 / 被克制（2026-12-06）：两块空态都要是「＋」空框（与所属体系同款），
+      // 点＋打开各自的库面板，右键卡片移出本组。
+      select("4186", false);
+      var rPlus = document.querySelector("#roles .addempty");
+      var cPlus = document.querySelector("#counters .addempty");
+      ok("相似定位空态是＋", !!rPlus && /＋/.test(rPlus.textContent), rPlus ? rPlus.textContent : "无");
+      cPlus = document.querySelector("#counters .addempty");
+      if(cPlus) cPlus.click();
+      var libTitle = (document.getElementById("libTitle") || {}).textContent || "";
+      ok("被克制块空态是＋且可打开库面板",
+         !!cPlus && /＋/.test(cPlus.textContent) &&
+         document.getElementById("libModal").classList.contains("on") && /被克制/.test(libTitle), libTitle);
+      closeLibrary();
+      // 编辑同定位／被克制时默认「只看左侧列表」（2026-12-06 用户要求）：
+      // 开关默认勾上，且列出来的每一行都在左侧列表里（或已在本组里，方便直接删）；
+      // 「从精灵库添加」仍是默认不勾。
+      var onlyBox = document.getElementById("libOnly");
+      var rowsAllInList = function(kind){
+        var members = pickActiveIds(kind, state.sel).map(String);
+        return [].every.call(document.querySelectorAll("#libResults .lrow"), function(r){
+          var id = String(r.getAttribute("data-id"));
+          return inListOf(id) || members.indexOf(id) >= 0;
+        });
+      };
+      openRoleLibrary();
+      ok("编辑同定位默认只看左侧列表",
+         libOnly === true && onlyBox.checked && rowsAllInList("role"),
+         "勾选=" + onlyBox.checked + " / 行数=" + document.querySelectorAll("#libResults .lrow").length);
+      closeLibrary();
+      openCounterLibrary();
+      ok("编辑被克制默认只看左侧列表",
+         libOnly === true && onlyBox.checked && rowsAllInList("counter"),
+         "勾选=" + onlyBox.checked + " / 行数=" + document.querySelectorAll("#libResults .lrow").length);
+      closeLibrary();
+      libContext = "list"; openLibrary();
+      ok("从精灵库添加默认不勾", libOnly === false && !onlyBox.checked,
+         "勾选=" + onlyBox.checked);
+      closeLibrary();
+      // 有卡片时空白处也要有「＋」格（2026-12-06），且备注默认不占位
+      var rg = (DATA.roles || [])[0] || {};
+      var owner = String((rg.members || [])[0] || "");
+      select(owner, false);
+      var rTile = document.querySelector("#roles .addtile");
+      var rNote = document.querySelector("#roles .rc-note");
+      ok("有卡片时空白处有＋格", !!rTile && /＋/.test(rTile.textContent), rTile ? "有" : "无");
+      ok("卡片备注默认不显示",
+         !!rNote && getComputedStyle(rNote).display === "none",
+         rNote ? getComputedStyle(rNote).display : "无备注框");
+      // 右键只弹菜单，不直接删；点菜单项才移出
+      var rBefore = document.querySelectorAll("#roles .rolecard").length;
+      var rCard = document.querySelector("#roles .rolecard");
+      if(rCard) rCard.dispatchEvent(new MouseEvent("contextmenu",
+        {bubbles: true, cancelable: true, clientX: 8, clientY: 8}));
+      var pMenu = document.getElementById("pickMenu");
+      var rKept = document.querySelectorAll("#roles .rolecard").length;
+      ok("右键只弹菜单不删除", !!pMenu && !pMenu.hidden && rKept === rBefore,
+         "菜单" + (pMenu && !pMenu.hidden ? "显示" : "隐藏") + " / 卡 " + rKept);
+      var rmBtn = pMenu ? pMenu.querySelector("button[data-act=remove]") : null;
+      if(rmBtn) rmBtn.click();
+      var rAfter = document.querySelectorAll("#roles .rolecard").length;
+      if(rCard) addToPick("role", rCard.getAttribute("data-id"));
+      renderAll();
+      ok("菜单移出生效", rBefore > 0 && rAfter === rBefore - 1, rBefore + "→" + rAfter);
+      // 相似定位双向（2026-12-06）：A 把 B 加进相似定位，B 页面也要出现 A；
+      // B 删掉 A 后两边同时消失（关系只存单向，显示与删除都对称处理）
+      var dA = "4186", dB = "3550";
+      select(dA, false); addToPick("role", dB); renderAll();
+      var dualA = pickActiveIds("role", dA).indexOf(dB) >= 0;
+      select(dB, false); renderAll();
+      var dualB = pickActiveIds("role", dB).indexOf(dA) >= 0 &&
+        document.querySelectorAll("#roles .rolecard").length >= 1;
+      ok("相似定位双向显示", dualA && dualB, "A含B=" + dualA + " / B含A=" + dualB);
+      removeFromPick("role", dA);
+      select(dA, false); renderAll();
+      ok("双向删除同步",
+         pickActiveIds("role", dA).indexOf(dB) < 0 && pickActiveIds("role", dB).indexOf(dA) < 0, "");
+      select("2987", false);     // 复原选中：下面「技能表倒序」断言看的是页面当前这只
+
       // 技能表倒序（2026-11-18）：重点仍前置，其余同档按源顺序倒序，末行应是源数据的第一条（最低学习等级）
       var ordNode = effective("2987") || nodeOf("2987") || {};
       var ordSrc = skillsOf(ordNode), ordRows = orderedSkills(ordNode);
@@ -190,6 +268,29 @@ PROBE = r"""
         var zNode = cn[0] ? getComputedStyle(cn[0]).zIndex : "-";
         ok("精灵卡层级", zNode==="5", "z="+zNode);
 
+        // 画布「专属名词」候选必须和图鉴名词块同口径（2026-12-05 用户反馈）：
+        // 涂蝶的红幕／黄幕／蓝幕／虚之彩只写在第五技能效果里，旧口径只扫魂印正文，
+        // 右键精灵→「专属名词」一条都列不出来，等于只能在图鉴里看、不能在体系里放卡。
+        var pickNames = termsOfSpirit("4861");
+        ok("名词候选与图鉴同口径",
+           ["幕","白幕","红幕","黄幕","蓝幕","黑幕","虚之彩"].every(function(t){
+             return pickNames.indexOf(t) >= 0; }), pickNames.join(","));
+        openTermPicker("4861");
+        var listed = [].map.call(document.querySelectorAll("#termPickList .tp-item"),
+          function(b){ return b.dataset.term; });
+        var n0 = (graph.terms||[]).length, hadCard = (graph.terms||[]).some(function(r){
+          return String(r.t) === "虚之彩"; });
+        addTermCard("虚之彩");
+        var hasCard = (graph.terms||[]).some(function(r){ return String(r.t) === "虚之彩"; });
+        var shown = !!document.querySelector('#sysTerms .cterm[data-t="虚之彩"]');
+        removeTermCard("虚之彩");
+        var restored = (graph.terms||[]).length === n0 && !hadCard;
+        closeTermPicker();
+        ok("涂蝶名词可在体系加卡",
+           listed.indexOf("虚之彩") >= 0 && hasCard && shown && restored,
+           "列表 "+listed.length + " 条 / 加卡 " + (hasCard?"成":"败") + " / 渲染 " +
+           (shown?"成":"败") + " / 复原 " + (restored?"成":"败"));
+
         var pet = document.querySelector("#sysNodes .cnode");
         openSkillPicker(pet.getAttribute("data-id"));
         step(function(){
@@ -312,6 +413,49 @@ PROBE = r"""
 
             closeSystemManager();
             step(function(){
+              // 体系改名（2026-12-06 用户反馈「名称无法简单正常更改」）：
+              // 编辑态名称可输入；重名要拦住；改名后 key／连线归属／精灵所属体系一起搬，
+              // 库内体系走「旧 key 标记删除 + 新 key 整条新建」，改完还能改回去。
+              var base = (DATA.systems || []).filter(function(s){
+                return (s.chain_edges || []).length > 0 && (s.core || []).length > 0;
+              })[0] || (DATA.systems || [])[0];
+              var oldKey = String(base.key), newKey = "冒烟改名体系";
+              var other = (DATA.systems || []).filter(function(s){ return String(s.key) !== oldKey; })[0];
+              openSystemManager("edit", oldKey);
+              var nameBox = document.getElementById("sysName");
+              ok("编辑态名称可改", !!nameBox && !nameBox.disabled && nameBox.value === base.name,
+                 nameBox ? (nameBox.disabled ? "被禁用" : nameBox.value) : "无输入框");
+              if(other){
+                nameBox.value = String(other.name || other.key);
+                saveSystem();
+                var errText = (document.getElementById("sysErr") || {}).textContent || "";
+                ok("重名被拦住", /同名/.test(errText) &&
+                   !(systemState.delete || []).map(String).includes(oldKey),
+                   errText || "（无提示）");
+              }
+              nameBox.value = newKey;
+              saveSystem();
+              var has = function(k){
+                return (DATA.systems || []).some(function(s){ return String(s.key) === k; });
+              };
+              var edges = curEdges();
+              var edgeOk = edges.every(function(e){ return String(e.system_key) !== oldKey; }) &&
+                edges.some(function(e){ return String(e.system_key) === newKey; });
+              var nodeSys = (nodeOf(String((base.core || [])[0])) || {}).systems || [];
+              ok("体系改名生效",
+                 has(newKey) && !has(oldKey) && edgeOk && nodeSys.indexOf(newKey) >= 0 &&
+                 (systemState.delete || []).map(String).includes(oldKey),
+                 "新名在页=" + has(newKey) + " / 旧名在页=" + has(oldKey) +
+                 " / 连线已搬=" + edgeOk + " / 精灵所属=" + nodeSys.join(","));
+              // 改回去：验证「新建的体系改名」与「库内体系恢复」两条路都通
+              openSystemManager("edit", newKey);
+              document.getElementById("sysName").value = oldKey;
+              saveSystem();
+              ok("改名可改回", has(oldKey) && !has(newKey) &&
+                 !(systemState.delete || []).map(String).includes(oldKey),
+                 "旧名在页=" + has(oldKey) + " / 新名在页=" + has(newKey));
+              closeSystemManager();
+              step(function(){
               select("4800", false);
               step(function(){
                 var g = document.querySelector("#systemsView .gnode");
@@ -325,6 +469,26 @@ PROBE = r"""
                 ok("图鉴技能线虚线", gsk.length>0 &&
                    getComputedStyle(gsk[0]).strokeDasharray !== "none",
                    gsk.length+" 条，dash="+(gsk[0]?getComputedStyle(gsk[0]).strokeDasharray:"-"));
+                // 图鉴右键体系 → 菜单要有「编辑」和「添加体系」；点「添加体系」得到
+                // 一张已经放着当前这只精灵的新画布（2026-12-06 用户要求）。
+                var seg = document.querySelector("#systemsView .gseg[data-sys-key]");
+                if(seg) seg.dispatchEvent(new MouseEvent("contextmenu",
+                  {bubbles: true, cancelable: true, clientX: 20, clientY: 20}));
+                var sysMenu = document.getElementById("sysCtxMenu");
+                var acts = [].map.call(sysMenu.querySelectorAll("button[data-act]"),
+                  function(b){ return b.getAttribute("data-act") + ":" + b.textContent.trim(); });
+                ok("图鉴右键体系有编辑与添加",
+                   !!seg && !sysMenu.hidden && acts.join("|") === "edit:编辑|add:添加体系",
+                   acts.join("|") || "（菜单没开）");
+                var addBtn = sysMenu.querySelector('button[data-act="add"]');
+                if(addBtn) addBtn.click();
+                var ids = graph.nodes.map(function(n){ return String(n.id); });
+                ok("添加体系画布已含当前精灵",
+                   document.getElementById("sysModal").classList.contains("on") &&
+                   !sysEditing && ids.length === 1 && ids[0] === "4800",
+                   "画布 " + ids.join(",") + " / 编辑态=" + (sysEditing || "无"));
+                closeSystemManager();
+                select("4800", false);
                 // 库内技能补齐（2026-11-18）：「无限自由」等 4 只在 media 层之外，
                 // 原来 skills 为空、点进去技能表显示「未取回技能数据」。
                 var libX = LIB_MAP.get(3383) || {};
@@ -422,12 +586,99 @@ PROBE = r"""
                     })();
                     ok("通用名词只取魂印", effLeak.bad.length === 0 && effLeak.n <= 4,
                        effLeak.n + " 条" + (effLeak.bad.length ? "，混入 " + effLeak.bad.join("/") : ""));
+                    // 魂印版本只认「id 最大」（2026-12-05）：资料层可能比库旧
+                    // （灾厄女神 3396 资料层停在 709，库里已有 2170），前端必须取新的那份。
+                    var fresh = soulOf({id: "3396", k: "3396"});
+                    ok("魂印取 id 最新", /最优系别/.test(fresh) && !/天生免疫/.test(fresh),
+                       fresh.slice(0, 16));
+                    // 技能表顺序不能靠「源顺序倒序」：库里有些行被构建脚本排成降序
+                    // （月冕 4147 存的是 77,76,61…），前端再倒一次就成了 1 级小技能在前。
+                    // 现在按 lv 显式降序，库来源与 media 来源必须一致（2026-12-05）。
+                    var lvOrd = orderedSkills(nodeOf("4147")).filter(function(s){
+                      return !(s.f || s.a || s.sp || isKeySkill(keyStateOf(nodeOf("4147")), s));
+                    }).map(function(s){ return Number(s.lv) || 0; });
+                    var mono = lvOrd.every(function(v, i){ return i === 0 || lvOrd[i-1] >= v; });
+                    ok("技能表按等级倒序（库来源）", lvOrd.length > 6 && mono, lvOrd.slice(0, 8).join(","));
+
+                    // 桌面桥（2026-12-06）：pywebview 的 js_api 用桩件顶替，验证三件事——
+                    // ① 页面里已删的体系不会因为磁盘上还有文件而被复活；
+                    // ② 标题旁计数走 count_systems，不再为了一个数字读全部文件全文；
+                    // ③ 无魂印的精灵不会写进「被克制」关系（以前会留下半截状态）。
+                    step(function(){
+                      var calls = {list: 0, count: 0, save: 0};
+                      var goneKey = "冒烟已删体系", diskKey = "冒烟磁盘体系";
+                      var fake = {
+                        info: function(){ return Promise.resolve({ok: true, systems_dir: "C:/fake/systems"}); },
+                        list_systems: function(){
+                          calls.list++;
+                          return Promise.resolve({ok: true, dir: "C:/fake/systems", files: [
+                            {name: "gone.json", text: JSON.stringify({key: goneKey, name: goneKey, core: []})},
+                            {name: "disk.json", text: JSON.stringify({key: diskKey, name: diskKey, core: []})}
+                          ]});
+                        },
+                        count_systems: function(){
+                          calls.count++;
+                          return Promise.resolve({ok: true, dir: "C:/fake/systems", count: 2});
+                        },
+                        save_system: function(n){ calls.save++; return Promise.resolve({ok: true, name: n, path: "C:/fake/systems/" + n, count: 2}); },
+                        delete_system: function(){ return Promise.resolve({ok: true, deleted: true, count: 1}); },
+                        open_systems_dir: function(){ return Promise.resolve({ok: true}); }
+                      };
+                      var prevApi = window.pywebview;
+                      window.pywebview = {api: fake};
+                      DESKTOP.api = null; DESKTOP.migrated = false;
+                      // 页面侧先删掉一个体系（磁盘上仍有它的文件），再启动桌面桥
+                      systemState.delete = (systemState.delete || []).concat([goneKey]);
+                      applySystemState();
+                      select("2987", false);
+                      Promise.resolve()
+                        .then(function(){ return desktopBoot(); })
+                        .then(function(){
+                          var has = function(k){
+                            return (DATA.systems || []).some(function(s){ return String(s.key) === k; });
+                          };
+                          ok("桌面桥不复活已删体系", !has(goneKey) && has(diskKey),
+                             "已删在页=" + has(goneKey) + " / 磁盘新体系在页=" + has(diskKey));
+                          ok("桌面桥计数不读全文", calls.count >= 1 && calls.list <= 2,
+                             "count_systems " + calls.count + " 次 / list_systems " + calls.list + " 次");
+                          // 无魂印精灵：以前 addToPick 先写关系、ensureInList 才返回 none
+                          var noSoul = LIBRARY.filter(function(x){
+                            var c = libraryNode(x.id);
+                            return c && !soulOf(c).trim();
+                          })[0];
+                          if(!noSoul){
+                            ok("无魂印精灵不写进被克制", true, "库内没有无魂印精灵，本条不适用");
+                            return;
+                          }
+                          var owner = String(state.sel);
+                          libContext = "counter";
+                          addFromLibrary(noSoul.id);
+                          libContext = "list";
+                          ok("无魂印精灵不写进被克制",
+                             pickActiveIds("counter", owner).indexOf(String(noSoul.id)) < 0,
+                             "候选 " + noSoul.id + " " + (noSoul.name || ""));
+                        })
+                        .catch(function(err){
+                          R.push({name: "桌面桥脚本异常", pass: false,
+                                  extra: String(err && err.stack || err).slice(0, 160)});
+                        })
+                        .then(function(){
+                          window.pywebview = prevApi;
+                          DESKTOP.api = null; DESKTOP.migrated = false;
+                          systemState.delete = (systemState.delete || []).filter(function(k){
+                            return String(k) !== goneKey;
+                          });
+                          saveSystems(); applySystemState();
+                          document.title = "SMOKE:" + JSON.stringify(R);
+                        });
+                    }, 200);
 
                     document.title = "SMOKE:" + JSON.stringify(R);
                   }, 320);
                 }, 420);
               }, 320);
             }, 200);
+            }, 120);          // 体系改名那一层 step
           }, 220);
         }, 200);
       }, 260);

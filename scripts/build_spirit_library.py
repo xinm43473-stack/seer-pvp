@@ -134,24 +134,34 @@ def main() -> int:
         cid = ref_id(obj)
         return str(cats.get(cid, {}).get("name", "")) if cid else ""
 
-    def soul_rows(pet: dict) -> list[dict]:
+    def soul_rows(pet: dict, mrow: dict) -> list[dict]:
+        # 同一只精灵的魂印文本只有一份口径：资料层（spirit_media）的当前版结算文本优先。
+        # 2026-12-05：以前库自己按 analyze_desc→desc 再拼一遍，于是「同一条魂印 id」在库与资料层
+        # 是两种文本（133 只，格式化结算版有「登场效果：」这类分段标题、库版是一整段），
+        # 页面显示哪份取决于该精灵走 media 还是走库回退。现在同 id 直接取资料层文本。
+        media_text = {int(x["id"]): str(x.get("text") or "").strip()
+                      for x in (mrow.get("soulmarks") or [])
+                      if isinstance(x, dict) and x.get("id") is not None}
         out = []
         for ref in pet.get("soulmark") or []:
             sid = ref_id(ref)
             row = souls.get(sid) if sid else None
             if not row:
                 continue
-            text = safe(row.get("analyze_desc") or row.get("desc") or "")
+            shared = media_text.get(int(sid)) if sid is not None else ""
+            text = shared or safe(row.get("analyze_desc") or row.get("desc") or "")
             out.append({"id": sid, "text": text[:SOUL_CAP],
-                        "source_field": "analyze_desc" if row.get("analyze_desc") else "desc",
+                        "source_field": "media" if shared else
+                        ("analyze_desc" if row.get("analyze_desc") else "desc"),
                         "primary": False,
                         "has_format": bool(row.get("desc_formatting_adjustment"))})
         if out:
             # 同一只精灵会挂多条魂印：老版在前、新版在后（SeerAPI 的 soulmark id 递增）。
-            # 口径是「只显示最新一版」：优先取带格式化结算文本的（＝当前生效版），
-            # 都没有时取 id 最大的那条——不能再退化成 out[0]（那是老版）。
-            primary = next((x for x in out if x["has_format"]), None) \
-                or max(out, key=lambda x: int(x["id"]))
+            # 口径是「只显示最新一版」＝ **id 最大**。
+            # 2026-12-05：以前「有 desc_formatting_adjustment 的优先」，与 sync_latest_soul.py
+            # 的 max(id) 是两套规则；老版带格式化、新版只有 desc 时会退回老版（月冕 4147、
+            # 圣灵守护奥斯卡 3425 等 21 只图鉴精灵都显示了旧魂印）。has_format 只是字段，不参与判定。
+            primary = max(out, key=lambda x: int(x["id"]))
             primary["primary"] = True
         return out
 
@@ -198,7 +208,7 @@ def main() -> int:
         key = str(sid)
         u, h, m = usable.get(sid, {}), history.get(sid, {}), media_rows.get(key, {})
         pet = pets.get(sid, {})
-        srows = soul_rows(pet)
+        srows = soul_rows(pet, m)
         soul = next((x["text"] for x in srows if x["primary"]),
                     srows[0]["text"] if srows else "") or safe(u.get("soul", ""))[:SOUL_CAP]
         images = m.get("images") or {}

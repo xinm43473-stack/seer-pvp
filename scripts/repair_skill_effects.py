@@ -89,6 +89,10 @@ def main() -> int:
             touched_spirits.add(str(key))
 
         # 资料层同步（页面技能表读的是 media）
+        # 2026-12-05：这里以前把 media.info 直接覆盖成效果全文，等于把「战报短句」字段写成了
+        # 「效果」，前端 skillsOf() 的 d 与 e 就变成同一段话（技能表里效果＋战报描述重复，
+        # 实测 2610/4488 条）。字段约定是 info＝战报短句（可空）、effects＝效果句数组，
+        # 所以这里只写 effects；info 若已经不是战报短句（长句/含标点），清空而不是塞效果。
         med = mrows.get(str(key))
         if med:
             for msk in med.get("skills") or []:
@@ -101,9 +105,8 @@ def main() -> int:
                 cur = str(msk.get("info") or "").strip()
                 if eff == cur:
                     continue
-                if looks_like_flavor(cur) and not str(msk.get("desc") or "").strip():
-                    msk["desc"] = cur
-                msk["info"] = eff
+                if cur and not looks_like_flavor(cur):
+                    msk["info"] = ""
                 msk["effects"] = [eff]
 
     print("技能 %d 条：改 %d，已一致 %d，缓存缺 %d；涉及精灵 %d 只"

@@ -36,7 +36,7 @@
   data/seerapi/spirit_info.json        魂印/立绘/技能资料位（SeerAPI 已导入，status=ready）
   data/seerapi/spirit_media.json       SeerAPI 结构化资料层（魂印各版本/完整技能/图像路径）
   assets/seerapi/              SeerAPI 静态资源仓库下载的立绘/头像/图标（本地文件）
-  HANDOVER.md                 自包含交接文档（新会话先读）
+  SKILL.md                     唯一说明与变更记录（HANDOVER.md 已于 2026-12-03 移除）
 """
 import json
 import os
