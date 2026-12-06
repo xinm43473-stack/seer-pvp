@@ -1,0 +1,94 @@
+{
+  "$schema": "seer-system/1",
+  "exported_at": "2026-12-06T14:23:32",
+  "members": [
+    {
+      "id": 4500,
+      "name": "武心婵"
+    },
+    {
+      "id": 4444,
+      "name": "百罗鬼帝"
+    }
+  ],
+  "name": "鬼婵",
+  "kind": "同队联动",
+  "core": [
+    4500,
+    4444
+  ],
+  "support": [],
+  "counter": [],
+  "canvas": {
+    "nodes": [
+      {
+        "id": 4500,
+        "x": 432,
+        "y": 97
+      },
+      {
+        "id": 4444,
+        "x": 38,
+        "y": 116
+      }
+    ],
+    "notes": [
+      {
+        "id": "nmxbxlq0n",
+        "x": 219,
+        "y": 133,
+        "text": "保持对手场下体力无法被消减\n使鬼帝第五伤害不断*4"
+      }
+    ],
+    "skills": [
+      {
+        "key": "s:4444:38384",
+        "pet": 4444,
+        "sid": 38384,
+        "name": "蔑天行·戾杀",
+        "x": 198,
+        "y": 272
+      }
+    ],
+    "skill_links": [
+      [
+        "4444",
+        "s:4444:38384"
+      ]
+    ],
+    "terms": [],
+    "term_links": [],
+    "note_links": [
+      {
+        "a": "nmxbxlq0n",
+        "b": "4500",
+        "type": "resource",
+        "note": ""
+      },
+      {
+        "a": "nmxbxlq0n",
+        "b": "s:4444:38384",
+        "type": "resource",
+        "note": ""
+      }
+    ]
+  },
+  "chain_edges": [],
+  "edge_meta": {},
+  "carrier": "",
+  "evidence": "图形化新建（2026-12-06）：画布成员 2 只、连线 3 条；当季证据待补",
+  "sources": [
+    "W:4500"
+  ],
+  "status": "",
+  "review_note": "",
+  "aliases": [],
+  "key": "鬼婵",
+  "section": "鬼婵：前端图形化新建，正文待补",
+  "alternatives": {},
+  "warning_edges": [],
+  "external": [],
+  "evidence_grade": "机制推演／待核",
+  "origin": "view_edit",
+  "created_at": "2026-12-06"
+}
