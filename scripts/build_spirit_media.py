@@ -10,14 +10,13 @@
 输出：
   data/seerapi/spirit_media.json            结构化资料层（每只：魂印各版本／技能／图像／来源）
   data/seerapi/spirit_info.json             资料位（status=ready，供 import_spirit_info.py）
-  references/catalog/spirit_media_report.json  统计、缺口与口径说明
 
 设计要点：
   * 魂印文本保留三个版本：analyze_desc（当前 Unity 客户端版）、
     desc_formatting_adjustment（历史格式化版）、desc（简版）。
     「当前生效版」优先取带 desc_formatting_adjustment 的那条，正文再优先用
     analyze_desc；全部去标签但不改写措辞，与 SKILL.md 的 SA:<ID> 口径一致。
-  * 只登记真正存在的文件，缺失写进 report.missing，不编造、不推断。
+  * 只登记真正存在的文件，缺失只计数量，不编造、不推断。
   * spirit_info.json 的三个字段严格满足 editor_schema 的长度／条数限制：
     soul_mark ≤8000 字、portrait ≤500 字、skills ≤30 条且每条 ≤200 字。
 
@@ -26,6 +25,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from datetime import date
@@ -36,11 +36,12 @@ DATA = ROOT / "data"
 REF = ROOT / "references"
 CACHE = DATA / "seerapi_media" / "raw"
 MANIFEST = DATA / "seerapi_media" / "manifest.json"
+SOUL_ICON_MANIFEST = DATA / "seerapi" / "soulmark_icons.json"
 MEDIA_OUT = DATA / "seerapi/spirit_media.json"
 INFO_OUT = DATA / "seerapi/spirit_info.json"
-REPORT_OUT = REF / "catalog" / "spirit_media_report.json"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import editor_schema  # noqa: E402
+import page_list  # noqa: E402
 
 HTML_TAG = re.compile(r"<[^>]+>")
 BB_TAG = re.compile(r"\[/?[A-Za-z][^\]]*\]")
@@ -87,7 +88,16 @@ def write_if_changed(path: Path, payload: dict) -> None:
     if path.exists() and path.read_text(encoding="utf-8") == text:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    tmp = path.with_name(path.name + ".tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
 
 
 def load_raw(resource: str) -> dict[int, dict]:
@@ -135,6 +145,10 @@ def main() -> int:
     if not MANIFEST.exists():
         raise SystemExit("缺少 data/seerapi_media/manifest.json，请先跑 fetch_seerapi_media.py")
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    soul_icons = {}
+    if SOUL_ICON_MANIFEST.is_file():
+        soul_icons = (json.loads(SOUL_ICON_MANIFEST.read_text(encoding="utf-8"))
+                      or {}).get("icons") or {}
     pets = load_raw("pet")
     souls = load_raw("soulmark")
     skills_raw = load_raw("skill")
@@ -142,8 +156,9 @@ def main() -> int:
     cats = load_raw("skill_category")
     tags_raw = load_raw("soulmark_tag")
     assets = asset_index(manifest)
-    # 2026-11-09：从隐藏精灵库手动添加的序号用库内魂印/图像兜底，不算资料层缺口。
-    targets = sorted(editor_schema.editable_ids() - editor_schema.library_add_ids())
+    # 资料层目标只跟当前页面名单走；不再从 roster/CSV 或体系参照反推名单。
+    targets = sorted((page_list.ids() or editor_schema.editable_ids())
+                     - editor_schema.library_add_ids())
 
     def img(kind: str, rid: int | None) -> dict | None:
         return assets.get((kind, rid)) if isinstance(rid, int) else None
@@ -182,6 +197,17 @@ def main() -> int:
             formatted = clean(fmt)
             current = analyze or formatted or desc
             eid = ref_id((s.get("effect") or {}).get("effect"))
+            sid_int = sid if isinstance(sid, int) else None
+            icon = soul_icons.get(str(sid_int), {}) if sid_int is not None else {}
+            local_soul = icon.get("local") or None
+            if not local_soul and sid_int is not None:
+                p = ROOT / f"assets/seerapi/soulmark/{sid_int}.png"
+                if p.exists():
+                    local_soul = "../" + p.relative_to(ROOT).as_posix()
+            soul_icon_url = icon.get("url", "")
+            soul_icon_file = icon.get("file", "")
+            soul_icon_source = (f"wiki.biligame.com/seer 魂印:{sid_int} 160px"
+                                if local_soul else "")
             soul_rows.append({
                 "id": sid,
                 "text": current,
@@ -196,6 +222,10 @@ def main() -> int:
                 "effect_id": eid,
                 "icon": (img("effecticon", eid) or {}).get("view", ""),
                 "icon_url": (img("effecticon", eid) or {}).get("url", ""),
+                "soul_icon": local_soul or "",
+                "soul_icon_url": soul_icon_url,
+                "soul_icon_file": soul_icon_file,
+                "soul_icon_source": soul_icon_source,
                 "tags": [tags_raw.get(t.get("id"), {}).get("name", "")
                          for t in (s.get("tag") or [])
                          if isinstance(t, dict) and t.get("id") in tags_raw],
@@ -290,8 +320,10 @@ def main() -> int:
                 "portrait_url": (full_body or {}).get("url", ""),
                 "avatar": (head_icon or {}).get("view", ""),
                 "avatar_url": (head_icon or {}).get("url", ""),
-                "soul_icon": (primary or {}).get("icon", ""),
-                "soul_icon_url": (primary or {}).get("icon_url", ""),
+                "soul_icon": (primary or {}).get("soul_icon", ""),
+                "soul_icon_url": (primary or {}).get("soul_icon_url", ""),
+                "soul_icon_file": (primary or {}).get("soul_icon_file", ""),
+                "soul_icon_source": (primary or {}).get("soul_icon_source", ""),
                 "type_icon": (type_icon or {}).get("view", ""),
             },
             "api_url": f"https://api.seerapi.com/v1/pet/{pid}",
@@ -315,7 +347,7 @@ def main() -> int:
         "field_policy": {
             "soulmark_text": "analyze_desc 是当前 Unity 客户端文本；带 desc_formatting_adjustment 的魂印判为当前生效版；文本只去标签不改写",
             "images": "本地文件优先，加载失败才回退 SeerAPI 静态资源仓库 URL",
-            "missing": "缺口写入 references/catalog/spirit_media_report.json，不推断、不编造",
+            "missing": "缺口只计数量，不推断、不编造",
         },
         "spirits": spirits,
         "stats": {
@@ -343,29 +375,15 @@ def main() -> int:
         },
         "spirits": info_rows,
     }
-    report = {
-        "schema_version": 1.0,
-        "generated_at": generated,
-        "source": source,
-        "target_count": len(targets),
-        "stats": media["stats"],
-        "fetch_failures": manifest.get("failures", []),
-        "missing_pets": missing_pets,
-        "missing_soulmark": missing_soul,
-        "missing_portrait": missing_portrait,
-        "image_format": manifest.get("image_format", ""),
-        "policy": "资料层只做机制与图像展示，不参与收录判断、强度分级或同队联动推导。",
-    }
     write_if_changed(MEDIA_OUT, media)
     write_if_changed(INFO_OUT, info)
-    write_if_changed(REPORT_OUT, report)
     print("spirit media: %d 只 / %d 条魂印版本 / %d 条技能 / %d 张图像" % (
         media["stats"]["spirits"], media["stats"]["soulmark_versions"],
         media["stats"]["skills"], media["stats"]["images"]))
     print("  missing pets=%d soulmark=%d portrait=%d | fetch failures=%d" % (
         len(missing_pets), len(missing_soul), len(missing_portrait),
-        len(report["fetch_failures"])))
-    print("  -> data/seerapi/spirit_media.json, data/seerapi/spirit_info.json, references/catalog/spirit_media_report.json")
+        len(manifest.get("failures", []))))
+    print("  -> data/seerapi/spirit_media.json, data/seerapi/spirit_info.json")
     return 0
 
 

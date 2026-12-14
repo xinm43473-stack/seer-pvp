@@ -37,6 +37,99 @@ ENTRY = "references/spirit_synergy_view.html"
 
 MAX_SYSTEM_BYTES = 4 * 1024 * 1024      # 单个体系文件上限：正常 3~8 KB，4 MB 足够防呆
 MAX_FOLDER_FILES = 500                  # 一次导入文件夹最多读多少个 .json
+MAX_STATE_BYTES = 8 * 1024 * 1024       # 页面状态文件（阵容等）上限，正常几十 KB
+
+# exe 旁边的 <exe>.config：允许 .NET Framework 加载带「来自网络」标记的程序集。
+# 用户从网盘 / 聊天工具 / Release 下载解压后，_internal 里每个文件都会带
+# Zone.Identifier（Mark-of-the-Web）；.NET Framework 默认拒绝加载这类程序集，
+# 于是 Python.Runtime.dll 解析失败、pywebview 窗口起不来，只报一句
+# 「Failed to resolve Python.Runtime.Loader.Initialize」（2026-12-06 实际事故）。
+EXE_CONFIG_XML = """<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <!-- 允许加载带下载标记（Zone.Identifier）的程序集，否则解压后的包起不来窗口 -->
+  <runtime>
+    <loadFromRemoteSources enabled="true" />
+  </runtime>
+</configuration>
+"""
+
+# 启动时顺手解除下载标记的关键文件（相对 _MEIPASS）。只挑真正会被 .NET / WebView2 加载的，
+# 不去扫整个 _internal（几千个文件，逐个查 ADS 太慢）。
+CRITICAL_BINARIES = (
+    "pythonnet/runtime/Python.Runtime.dll",
+    "clr_loader/ffi/dlls/amd64/ClrLoader.dll",
+    "clr_loader/ffi/dlls/x86/ClrLoader.dll",
+    "webview/lib/Microsoft.Web.WebView2.Core.dll",
+    "webview/lib/Microsoft.Web.WebView2.WinForms.dll",
+    "webview/lib/WebBrowserInterop.x64.dll",
+    "webview/lib/WebBrowserInterop.x86.dll",
+    "webview/lib/runtimes/win-x64/native/WebView2Loader.dll",
+    "webview/lib/runtimes/win-x86/native/WebView2Loader.dll",
+    "webview/lib/runtimes/win-arm64/native/WebView2Loader.dll",
+    "python314.dll",
+)
+
+
+def _meipass() -> Path | None:
+    base = getattr(sys, "_MEIPASS", None)
+    return Path(base) if base else None
+
+
+def has_zone_identifier(path) -> bool:
+    """这个文件带不带下载标记（Zone.Identifier 备用数据流）。"""
+    try:
+        with open(str(path) + ":Zone.Identifier", "rb"):
+            return True
+    except OSError:
+        return False
+
+
+def unblock_critical() -> list[str]:
+    """解除关键 DLL 的下载标记，返回处理掉的文件名（删不掉就算了，不影响启动）。"""
+    base = _meipass()
+    if base is None:
+        return []
+    done: list[str] = []
+    for rel in CRITICAL_BINARIES:
+        p = base / rel
+        if not p.is_file():
+            continue
+        try:
+            os.remove(str(p) + ":Zone.Identifier")
+            done.append(p.name)
+        except OSError:
+            continue
+    return done
+
+
+def ensure_exe_config() -> str:
+    """保证 exe 旁边有 <exe 全名>.config（缺了就写一份）。返回状态，写不进去只报告不拦启动。
+
+    注意是 ``SeerPeak.exe.config``（exe 全名再加 .config），不是 ``SeerPeak.config`` ——
+    .NET 只认前者。
+    """
+    if not getattr(sys, "frozen", False):
+        return "skip(开发模式)"
+    cfg = Path(str(sys.executable) + ".config")
+    try:
+        if cfg.is_file() and "loadFromRemoteSources" in cfg.read_text(encoding="utf-8", errors="ignore"):
+            return f"ok({cfg.name})"
+        cfg.write_text(EXE_CONFIG_XML, encoding="utf-8")
+        return f"written({cfg.name})"
+    except OSError as e:
+        return f"fail({e})"
+
+
+def host_allowed(raw: str | None) -> bool:
+    """只接受回环地址的 Host，挡住 DNS rebinding 的同源读取。"""
+    host = (raw or "").strip()
+    if not host:
+        return False
+    try:
+        name = (urllib.parse.urlsplit("//" + host).hostname or "").lower()
+    except ValueError:
+        return False
+    return name in {"127.0.0.1", "localhost", "::1"}
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -46,17 +139,25 @@ class QuietHandler(SimpleHTTPRequestHandler):
     assets/，或 SEERPEAK_ASSETS_DIR 指定的目录）——「纯程序没素材」的包不用把
     93 MB 立绘/头像/属性图标打进来，用户把 assets 文件夹放到 exe 旁边就能离线看图。
     """
+    ALLOWED_STATIC = ("references", "assets")
+    BLOCKED_STATIC = ("references/state", "references/lineups", "references/systems")
 
     def log_message(self, fmt, *args):  # noqa: D401 - 静默
         pass
 
-    def translate_path(self, path: str) -> str:
-        base = super().translate_path(path)
-        if os.path.exists(base):
-            return base
+    def _host_ok(self) -> bool:
+        if host_allowed(self.headers.get("Host")):
+            return True
+        self.send_error(403, "Forbidden Host")
+        return False
+
+    def _static_forbidden(self) -> str:
+        return str(Path(self.directory) / "__static_forbidden__")
+
+    def _assets_fallback(self, path: str) -> str | None:
         rel = _assets_subpath(path)
         if not rel:
-            return base
+            return None
         for root in assets_dirs():
             cand = root / rel
             try:
@@ -66,7 +167,45 @@ class QuietHandler(SimpleHTTPRequestHandler):
             # 只允许落在素材目录内部，挡掉 ../ 穿越
             if real.is_file() and (root == real or root in real.parents):
                 return str(real)
-        return base
+        return None
+
+    def translate_path(self, path: str) -> str:
+        base = super().translate_path(path)
+        try:
+            rel = os.path.relpath(base, str(self.directory)).replace("\\", "/")
+        except ValueError:
+            return self._static_forbidden()
+        first = rel.split("/", 1)[0]
+        if rel in (".", "..") or rel.startswith("../") or first not in self.ALLOWED_STATIC:
+            return self._static_forbidden()
+        for blocked in self.BLOCKED_STATIC:
+            if rel == blocked or rel.startswith(blocked + "/"):
+                return self._static_forbidden()
+        if os.path.exists(base):
+            return base
+        fallback = self._assets_fallback(path)
+        return fallback or base
+
+    def list_directory(self, path: str):
+        self.send_error(404, "Not Found")
+        return None
+
+    def do_HEAD(self):
+        if not self._host_ok():
+            return
+        super().do_HEAD()
+
+    def do_GET(self):
+        if not self._host_ok():
+            return
+        path = urllib.parse.urlparse(self.path).path
+        if path in ("/", "/index.html"):
+            self.send_response(302)
+            self.send_header("Location", "/" + ENTRY)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        super().do_GET()
 
     def end_headers(self):
         path = self.path.split("?", 1)[0].lower()
@@ -163,6 +302,13 @@ class LocalHTTPServer(ThreadingHTTPServer):
             self.socket.setsockopt(socket.SOL_SOCKET, excl, 1)
         super().server_bind()
 
+    def handle_error(self, request, client_address):
+        """客户端中途断开（WebView 取消图片请求 / 关窗口）不算错误，别刷一屏堆栈。"""
+        exc = sys.exc_info()[1]
+        if isinstance(exc, (ConnectionResetError, BrokenPipeError, ConnectionAbortedError)):
+            return
+        super().handle_error(request, client_address)
+
 
 def bind(root: Path, port: int):
     handler = partial(QuietHandler, directory=str(root))
@@ -230,6 +376,193 @@ def systems_mode() -> str:
     if getattr(sys, "frozen", False):
         return "program" if systems_dir() == program_dir() / "systems" else "fallback"
     return "program"
+
+
+_STATE_DIR: Path | None = None
+
+
+def state_dir() -> Path:
+    """页面状态目录（阵容、界面偏好等），优先放在程序文件夹里。
+
+    开发模式 = 项目 references/state/，与浏览器版同一份；
+    打包后 = exe 旁边的 state/，用户能直接看到、复制、备份。
+    程序目录不可写（例如装进 Program Files）才退回 %LOCALAPPDATA%/SeerPeak/state。
+    """
+    global _STATE_DIR
+    if _STATE_DIR is not None:
+        return _STATE_DIR
+
+    override = os.environ.get("SEERPEAK_STATE_DIR", "").strip()
+    if override:
+        cand = Path(override)
+        cand.mkdir(parents=True, exist_ok=True)
+        _STATE_DIR = cand
+        return cand
+
+    base = program_dir()
+    primary = (base / "state") if getattr(sys, "frozen", False) else (
+        base / "references" / "state"
+    )
+    for cand in (primary, data_dir() / "state"):
+        try:
+            cand.mkdir(parents=True, exist_ok=True)
+            probe = cand / ".write-test"
+            probe.write_text("", encoding="utf-8")
+            probe.unlink()
+        except OSError:
+            continue
+        _STATE_DIR = cand
+        return cand
+    raise SystemExit(f"状态文件夹不可写：{primary}")
+
+
+def state_mode() -> str:
+    if os.environ.get("SEERPEAK_STATE_DIR", "").strip():
+        return "override"
+    if getattr(sys, "frozen", False):
+        return "program" if state_dir() == program_dir() / "state" else "fallback"
+    return "project"
+
+
+def safe_state_name(name) -> str:
+    """状态文件名只允许 ASCII 字母数字、下划线和短横，避免目录穿越。"""
+    s = str(name or "").strip()
+    s = re.sub(r"[^A-Za-z0-9._-]+", "_", s).strip("._-")
+    if s.lower().endswith(".json"):
+        s = s[:-5].strip("._-")
+    if not s:
+        s = "state"
+    return s[:80] + ".json"
+
+
+EDIT_FIELD_RE = re.compile(r"^[a-z][a-z0-9_]{0,40}$")
+# 与网页版 edits_store 同口径的逐文件缓存：桌面版启动读 1450 个小 JSON
+# 也要 1 秒左右，缓存后只 stat 未变化的文件。
+_EDITS_CACHE: dict[tuple[str, str], tuple[int, int, object]] = {}
+_EDITS_LOCK = threading.Lock()
+
+
+def edits_root() -> Path:
+    return state_dir() / "edits"
+
+
+def read_edits_doc() -> dict:
+    """把 edits/<字段>/<id>.json 聚合成页面读的一份快照。
+
+    按文件 mtime/size 缓存：只 stat 未变化的文件，避免每次启动/轮询都重读
+    1450 个 JSON；外部手改文件同样会被下一次读取感知。
+    """
+    merged: dict[str, dict] = {}
+    root = edits_root()
+    if not root.is_dir():
+        return {"schema_version": "1.0", "edits": []}
+    seen: set[tuple[str, str]] = set()
+    with _EDITS_LOCK:
+        try:
+            field_dirs = list(os.scandir(root))
+        except OSError:
+            return {"schema_version": "1.0", "edits": []}
+        for field_dir in field_dirs:
+            if not field_dir.is_dir() or not EDIT_FIELD_RE.match(field_dir.name):
+                continue
+            field = field_dir.name
+            try:
+                entries = list(os.scandir(field_dir.path))
+            except OSError:
+                continue
+            for entry in entries:
+                if not entry.name.endswith(".json"):
+                    continue
+                key = entry.name[:-5].strip()
+                if not key.isdigit():
+                    continue
+                try:
+                    st = entry.stat()
+                except OSError:
+                    continue
+                sig = (st.st_mtime_ns, st.st_size)
+                ck = (field, key)
+                seen.add(ck)
+                cached = _EDITS_CACHE.get(ck)
+                if cached and cached[0] == sig[0] and cached[1] == sig[1]:
+                    val = cached[2]
+                else:
+                    try:
+                        item = json.loads(Path(entry.path).read_text(encoding="utf-8"))
+                    except (OSError, json.JSONDecodeError):
+                        _EDITS_CACHE[ck] = (sig[0], sig[1], None)
+                        continue
+                    if not isinstance(item, dict):
+                        _EDITS_CACHE[ck] = (sig[0], sig[1], None)
+                        continue
+                    if field in item:
+                        val = item[field]
+                    elif "value" in item:
+                        val = item["value"]
+                    else:
+                        val = None
+                    _EDITS_CACHE[ck] = (sig[0], sig[1], val)
+                if val is not None:
+                    merged.setdefault(key, {})[field] = val
+        for ck in [k for k in _EDITS_CACHE if k not in seen]:
+            _EDITS_CACHE.pop(ck, None)
+    rows = []
+    for key in sorted(merged, key=lambda x: int(x)):
+        row = {"key": key, "id": int(key)}
+        row.update(merged[key])
+        rows.append(row)
+    return {"schema_version": "1.0", "edits": rows}
+
+
+def write_edits_doc(obj: dict) -> dict:
+    """同步字段文件；只写变化项。只有 replace=true 的完整快照才删除已撤掉的字段文件。"""
+    desired: dict[tuple[str, str], object] = {}
+    for row in (obj.get("edits") or []):
+        if not isinstance(row, dict):
+            continue
+        key = str(row.get("key") if row.get("key") is not None else row.get("id") or "").strip()
+        if not key.isdigit():
+            continue
+        for field, val in row.items():
+            if field in ("key", "id") or not EDIT_FIELD_RE.match(str(field)):
+                continue
+            desired[(str(field), key)] = val
+    root = edits_root()
+    written = removed = 0
+    for (field, key), val in desired.items():
+        path = root / field / (key + ".json")
+        old = object()
+        if path.is_file():
+            try:
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                old = doc.get(field, doc.get("value")) if isinstance(doc, dict) else object()
+            except (OSError, json.JSONDecodeError):
+                old = object()
+        if old == val:
+            continue
+        write_atomic(path, json.dumps({"id": int(key), field: val}, ensure_ascii=False, indent=2) + "\n")
+        written += 1
+    if root.is_dir() and obj.get("replace") is True:
+        for field_dir in root.iterdir():
+            if not field_dir.is_dir() or not EDIT_FIELD_RE.match(field_dir.name):
+                continue
+            field = field_dir.name
+            for path in field_dir.glob("*.json"):
+                if (field, path.stem) not in desired:
+                    try:
+                        path.unlink()
+                        removed += 1
+                    except OSError:
+                        pass
+    return {"written": written, "removed": removed, "files": len(desired)}
+
+
+def safe_lineup_name(name) -> str:
+    """阵容文件名：允许中文「阵容名.json」，只拦路径穿越/非法字符。"""
+    s = str(name or "").strip()
+    if not s.lower().endswith(".json"):
+        s += ".json"
+    return safe_system_name(s)
 
 
 def port_state_file() -> Path:
@@ -387,6 +720,7 @@ class Api:
         return {
             "ok": True,
             "systems_dir": str(systems_dir()),
+            "state_dir": str(state_dir()),
             "app_root": str(app_root()),
             "frozen": bool(getattr(sys, "frozen", False)),
             "file_dialogs": dialogs.available(),
@@ -401,6 +735,163 @@ class Api:
         except (OSError, AttributeError) as e:   # 非 Windows 没有 os.startfile
             return {"ok": False, "error": f"打不开文件夹：{e}", "dir": str(d)}
         return {"ok": True, "dir": str(d)}
+
+    def read_peak(self):
+        """页面启动时直接读巅峰池 JSON，避免桌面版一直显示打包时的旧快照。"""
+        p = app_root() / "references" / "catalog" / "peak_status.json"
+        try:
+            if not p.is_file():
+                return {"ok": False, "error": "peak_status.json 不存在", "path": str(p)}
+            if p.stat().st_size > 2 * 1024 * 1024:
+                return {"ok": False, "error": "peak_status.json 过大", "path": str(p)}
+            return {"ok": True, "path": str(p), "text": p.read_text(encoding="utf-8")}
+        except (OSError, UnicodeDecodeError) as e:
+            return {"ok": False, "error": f"读不了 peak_status.json：{e}", "path": str(p)}
+
+    # ---- 页面状态文件（阵容等，不放浏览器 localStorage）
+
+    def read_state(self, name=""):
+        """读 references/state/ 或程序旁 state/ 下的状态 JSON。"""
+        if str(name or "").strip() == "edits":
+            try:
+                doc = read_edits_doc()
+                return {"ok": True, "exists": bool(doc.get("edits")),
+                        "path": str(edits_root()),
+                        "text": json.dumps(doc, ensure_ascii=False) if doc.get("edits") else ""}
+            except OSError as e:
+                return {"ok": False, "error": f"读不了编辑目录：{e}", "path": str(edits_root())}
+        p = state_dir() / safe_state_name(name)
+        try:
+            if not p.is_file():
+                return {"ok": True, "exists": False, "path": str(p), "text": ""}
+            if p.stat().st_size > MAX_STATE_BYTES:
+                return {"ok": False, "error": "状态文件超过 8 MB", "path": str(p)}
+            return {"ok": True, "exists": True, "path": str(p),
+                    "text": p.read_text(encoding="utf-8-sig")}
+        except (OSError, UnicodeDecodeError) as e:
+            return {"ok": False, "error": f"读不了状态文件：{e}", "path": str(p)}
+
+    def save_state(self, name="", text=""):
+        """原子写页面状态文件；只接受 JSON 对象，避免把坏内容落盘。"""
+        if not isinstance(text, str) or not text.strip():
+            return {"ok": False, "error": "状态内容是空的"}
+        if len(text.encode("utf-8")) > MAX_STATE_BYTES:
+            return {"ok": False, "error": "状态文件超过 8 MB，没有写入"}
+        try:
+            obj = json.loads(text)
+        except json.JSONDecodeError as e:
+            return {"ok": False, "error": f"不是合法 JSON：{e}"}
+        if not isinstance(obj, dict):
+            return {"ok": False, "error": "状态文件顶层必须是对象"}
+        if str(name or "").strip() == "edits":
+            try:
+                with self._lock:
+                    result = write_edits_doc(obj)
+                return {"ok": True, "path": str(edits_root()), **result}
+            except OSError as e:
+                return {"ok": False, "error": f"写入编辑目录失败：{e}", "path": str(edits_root())}
+        target = state_dir() / safe_state_name(name)
+        try:
+            with self._lock:
+                write_atomic(target, json.dumps(obj, ensure_ascii=False, indent=2) + "\n")
+        except OSError as e:
+            return {"ok": False, "error": f"写入失败：{e}", "path": str(target)}
+        return {"ok": True, "name": target.name, "path": str(target)}
+
+    # ---- 阵容：一个阵容一个文件（与网页版 references/lineups/ 同一套结构）
+
+    def lineup_dir(self) -> Path:
+        """阵容文件夹：state 目录的兄弟目录 lineups/，一个阵容一个 <阵容名>.json。
+
+        开发模式 = 项目 references/lineups/；打包后 = exe 旁边 lineups/。
+        """
+        d = state_dir().parent / "lineups"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    def list_lineups(self):
+        """返回全部阵容文件 + _index.json 的顺序与选中项。"""
+        d = self.lineup_dir()
+        teams = []
+        duplicates = []
+        seen_ids = set()
+        try:
+            entries = sorted(d.glob("*.json"))
+        except OSError as e:
+            return {"ok": False, "error": f"读不了阵容文件夹：{e}", "dir": str(d)}
+        for p in entries:
+            if p.name.lower() == "_index.json":
+                continue
+            try:
+                obj = json.loads(p.read_text(encoding="utf-8-sig"))
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if not isinstance(obj, dict) or not obj.get("id"):
+                continue
+            tid = str(obj.get("id"))
+            row = {
+                "id": tid,
+                "file": p.name,
+                "name": str(obj.get("name") or p.stem),
+                "slots": obj.get("slots") if isinstance(obj.get("slots"), list) else [],
+                "bench": obj.get("bench") if isinstance(obj.get("bench"), list) else [],
+                "updated_at": str(obj.get("updated_at") or ""),
+            }
+            teams.append(row)
+            if tid in seen_ids:
+                duplicates.append(p.name)
+            seen_ids.add(tid)
+        index = {}
+        ip = d / "_index.json"
+        if ip.is_file():
+            try:
+                doc = json.loads(ip.read_text(encoding="utf-8-sig"))
+                if isinstance(doc, dict):
+                    index = {"order": [str(x) for x in (doc.get("order") or [])],
+                             "selected": str(doc.get("selected") or "")}
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+                pass
+        return {"ok": True, "dir": str(d), "teams": teams, "index": index,
+                "duplicates": duplicates}
+
+    def save_lineup(self, lineup_id="", text=""):
+        """写单个阵容文件；lineup_id 是文件名（通常是阵容名）。"""
+        return self._save_lineup_doc(str(lineup_id), text)
+
+    def save_lineups_index(self, text=""):
+        """写 _index.json（顺序与选中项）。"""
+        return self._save_lineup_doc("_index.json", text)
+
+    def _save_lineup_doc(self, name: str, text: str):
+        if not isinstance(text, str) or not text.strip():
+            return {"ok": False, "error": "阵容内容是空的"}
+        if len(text.encode("utf-8")) > MAX_STATE_BYTES:
+            return {"ok": False, "error": "阵容文件超过 8 MB，没有写入"}
+        try:
+            obj = json.loads(text)
+        except json.JSONDecodeError as e:
+            return {"ok": False, "error": f"不是合法 JSON：{e}"}
+        if not isinstance(obj, dict):
+            return {"ok": False, "error": "阵容文件顶层必须是对象"}
+        safe = safe_lineup_name(name)
+        target = self.lineup_dir() / safe
+        try:
+            with self._lock:
+                write_atomic(target, json.dumps(obj, ensure_ascii=False, indent=2) + "\n")
+        except OSError as e:
+            return {"ok": False, "error": f"写入失败：{e}", "path": str(target)}
+        return {"ok": True, "name": target.name, "path": str(target)}
+
+    def delete_lineup(self, lineup_id=""):
+        """删除一个阵容文件（lineup_id 是文件名，通常是阵容名）。"""
+        safe = safe_lineup_name(lineup_id)
+        target = self.lineup_dir() / safe
+        try:
+            if target.is_file():
+                target.unlink()
+        except OSError as e:
+            return {"ok": False, "error": f"删除失败：{e}", "path": str(target)}
+        return {"ok": True, "deleted": True, "path": str(target)}
 
     # ---- 本机体系库（无对话框，页面自动落盘用）
 
@@ -496,6 +987,65 @@ class Api:
                 failed.append({"name": Path(p).name, "error": str(e)})
         return {"ok": True, "files": files, "failed": failed}
 
+    def lineup_export_dir(self) -> Path:
+        """阵容导出目录：单独放，绝不和正在使用的 lineups/ 混在一起。
+
+        导出的文件内容仍带原阵容 id；若直接放进 lineups/，会和同 id 的现有文件
+        抢同一个文件名，加载时还会出现两个文件同一 id。导出只作为「传输件」。
+        """
+        d = state_dir().parent / "exports" / "lineups"
+        d.mkdir(parents=True, exist_ok=True)
+        return d
+
+    @_dialog_guard
+    def export_lineup(self, name="", text=""):
+        """把一个阵容导出成单个 .json（跨电脑直接传这个文件）。"""
+        if not isinstance(text, str) or not text.strip():
+            return {"ok": False, "error": "阵容内容是空的"}
+        try:
+            obj = json.loads(text)
+        except json.JSONDecodeError as e:
+            return {"ok": False, "error": f"不是合法 JSON：{e}"}
+        if not isinstance(obj, dict) or not isinstance(obj.get("slots"), list):
+            return {"ok": False, "error": "不是阵容文件（缺 slots）"}
+        if not dialogs.available():
+            return {"ok": False, "error": "当前系统不支持文件对话框"}
+        fname = safe_system_name(name)
+        target = dialogs.pick_save_file(
+            "导出阵容文件", str(self.lineup_export_dir()), fname,
+            (("阵容文件 (*.json)", "*.json"), ("所有文件 (*.*)", "*.*")),
+        )
+        if not target:
+            return {"ok": False, "canceled": True}
+        target_path = Path(target).resolve()
+        if target_path.parent == self.lineup_dir().resolve():
+            return {"ok": False,
+                    "error": "不能导出到正在使用的 lineups/ 目录：同名文件会覆盖现有阵容。"
+                             "请导出到 exports/lineups/，需要时再复制到目标电脑。"}
+        try:
+            write_atomic(target_path, text)
+        except OSError as e:
+            return {"ok": False, "error": f"写入失败：{e}"}
+        return {"ok": True, "path": str(target_path)}
+
+    @_dialog_guard
+    def import_lineup(self):
+        """选一个阵容 .json 读成文本，由页面决定落成哪一套。"""
+        if not dialogs.available():
+            return {"ok": False, "error": "当前系统不支持文件对话框"}
+        picked = dialogs.pick_open_files(
+            "导入阵容文件", str(self.lineup_dir()), False,
+            (("阵容文件 (*.json)", "*.json"), ("所有文件 (*.*)", "*.*")),
+        )
+        if not picked:
+            return {"ok": True, "canceled": True}
+        p = Path(picked[0])
+        try:
+            text = p.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeDecodeError) as e:
+            return {"ok": False, "error": f"读不了文件：{e}"}
+        return {"ok": True, "file": {"name": p.name, "text": text}}
+
     @_dialog_guard
     def import_folder(self):
         if not dialogs.available():
@@ -518,17 +1068,141 @@ class Api:
                 "truncated": len(entries) > MAX_FOLDER_FILES}
 
 
+UNBLOCK_HINT = (
+    "如果这个文件夹是从网上下载后解压的（每个文件都带「下载标记」），请任选其一：\n"
+    "  · 右键文件夹 → 属性 → 勾选「解除锁定」→ 确定\n"
+    "  · 在终端里执行：Get-ChildItem -Path . -Recurse | Unblock-File\n"
+    "  · 把文件夹移到「文档」等本地目录再试（桌面/下载目录有时会被安全策略拦）"
+)
+
+
+def _fatal(msg: str) -> None:
+    """窗口起不来时弹个能看懂的框。
+
+    打包后是 GUI 程序、没有控制台，用户双击只会看到「什么都没发生」；
+    2026-12-06 的事故就是从网盘解压后静默失败，排查全靠猜。
+    """
+    print(msg)
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(None, msg, APP_NAME, 0x10)  # MB_ICONERROR
+        except Exception:
+            pass
+
+
+def prepare_dotnet() -> str:
+    """让 pythonnet 能加载 Python.Runtime.dll，返回 "netfx" 或 "fail(...)"。
+
+    只做两件事：写 exe.config（允许加载带下载标记的程序集）＋ 解除关键 DLL 的下载标记。
+    试过用 .NET Core 兜底：coreclr 不受下载标记影响，但 pywebview 的 edgechromium /
+    winforms 后端在 .NET Core 下会抛
+    「Failed to create Python type for Microsoft.Web.WebView2.WinForms.WebView2」，
+    只剩 mshtml（IE 内核）能用 —— 页面是现代 JS，落到 IE 上等于坏掉，所以不做自动切换。
+    """
+    import pythonnet
+
+    ensure_exe_config()
+    unblock_critical()
+    try:
+        pythonnet.load()
+        return "netfx"
+    except Exception as exc:
+        return f"fail({type(exc).__name__}: {exc})"
+
+
+def _selftest(fixup: bool = True) -> int:
+    """不启动窗口，把 .NET / pythonnet / pywebview 后端逐项试一遍并打印结果。
+
+    Windows 上 pywebview 的两个后端（edgechromium / winforms）都靠 pythonnet 加载
+    Python.Runtime.dll；打包后一旦解析不了，窗口起不来，只抛一句
+    「Failed to resolve Python.Runtime.Loader.Initialize」，看不出是运行时、依赖还是路径问题。
+    这个开关把每一步单独跑一遍，方便定位（也用来验证打包产物）。
+
+    ``fixup=False``（``--no-fixup``）时**不**写 exe.config、不解除下载标记，
+    用来复现「刚解压、还带着下载标记」时的原始故障。
+    """
+    import traceback
+
+    print("frozen:", getattr(sys, "frozen", False), "| exe:", sys.executable)
+    print("cwd:", os.getcwd())
+    print("PYTHONNET_*:", {k: v for k, v in os.environ.items() if k.startswith("PYTHONNET")})
+    if fixup:
+        print("exe.config:", ensure_exe_config())
+        print("解除下载标记:", unblock_critical() or "（无）")
+    else:
+        print("exe.config / 下载标记：按原样检查（--no-fixup）")
+    if fixup:
+        print("运行时:", prepare_dotnet())
+    base = _meipass()
+    dll = (base / "pythonnet" / "runtime" / "Python.Runtime.dll") if base else None
+    if dll is None:
+        import pythonnet
+        dll = Path(pythonnet.__file__).resolve().parent / "runtime" / "Python.Runtime.dll"
+    print("dll:", dll, "| exists:", dll.is_file(),
+          "| size:", dll.stat().st_size if dll.is_file() else 0,
+          "| 带下载标记:", has_zone_identifier(dll) if dll.is_file() else "-")
+
+    try:
+        import clr_loader
+    except Exception as exc:
+        print("clr_loader 不可用：", type(exc).__name__, exc)
+        return 1
+
+    try:
+        print("find_dotnet_root:", clr_loader.find_dotnet_root())
+    except Exception:
+        traceback.print_exc()
+    specs = []
+    try:
+        specs = list(clr_loader.find_runtimes())
+        print("coreclr runtimes:", [str(getattr(s, "runtime_config", s)) for s in specs][:5])
+    except Exception:
+        traceback.print_exc()
+
+    def try_runtime(label, make):
+        try:
+            rt = make()
+            asm = rt.get_assembly(str(dll))
+            fn = asm.get_function("Python.Runtime.Loader.Initialize")
+            print(f"[{label}] resolve OK ->", fn)
+            return True
+        except Exception as exc:
+            print(f"[{label}] FAIL -> {type(exc).__name__}: {exc}")
+            traceback.print_exc()
+            return False
+
+    try_runtime("netfx", lambda: clr_loader.get_netfx())
+    if specs:
+        try_runtime("coreclr", lambda: clr_loader.get_coreclr(runtime_spec=specs[0]))
+
+    for gui in ("edgechromium", "winforms", "mshtml"):
+        try:
+            __import__("webview.platforms." + gui)
+            print("backend import OK:", gui)
+        except Exception as exc:
+            print("backend import FAIL:", gui, "->", type(exc).__name__, exc)
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=0, help="固定端口；0 = 默认固定端口，冲突就近顺延")
     ap.add_argument("--debug", action="store_true")
     ap.add_argument("--check", action="store_true", help="只自检路径与端口，不启动窗口")
+    ap.add_argument("--selftest", action="store_true",
+                    help="只自检 .NET / pythonnet / pywebview 后端，不启动窗口")
+    ap.add_argument("--no-fixup", action="store_true",
+                    help="配合 --selftest：不写 exe.config、不解除下载标记，复现原始故障")
     args = ap.parse_args()
 
     root = app_root()
     entry = root / ENTRY
     if not entry.is_file():
         raise SystemExit(f"缺少入口文件：{entry}")
+
+    if args.selftest:
+        return _selftest(fixup=not args.no_fixup)
 
     httpd, port, pinned = choose_port(root, args.port or None)
     if args.check:
@@ -537,6 +1211,7 @@ def main() -> int:
         print(f"app_root={root}\nentry={entry}\nport={port}\n"
               f"origin_stable={'yes' if pinned else 'no'}\n"
               f"systems_dir={systems_dir()}\nsystems_mode={systems_mode()}\n"
+              f"state_dir={state_dir()}\nstate_mode={state_mode()}\n"
               f"file_dialogs={'yes' if dialogs.available() else 'no'}\n"
               f"assets_dirs={'; '.join(str(p) for p in dirs) if dirs else '(none, images fall back to CDN)'}")
         return 0
@@ -545,6 +1220,14 @@ def main() -> int:
 
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{port}/{ENTRY}"
+
+    # 必须在导入 webview（→ pythonnet → .NET）之前做：写 exe.config、解除关键 DLL 的下载标记。
+    # 否则从网盘/聊天工具下载解压的包会卡在
+    # 「Failed to resolve Python.Runtime.Loader.Initialize」，窗口根本起不来（2026-12-06 实际事故）。
+    runtime = prepare_dotnet()
+    if runtime.startswith("fail") or runtime.endswith("-fail"):
+        _fatal("加载 .NET 运行时失败，窗口起不来。\n\n%s\n\n详细信息：%s" % (UNBLOCK_HINT, runtime))
+        return 1
 
     import webview  # 延迟导入，便于 --check
 
@@ -562,6 +1245,9 @@ def main() -> int:
     api._window = window
     try:
         webview.start(debug=args.debug, private_mode=False)
+    except Exception as exc:
+        _fatal("窗口启动失败：%s\n\n%s" % (exc, UNBLOCK_HINT))
+        return 1
     finally:
         httpd.shutdown()
         window.destroy()

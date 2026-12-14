@@ -1,0 +1,121 @@
+{
+  "$schema": "seer-system/1",
+  "exported_at": "2026-12-10T05:40:43",
+  "members": [
+    {
+      "id": 4861,
+      "name": "涂蝶"
+    },
+    {
+      "id": 4995,
+      "name": "镇世神岳·玄武"
+    }
+  ],
+  "name": "玄武涂蝶",
+  "kind": "同队联动",
+  "core": [
+    4861,
+    4995
+  ],
+  "support": [],
+  "counter": [],
+  "canvas": {
+    "nodes": [
+      {
+        "id": 4861,
+        "x": 517,
+        "y": 119
+      },
+      {
+        "id": 4995,
+        "x": 31,
+        "y": 169
+      }
+    ],
+    "notes": [
+      {
+        "id": "nmxemutun",
+        "x": 311,
+        "y": 367,
+        "text": "主动下场试做驱逐"
+      },
+      {
+        "id": "nmxemvyt4",
+        "x": 324,
+        "y": 314,
+        "text": "保留虚之彩"
+      },
+      {
+        "id": "nmxemxr0y",
+        "x": 59,
+        "y": 42,
+        "text": "不断增加虚之彩数量\n虚之彩数量*200真伤"
+      }
+    ],
+    "skills": [
+      {
+        "key": "s:4861:29242",
+        "pet": 4861,
+        "sid": 29242,
+        "name": "混色神·虚之彩",
+        "x": 254,
+        "y": 49
+      }
+    ],
+    "skill_links": [
+      [
+        "4861",
+        "s:4861:29242"
+      ]
+    ],
+    "terms": [
+      {
+        "t": "虚之彩",
+        "x": 264,
+        "y": 161
+      }
+    ],
+    "term_links": [
+      [
+        "nmxemutun",
+        "T:虚之彩"
+      ],
+      [
+        "s:4861:29242",
+        "T:虚之彩"
+      ]
+    ],
+    "note_links": [
+      {
+        "a": "4995",
+        "b": "nmxemutun",
+        "type": "resource",
+        "note": ""
+      },
+      {
+        "a": "nmxemutun",
+        "b": "T:虚之彩",
+        "type": "resource",
+        "note": ""
+      }
+    ]
+  },
+  "chain_edges": [],
+  "edge_meta": {},
+  "carrier": "",
+  "evidence": "图形化新建（2026-12-08）：画布成员 2 只、连线 4 条；当季证据待补",
+  "sources": [
+    "W:4861"
+  ],
+  "status": "",
+  "review_note": "",
+  "aliases": [],
+  "key": "玄武涂蝶",
+  "section": "玄武涂蝶：前端图形化新建，正文待补",
+  "alternatives": {},
+  "warning_edges": [],
+  "external": [],
+  "evidence_grade": "机制推演／待核",
+  "origin": "view_edit",
+  "created_at": "2026-12-08"
+}

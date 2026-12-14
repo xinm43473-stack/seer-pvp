@@ -1,9 +1,14 @@
 # 安装打包工具链（JDK 17 + Android SDK + pywebview venv）到指定目录
-# 用法: pwsh -NoProfile -File desktop/tools/install_toolchain.ps1 [-Root D:\ruanjianmen\dabao]
-param([string]$Root = 'D:\ruanjianmen\dabao')
+# 用法: pwsh -NoProfile -File desktop/tools/install_toolchain.ps1 [-Root <仓库根>\.buildtools]
+param([string]$Root)
 
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+if (-not $Root) {
+  $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+  $Root = Join-Path $repo '.buildtools'
+}
 
 $JDK_URL = 'https://mirrors.huaweicloud.com/openjdk/17.0.2/openjdk-17.0.2_windows-x64_bin.zip'
 $CMD_URL = 'https://mirrors.cloud.tencent.com/AndroidSDK/commandlinetools-win-11076708_latest.zip'

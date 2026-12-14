@@ -1,8 +1,5 @@
 {
   "generated_at": "2026-11-04",
-  "policy": "人工深研结论优先于自动筛选；这些精灵虽在 pool.dropped，仍必须能被 query.py 查到魂印与战术",
-  "source": "data/raw/elves.json + data/raw/souls.json + references/roster.json",
-  "rebuild": "python scripts/build_overrides.py（在 build_dataset.py 刷新全量图鉴后重跑）",
   "count": 21,
   "spirits": [
     {
@@ -33,12 +30,12 @@
         "吸血",
         "控场",
         "命中/闪避",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -91,12 +88,12 @@
         "免红",
         "吸血",
         "先制",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -148,12 +145,12 @@
         "吸血",
         "先制",
         "增伤",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -208,12 +205,12 @@
         "控场",
         "反伤",
         "命中/闪避",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -268,12 +265,12 @@
         "吸血",
         "先制",
         "命中/闪避",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -325,12 +322,12 @@
         "续航",
         "吸血",
         "护盾",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -382,12 +379,12 @@
         "续航",
         "吸血",
         "清PP",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -441,12 +438,12 @@
         "吸血",
         "先制",
         "封回血",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -498,12 +495,12 @@
         "吸血",
         "清PP",
         "控场",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -609,12 +606,12 @@
         "真伤",
         "层数成长",
         "封回血",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -675,12 +672,12 @@
         "先制",
         "增伤",
         "清PP",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -772,12 +769,12 @@
         "减伤",
         "真伤",
         "层数成长",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -848,12 +845,12 @@
         "护盾",
         "层数成长",
         "命中/闪避",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -909,12 +906,12 @@
         "吸血",
         "先制",
         "增伤",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -969,12 +966,12 @@
         "控场",
         "属性压制",
         "命中/闪避",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -1027,12 +1024,12 @@
       "tags": [
         "吸血",
         "属性压制",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -1091,12 +1088,12 @@
         "续航",
         "清PP",
         "层数成长",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -1160,12 +1157,12 @@
         "续航",
         "真伤",
         "层数成长",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -1225,12 +1222,12 @@
         "免控",
         "清PP",
         "命中/闪避",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -1283,12 +1280,12 @@
         "登场时触发3回合内百天浮世络，百天浮世络效果消失的当回合结束后，若期间自身受到的伤害之和小于自身最大体力的54%，自身进入怀生菩怜态，若期间自身受到的伤害之和不小于自身最大体力的54%，自身进入拒赦怒威态"
       ],
       "tags": [
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],
@@ -1361,12 +1358,12 @@
         "续航",
         "清PP",
         "层数成长",
-        "人工深研回捞"
+        "人工战术回捞"
       ],
       "score": 0.0,
       "auto_tier": "不适用",
       "tier": "T3",
-      "tier_display": "人工深研层（自动评分不适用）",
+      "tier_display": "人工已录入（自动评分不适用）",
       "meta": false,
       "beats": [],
       "weak_to": [],

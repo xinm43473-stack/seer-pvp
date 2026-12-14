@@ -3,15 +3,13 @@
 """赛尔号巅峰 PvP 全量精灵查询工具
 
 用法：
-  python query.py 至序圣华 --full       # 名称/序号（魂印全文 + 深研战术）
+  python query.py 至序圣华 --full       # 名称/序号（魂印全文 + 完整战术）
   python query.py --id 4321            # 按序号
   python query.py --tag 复活 驱逐       # 按机制标签
   python query.py --attr 混沌           # 按属性
   python query.py --tier T0 T1         # 按机制文本复杂度分档（非强度、非月榜）
   python query.py --top 15             # 机制文本复杂度排序（非强度榜）
   python query.py --strength            # 列出全部人工强度评级
-  python query.py --audit 机盖          # 查单只全量评级依据／冲突／复核优先级
-  python query.py --audit               # 全量复查汇总
   python query.py --dropped 至序圣华    # 查历史筛选记录及原因
   python query.py --system 猫阵         # 按「XX 体系」名称/别名查成员与证据
   python query.py --system             # 列出全部已命名体系
@@ -23,20 +21,17 @@
 
 数据层（各层数量以 check_roster.py 输出为准，不在本文件写死）：
   data/bwiki/pool.json            自动图鉴 + 历史筛选留痕
-  references/catalog/manual_overrides.json 人工深研回捞精灵
+  references/catalog/manual_overrides.json 人工回捞精灵
   data/seerapi/soul_full.json       BWIKI 魂印全文（未抓取完成时退回本地快照）
   references/catalog/roster.json    人工逐只写过的战术链
   references/catalog/systems.json   统一命名的「XX 体系」注册表
   references/catalog/strength.json  人工强度层（自动评分只是机制文本复杂度，不是强度）
-  references/catalog/chain_audit.json 关联链路审计（只认 systems.json 的显式 chain_edges）
   references/catalog/role_groups.json 相似定位层（按核心定位判定，不是同队配合）
-  references/catalog/full_audit.json  全量复查（复核队列，不是强度榜）
   references/catalog/editor_schema.json 前端可编辑字段的唯一注册表（含只读注册表与扩展位）
-  references/catalog/source_markers.json 来源标记白名单（新增来源只改这里）
   data/seerapi/spirit_info.json        魂印/立绘/技能资料位（SeerAPI 已导入，status=ready）
   data/seerapi/spirit_media.json       SeerAPI 结构化资料层（魂印各版本/完整技能/图像路径）
   assets/seerapi/              SeerAPI 静态资源仓库下载的立绘/头像/图标（本地文件）
-  SKILL.md                     唯一说明与变更记录（HANDOVER.md 已于 2026-12-03 移除）
+  SKILL.md / HANDOVER.md       说明与变更记录
 """
 import json
 import os
@@ -57,28 +52,15 @@ def _load(path, default):
 
 
 def load_aliases():
-    """Read exact aliases from references/docs/aliases.md without fuzzy matching."""
-    path = os.path.join(REF, "aliases.md")
-    aliases = {}
+    """Read exact aliases from references/catalog/aliases.json (no fuzzy matching)."""
+    path = os.path.join(REF, "catalog", "aliases.json")
     if not os.path.exists(path):
-        return aliases
-    with open(path, encoding="utf-8") as file:
-        for line in file:
-            cells = [c.strip() for c in line.strip().strip("|").split("|")]
-            if len(cells) < 3 or not cells[0].isdigit():
-                continue
-            spirit_id = int(cells[0])
-            alias_cell = cells[2]
-            # Text before the first full-width semicolon is the explicit alias
-            # list. Parentheses only annotate context or the kind of typo.
-            candidates = alias_cell.split("；", 1)[0].split("、")
-            # Several historical rows put an additional common typo after the
-            # semicolon, e.g. "孤独灯使为常见误写".
-            candidates += re.findall(r"([^；、]+?)为常见(?:误写|异写)", alias_cell)
-            for alias in candidates:
-                alias = re.sub(r"（[^）]*）\s*$", "", alias.strip()).strip()
-                if alias and len(alias) <= 30:
-                    aliases.setdefault(alias.casefold(), set()).add(spirit_id)
+        return {}
+    data = json.load(open(path, encoding="utf-8")).get("aliases", {})
+    aliases = {}
+    for alias, ids in data.items():
+        ids = [ids] if isinstance(ids, int) else ids
+        aliases[alias.casefold()] = {int(i) for i in ids}
     return aliases
 
 
@@ -121,7 +103,7 @@ def load():
     elf_skills = _load("seerapi/elf_skills.json", {})
     systems = _load("references/catalog/systems.json", {"systems": []})
     strength = _load("references/catalog/strength.json", {"ratings": [], "policy": {}})
-    chain = _load("references/catalog/chain_audit.json", {"items": [], "verified_pairs": []})
+    chain = {"items": [], "verified_pairs": []}
     return (list(by_id.values()), skills, elf_skills, pool.get("dropped", []),
             {x["id"]: x for x in roster.get("spirits", [])}, soul_doc.get("souls", {}),
             override_count, systems, strength, chain)
@@ -138,14 +120,14 @@ def soul_text(e, soul_full):
 def show(e, skills, elf_skills, full, deep, soul_full, systems=None,
          strength=None, chain=None, roles=None, media=None):
     tier = e.get("tier_display") or e.get("tier", "—")
-    extra = "｜人工深研回捞" if e.get("manual_override") else ("｜环境位" if e.get("meta") else "")
+    extra = "｜人工回捞" if e.get("manual_override") else ("｜环境位" if e.get("meta") else "")
     print(f"\n#{e['id']} {e['name']}｜{e.get('attr','?')}系｜种族值 {e.get('total') or '—'}｜"
           f"机制文本复杂度 {tier}（非强度）{extra}")
     strength = strength or {}
     rating = next((x for x in strength.get("ratings", []) if x.get("id") == e["id"]), None)
     if rating:
         print(f"  人工强度：{rating['grade']}｜{rating.get('season','')}｜{rating.get('status','')}")
-        print(f"  依据：{rating.get('basis','')}｜来源：{'、'.join(rating.get('sources', []))}")
+        print(f"  依据：{rating.get('basis','')}")
     else:
         print(f"  人工强度：{strength.get('policy', {}).get('unrated_default', '未评级（不推断）')}")
     if systems:
@@ -198,10 +180,10 @@ def show(e, skills, elf_skills, full, deep, soul_full, systems=None,
     if e.get("weak_to"):
         print(f"  被克：{'、'.join(e['weak_to'][:6])}")
     if e.get("manual_override"):
-        print(f"  自动筛选曾剔除：{e.get('override_reason','')} → 人工深研回捞，以人工结论为准")
+        print(f"  自动筛选曾剔除：{e.get('override_reason','')} → 人工回捞，以人工结论为准")
     d = deep.get(e["id"])
     if d:
-        print(f"  深研层：{d.get('status','')}｜定位分类 {' / '.join(d.get('classes', [])) or '未登记'}｜特色 {' / '.join(d.get('roles', []))}")
+        print(f"  归属：{d.get('status','')}｜定位分类 {' / '.join(d.get('classes', [])) or '未登记'}｜特色 {' / '.join(d.get('roles', []))}")
         print(f"  战术：{d.get('play','')}")
         if full:
             print(f"  机制：{'；'.join(d.get('mechanics', []))}")
@@ -218,7 +200,7 @@ def show(e, skills, elf_skills, full, deep, soul_full, systems=None,
             print(f"  来源：{d.get('sources', [])}")
         dd = d.get("deep_dive") or {}
         if full and dd:
-            print("  深研六要素：")
+            print("  战术六要素：")
             for key, label in (("conditions", "成立条件"), ("sequence", "逐回合顺序"),
                                ("resources", "资源"), ("bp_cost", "BP 成本"),
                                ("failure_points", "失效点"), ("replacement_check", "上位替代")):
@@ -347,13 +329,13 @@ def show_media(media: dict, keyword: str):
                 key, row.get("name", ""), len(row.get("soulmarks", [])),
                 len(row.get("skills", [])),
                 "有" if (row.get("images") or {}).get("portrait") else "缺"))
-        print("……用 python query.py --media 名称/序号 查单只完整资料；缺口见 references/catalog/spirit_media_report.json")
+        print("……用 python query.py --media 名称/序号 查单只完整资料")
         return
     alias_ids = load_aliases().get(keyword.strip().casefold(), set())
     hits = [(k, v) for k, v in spirits.items()
             if keyword == k or keyword in str(v.get("name", "")) or int(k) in alias_ids]
     if not hits:
-        print("SeerAPI 资料层没有这只精灵：%s（缺口见 references/catalog/spirit_media_report.json）" % keyword)
+        print("SeerAPI 资料层没有这只精灵：%s（未取回）" % keyword)
         return
     for key, row in sorted(hits, key=lambda x: int(x[0])):
         imgs = row.get("images") or {}
@@ -438,49 +420,14 @@ def main():
             for m in members:
                 print(f"    #{m['id']} {m['name']}｜{m['code']} {m['level']}｜{m['human_strength']}")
         print("未列者一律未评级（不推断）；自动评分只衡量机制文本复杂度，不是强度。")
-        print(f"逐只依据与复核优先级见 {strength.get('full_review', {}).get('file', 'references/catalog/full_audit.json')}。")
-        return
-
-    if "--audit" in args:
-        doc_path = os.path.join(REF, "full_audit.json")
-        if not os.path.exists(doc_path):
-            print("references/catalog/full_audit.json 不存在；先运行 python scripts/build_full_audit.py")
-            return
-        audit = json.load(open(doc_path, encoding="utf-8"))
-        pos = args.index("--audit")
-        keyword = "".join(args[pos + 1:]).strip()
-        if not keyword:
-            s = audit["stats"]
-            print("全量复查：%d 只精灵／%d 项体系／%d 条链路｜已评级 %d 只｜冲突 %d 项" %
-                  (s["spirits"], s["systems"], s["links"], s["rated"], s["conflicts"]))
-            for k, v in s["priority_counts"].items():
-                print(f"  {k}: {v}")
-            for k, v in s["conflict_counts"].items():
-                print(f"  冲突 {k}: {v}")
-            for f in audit["findings"]:
-                print(f"  [{f['status']}] {f['key']}: {f['action']}")
-            return
-        alias_ids = load_aliases().get(keyword.casefold(), set())
-        hit = [x for x in audit["spirits"]
-               if keyword in x["name"] or keyword == str(x["id"]) or x["id"] in alias_ids]
-        for x in hit:
-            print(f"\n#{x['id']} {x['name']}｜{x['main_layer']}｜"
-                  f"机制复杂度 {x['complexity_tier']}（非强度）｜人工强度 {x['human_strength']}")
-            print(f"  深研状态：{x['deep_status'] or '—'}｜完整战术链：{'是' if x['has_full_chain'] else '否'}"
-                  f"｜战术说明 {x['play_chars']} 字")
-            print(f"  证据：{'、'.join(x['evidence_flags']) or '无当季证据'}")
-            print(f"  复核优先级：{x['review_priority']}")
-            for c in x["conflicts"]:
-                print(f"  冲突：{c}")
-        if not hit:
-            print(f"没有匹配的精灵：{keyword}")
+        print("强度只作参考，不构成收录建议。")
         return
 
     if "--system" in args:
         pos = args.index("--system")
         keyword = "".join(args[pos + 1:]).strip()
         names = {e["id"]: e["name"] for e in elves}
-        names.update({sid: item["name"] for sid, item in deep.items()})
+        names.update({sid: item["name"] for sid, item in deep.items() if item.get("name")})
         show_system(systems, keyword, names)
         return
 
@@ -488,7 +435,7 @@ def main():
         pos = args.index("--role")
         keyword = "".join(args[pos + 1:]).strip()
         names = {e["id"]: e["name"] for e in elves}
-        names.update({sid: item["name"] for sid, item in deep.items()})
+        names.update({sid: item["name"] for sid, item in deep.items() if item.get("name")})
         alias_ids = load_aliases().get(keyword.casefold(), set()) if keyword else set()
         show_role(roles, keyword, names, alias_ids)
         return
@@ -532,7 +479,7 @@ def main():
     else:
         print(__doc__)
         print(f"全量图鉴可用 {len(elves)} 只（含人工回捞 {override_count} 只）｜"
-              f"历史筛选记录 {len(dropped)} 只｜深研战术层 {len(deep)} 只｜"
+              f"历史筛选记录 {len(dropped)} 只｜人工战术层 {len(deep)} 只｜"
               f"BWIKI 魂印全文 {len(soul_full)} 条｜"
               f"已命名体系 {len(systems.get('systems', []))} 项｜"
               f"显式联动边 {len(chain.get('verified_directional_pairs', []))} 条｜"

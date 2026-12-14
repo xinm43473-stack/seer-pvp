@@ -15,7 +15,7 @@ catalog 的 available_count / covered_ids / jump_ids / soul_full 统计再也没
   id_range         = [2987, 当前最大 id]（随新精灵自动延伸）
   jump_ids         = id_range 内没有条目的序号
   soul_full        = {id_count, with_text}
-  manual_only_ids  = 深研层里有、池子里没有的 id
+  manual_only_ids  = 已录入里有、池子里没有的 id
 
 用法：
   python scripts/sync_catalog.py
@@ -32,7 +32,6 @@ ROOT = Path(__file__).resolve().parents[1]
 ROSTER = ROOT / "references" / "catalog" / "roster.json"
 POOL = ROOT / "data" / "bwiki" / "pool.json"
 SOUL = ROOT / "data" / "seerapi" / "soul_full.json"
-GAPS = ROOT / "references" / "catalog" / "soul_text_gaps.json"
 MIN_ID = 2987
 
 
@@ -51,7 +50,6 @@ def main() -> int:
     roster = load(ROSTER, {}) or {}
     pool = load(POOL, {}) or {}
     souls = (load(SOUL, {}) or {}).get("souls") or {}
-    gaps = load(GAPS, {}) or {}
 
     elves = [e for e in pool.get("elves") or [] if str(e.get("id", "")).isdigit()]
     dropped = [d for d in pool.get("dropped") or [] if isinstance(d, dict) and str(d.get("id", "")).isdigit()]
@@ -72,8 +70,7 @@ def main() -> int:
         "soul_full": dict(cat.get("soul_full") or {}, **{
             "id_count": len(souls),
             "with_text": sum(1 for v in souls.values() if str((v or {}).get("text") or "").strip()),
-            "suspect_review": len(gaps.get("suspects") or []),
-        }),
+            }),
         "manual_only_ids": sorted({int(s["id"]) for s in roster.get("spirits") or []
                                    if str(s.get("id", "")).isdigit()} - elf_ids),
         "snapshot": date.today().isoformat(),

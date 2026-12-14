@@ -17,7 +17,7 @@ def api(params, retry=3):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (research)'})
             return json.load(urllib.request.urlopen(req, timeout=90))
-        except Exception as e:
+        except Exception:
             if i == retry - 1:
                 raise
             time.sleep(1.5 * (i + 1))

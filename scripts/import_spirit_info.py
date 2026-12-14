@@ -9,8 +9,8 @@ spirits 覆盖全部有整数序号的前端节点。本脚本只做字段/长�
     python scripts/build_spirit_media.py      # 离线整理出 spirit_info.json
     python scripts/import_spirit_info.py      # 本脚本，生成覆盖层
 
-产物 references/catalog/spirit_info_overlay.json 由 build_synergy_view.py 应用到节点；
-用户前端编辑覆盖层（view_edits.json）优先级更高，不会被导入数据覆盖。
+产物 references/catalog/spirit_info_overlay.json 由 rebuild_view.py 应用到节点；
+用户前端编辑（references/state/edits/<字段>/<id>.json）优先级更高，不会被导入数据覆盖。
 """
 
 from __future__ import annotations

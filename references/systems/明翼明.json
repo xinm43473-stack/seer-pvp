@@ -1,0 +1,70 @@
+{
+  "$schema": "seer-system/1",
+  "exported_at": "2026-12-10T05:40:43",
+  "members": [
+    {
+      "id": 3237,
+      "name": "大威势明王"
+    },
+    {
+      "id": 2987,
+      "name": "重生之翼"
+    }
+  ],
+  "name": "明翼明",
+  "kind": "同队联动",
+  "core": [
+    3237,
+    2987
+  ],
+  "support": [],
+  "counter": [],
+  "canvas": {
+    "nodes": [
+      {
+        "id": 3237,
+        "x": 128,
+        "y": 151
+      },
+      {
+        "id": 2987,
+        "x": 334,
+        "y": 147
+      }
+    ],
+    "notes": [],
+    "skills": [],
+    "skill_links": [],
+    "terms": [],
+    "term_links": [],
+    "note_links": []
+  },
+  "chain_edges": [
+    [
+      2987,
+      3237
+    ]
+  ],
+  "edge_meta": {
+    "2987-3237": {
+      "type": "resource",
+      "note": ""
+    }
+  },
+  "carrier": "",
+  "evidence": "图形化新建（2026-12-02）：画布成员 2 只、连线 1 条；当季证据待补",
+  "sources": [
+    "W:3237"
+  ],
+  "status": "",
+  "review_note": "",
+  "aliases": [],
+  "key": "明翼明",
+  "section": "明翼明：前端图形化新建，正文待补",
+  "alternatives": {},
+  "warning_edges": [],
+  "external": [],
+  "evidence_grade": "机制推演／待核",
+  "origin": "view_edit",
+  "created_at": "2026-12-02"
+}

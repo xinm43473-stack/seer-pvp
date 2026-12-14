@@ -3,7 +3,7 @@
 
 为什么要有这个模块：`references/spirit_synergy_view.html` 是 11MB 单文件，
 数据藏在 `const DATA = {...};` 这一行里。以前 rebuild_view / check_roster /
-editor_schema / recover_local_storage 各自写了一遍「切字符串 → json.loads」和
+editor_schema 曾把这段解析逻辑另写一遍；现在统一走 viewdata，避免两套解析口径。
 「json.dumps → 拼回整文件」，口径已经漂移过：
 
 - 读：多数地方按首个 ``\\n`` 切行，DATA 一旦被格式化成多行就整体失效；
@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from pathlib import Path
 
 MARKER = "const DATA = "
@@ -83,8 +84,24 @@ def replace_in_text(text: str, payload: dict) -> str:
 
 
 def write(path: str | Path, text: str) -> None:
-    """写产物文件，不做换行转换（文本里已统一 CRLF）。"""
-    io.open(path, "w", encoding="utf-8", newline="").write(text)
+    """写产物文件，不做换行转换（文本里已统一 CRLF）。
+
+    先写同目录临时文件再原子替换：单文件 13MB，直接 ``open('w')`` 会先截断，
+    中途失败就留下半个页面；文件被系统回收站硬链接/索引占用时，截断还可能
+    直接 PermissionError。原子替换绕开这两类问题。
+    """
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    with io.open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
+    try:
+        os.replace(tmp, path)
+    except PermissionError:
+        # Windows 上目标若还挂在回收站/副本的硬链接上，ReplaceFile 会报
+        # ERROR_ACCESS_DENIED。先摘掉目标这个目录项（其余硬链接仍保留旧内容），
+        # 再把临时文件换上来；rebuild_view 随后会把 build/dist 副本重新硬链。
+        path.unlink()
+        os.replace(tmp, path)
 
 
 def save_payload(path: str | Path, payload: dict) -> None:

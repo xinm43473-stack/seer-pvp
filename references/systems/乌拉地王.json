@@ -1,0 +1,79 @@
+{
+  "$schema": "seer-system/1",
+  "exported_at": "2026-12-10T05:40:43",
+  "members": [
+    {
+      "id": 3516,
+      "name": "混沌地王莱茵哈特"
+    },
+    {
+      "id": 4126,
+      "name": "乌拉诺斯"
+    }
+  ],
+  "name": "乌拉地王",
+  "kind": "同队联动",
+  "core": [
+    3516,
+    4126
+  ],
+  "support": [],
+  "counter": [],
+  "canvas": {
+    "nodes": [
+      {
+        "id": 3516,
+        "x": 529,
+        "y": 148
+      },
+      {
+        "id": 4126,
+        "x": 149,
+        "y": 150
+      }
+    ],
+    "notes": [
+      {
+        "id": "nmx39glvq",
+        "x": 525,
+        "y": 283,
+        "text": "实际上限二出不来"
+      }
+    ],
+    "skills": [],
+    "skill_links": [],
+    "terms": [],
+    "term_links": [],
+    "note_links": []
+  },
+  "chain_edges": [
+    [
+      4126,
+      3516
+    ]
+  ],
+  "edge_meta": {
+    "4126-3516": {
+      "type": "resource",
+      "note": ""
+    }
+  },
+  "carrier": "",
+  "section_note": "【连线备注】\n乌拉诺斯 → 混沌地王莱茵哈特：",
+  "evidence": "图形化新建（2026-11-30）：画布成员 2 只、连线 1 条；当季证据待补",
+  "sources": [
+    "W:3516"
+  ],
+  "status": "",
+  "review_note": "",
+  "aliases": [],
+  "key": "乌拉地王",
+  "section": "乌拉地王：前端图形化新建，正文待补",
+  "alternatives": {},
+  "warning_edges": [],
+  "external": [],
+  "evidence_grade": "机制推演／待核",
+  "chain_status": "顺序链待核（证据不足）",
+  "origin": "view_edit",
+  "created_at": "2026-11-30"
+}

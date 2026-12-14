@@ -1,0 +1,27 @@
+{
+  "$schema": "seer-role-adds/1",
+  "owner": 3673,
+  "rows": [
+    {
+      "id": 3954,
+      "note": "肉盾"
+    },
+    {
+      "id": 4925,
+      "note": ""
+    },
+    {
+      "id": 3414,
+      "note": ""
+    },
+    {
+      "id": 3355,
+      "note": ""
+    },
+    {
+      "id": 4329,
+      "note": "",
+      "hidden": true
+    }
+  ]
+}

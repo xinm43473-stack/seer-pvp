@@ -15,11 +15,10 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
-SCHEMA = "seer-system/1"
-META_SCHEMA = "seer-systems-meta/1"
 # 元信息文件（2026-11-26 起从 systems/index.json 迁出）；display_order 只影响展示顺序
 META_NAME = "systems_meta.json"
 
@@ -57,14 +56,24 @@ def read_json(path: Path) -> dict:
             f"  第 {exc.lineno} 行第 {exc.colno} 列：{exc.msg}\n"
             "  改好再跑——坏文件跳过会构建出少一项的假结果。"
         ) from None
-    except OSError as exc:
-        raise SystemExit(f"读不了文件：{p}（{exc.strerror or exc}）") from None
+    except (OSError, UnicodeDecodeError) as exc:
+        raise SystemExit(f"读不了文件：{p}（{exc}）") from None
 
 
 def write_json(path: Path, data) -> None:
-    Path(path).write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    """原子写：构建中途失败不会留下半份 JSON。"""
+    p = Path(path)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(p.name + ".tmp")
+    try:
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        os.replace(tmp, p)
+    finally:
+        if tmp.exists():
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
 
 
 def load_system_file(path: Path) -> dict:
@@ -102,7 +111,8 @@ def scan_dir(root: Path, meta_path: Path | None = None) -> dict:
     mp = Path(meta_path) if meta_path else meta_path_for(root)
     report: dict = {"root": str(root), "exists": root.is_dir(), "meta": {},
                     "meta_path": str(mp) if mp else None, "systems": [], "files": [],
-                    "missing": [], "unindexed": [], "keyless": [], "legacy_index": False}
+                    "missing": [], "unindexed": [], "keyless": [], "duplicate_keys": [],
+                    "legacy_index": False}
     if not root.is_dir():
         return report
     report["legacy_index"] = (root / "index.json").exists()
@@ -127,6 +137,9 @@ def scan_dir(root: Path, meta_path: Path | None = None) -> dict:
         if not key:
             keyless.append(p.name)
             continue
+        if key in items:
+            report["duplicate_keys"].append(key)
+            continue
         s["key"] = key
         items[key] = s
         files.append(p.name)
@@ -137,57 +150,3 @@ def scan_dir(root: Path, meta_path: Path | None = None) -> dict:
                   unindexed=[k for k in items if k not in rank],
                   keyless=keyless)
     return report
-
-
-def load_dir(root: Path, meta_path: Path | None = None) -> tuple[dict, list[dict]]:
-    """读整个目录；返回 (meta, systems)，顺序按元信息的 display_order。
-
-    只是 `scan_dir()` 的取值包装，保留旧签名给已有调用方用。
-    """
-    info = scan_dir(root, meta_path)
-    return info["meta"], info["systems"]
-
-
-
-def write_dir(root: Path, meta: dict, systems: list[dict]) -> int:
-    """按一个体系一个文件写回；清掉已不存在的旧文件。"""
-    root = Path(root)
-    root.mkdir(parents=True, exist_ok=True)
-    keep: set[str] = set()
-    for s in systems:
-        key = str(s.get("key") or s.get("name") or "").strip()
-        if not key:
-            continue
-        s = dict(s)
-        s["key"] = key
-        name = slug(key) + ".json"
-        if name in keep:                     # 极少见：两个 key 归一化后撞名
-            name = slug(key) + "-" + str(abs(hash(key)) % 10000) + ".json"
-        keep.add(name)
-        payload = {"$schema": SCHEMA}
-        payload.update(s)
-        write_json(root / name, payload)
-    for p in root.glob("*.json"):
-        if p.name not in keep:            # 含旧 index.json：目录里只留体系文件
-            p.unlink()
-    # 2026-11-26：元信息不再写回目录，写到 catalog/systems_meta.json（display_order 只排序）
-    mp = meta_path_for(root)
-    if mp and meta:
-        out = {"$schema": META_SCHEMA}
-        out.update({k: v for k, v in meta.items() if k not in ("display_order", "order", "systems")})
-        out["display_order"] = [str(s["key"]) for s in systems if s.get("key")]
-        mp.parent.mkdir(parents=True, exist_ok=True)
-        write_json(mp, out)
-    return len(keep)
-
-
-def merge_into(dst: dict, src: dict) -> dict:
-    """把单体系文件合并进前端 DATA.systems 的既有条目（只覆盖已有 key，不新增）。"""
-    by_key = {str(s.get("key")): s for s in src.get("systems") or []}
-    changed = 0
-    for i, s in enumerate(dst.get("systems") or []):
-        hit = by_key.get(str(s.get("key")))
-        if hit is not None and hit != s:
-            dst["systems"][i] = hit
-            changed += 1
-    return {"changed": changed}

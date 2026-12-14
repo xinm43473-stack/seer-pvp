@@ -15,7 +15,8 @@
 
 用法:
   python scripts/audit_mechanics.py
-  python scripts/audit_mechanics.py --json
+  python scripts/audit_mechanics.py --json          # 完整 JSON 到 stdout，不写文件
+  python scripts/audit_mechanics.py --out PATH      # 只有显式 --out 才落盘
 """
 import json
 import re
@@ -124,17 +125,25 @@ def main():
             r["issue"], r["id"], r["name"], r.get("field", "mechanics"),
             r["claim"][:70]))
 
-    if "--json" in sys.argv:
+    if "--json" in sys.argv or "--out" in sys.argv:
         doc = {
             "generated_at": "2026-11-06",
-            "purpose": "机制文本溯源审计：只列高风险机制断言（复活/秒杀/消逝/封属/清PP/自损/已损失体力/低体/高体/无视/锁伤/必暴/吸血/双消/传承/体力上限）在魂印与技能原文中找不到锚词，以及出现自造词的条目，供人工按原文重写。",
-            "method": "锚词表 + 自造词黑名单；不做全量 2-gram 覆盖率，避免把同义改写的短标签误报。",
             "stats": {"spirits": len(roster["spirits"]), "issues": len(rows)},
             "items": rows,
         }
-        (REF / "catalog" / "mechanics_audit.json").write_text(
-            json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print("written -> references/catalog/mechanics_audit.json")
+        out_path = None
+        if "--out" in sys.argv:
+            idx = sys.argv.index("--out")
+            if idx + 1 < len(sys.argv):
+                out_path = sys.argv[idx + 1]
+        if out_path:
+            path = Path(out_path)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n",
+                             encoding="utf-8")
+            print("written ->", path)
+        else:
+            print(json.dumps(doc, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":

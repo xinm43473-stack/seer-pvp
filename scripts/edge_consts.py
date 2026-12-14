@@ -7,8 +7,6 @@ apply_edge_view_edits.py 曾 import 这些常量；该脚本已随历史目录�
 """
 from __future__ import annotations
 
-import hashlib
-import json
 import sys
 from pathlib import Path
 
@@ -18,23 +16,3 @@ import editor_schema  # noqa: E402
 _SCHEMA = editor_schema.load_schema()
 EDGE_TYPES = dict(_SCHEMA["edge_types"])
 MIN_NOTE = int(_SCHEMA["limits"]["edge_note_min"])
-MAX_NOTE = int(_SCHEMA["limits"]["edge_note_max"])
-SYSTEM_KIND = _SCHEMA["edge"]["system_kind"]
-REQUIRE_MEMBER = bool(_SCHEMA["edge"]["require_member"])
-SYSTEM_NAME_EDITABLE = bool(_SCHEMA["edge"].get("system_name_editable", False))
-
-
-def edges_fingerprint(edges: list[dict]) -> str:
-    """当前显式边集合的短指纹（前端导出补丁时带上，落库时比对）。"""
-    rows = sorted(
-        (
-            str(e.get("system_key") or ""),
-            int(e.get("a") or 0),
-            int(e.get("b") or 0),
-            str(e.get("type") or ""),
-            str(e.get("note") or "").strip(),
-        )
-        for e in edges
-    )
-    blob = json.dumps(rows, ensure_ascii=False, separators=(",", ":"))
-    return hashlib.sha256(blob.encode("utf-8")).hexdigest()[:16]

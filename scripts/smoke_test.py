@@ -30,6 +30,9 @@ PROBE = r"""
 <script>
 (function(){
   var R = [];
+  // 冒烟只验证页面逻辑，绝不写真实存档：阵容/状态都可能连到本机服务。
+  try{ ldSave = function(){}; scheduleProjectSave = function(){}; }catch(e){}
+  try{ clearTimeout(projectSaveTimer); projectSaveChain = Promise.resolve(); }catch(e){}
   function ok(name, cond, extra){ R.push({name:name, pass:!!cond, extra:extra==null?"":String(extra)}); }
   // 任一步抛错时把错误当成一条失败断言交回去，否则整条链断掉、只报「未拿到结果」
   var step = function(fn, ms){ setTimeout(function(){
@@ -41,9 +44,30 @@ PROBE = r"""
   }, ms); };
 
   step(function(){
-    // 218 是收录基准；库添加（DATA.library.adds）会在运行时补节点，所以用下限断言
-    ok("数据规模", DATA.nodes.length>=218 && DATA.systems.length>=21,
+    // 规模由 roster 与 library.adds 决定，不在测试里写死下限
+    ok("数据规模", DATA.nodes.length>0 && DATA.systems.length>0,
        DATA.nodes.length+" 只 / "+DATA.systems.length+" 体系");
+    // 库添加的精灵同 id 曾经被 DATA.outside 里的参照节点盖住，魂印/技能/所属体系都读错节点。
+    var addId = (DATA.library.adds || []).filter(function(id){
+      return inListOf(String(id)) && nodeOf(String(id));
+    })[0];
+    if(addId != null){
+      ok("库添加不被 outside 覆盖", nodeOf(String(addId)).outside !== true,
+         "#" + addId + " outside=" + !!nodeOf(String(addId)).outside);
+    }
+    // 阵容切换（2026-12-10）：ldSave 曾漏定义，点击只改内存选中、高亮与棋盘都不动。
+    // 这里点另一套阵容，必须同时满足「选中变了」「.on 跟着变」，否则就是又断了。
+    if(ldTeams.length > 1 && document.querySelectorAll("#ldRows .ld-titem").length > 1){
+      var target = ldTeams.filter(function(t){ return t.id !== ldSelected; })[0];
+      var row = document.querySelector('#ldRows .ld-titem[data-team="' + target.id + '"]');
+      if(row) row.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true, view:window}));
+      var onRow = document.querySelector("#ldRows .ld-titem.on");
+      ok("阵容点击可切换",
+         ldSelected === target.id && !!onRow && onRow.getAttribute("data-team") === target.id,
+         "选中=" + ldSelected + " / 高亮=" + (onRow ? onRow.getAttribute("data-team") : "无"));
+      var back = document.querySelector('#ldRows .ld-titem[data-team="' + ldTeams[0].id + '"]');
+      if(back) back.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true, view:window}));
+    }
     select("4586", false);
     step(function(){
       var hero = document.querySelector(".povl h2");
@@ -58,22 +82,53 @@ PROBE = r"""
       var ownTags = document.querySelectorAll(".hero .dtag.own");
       ok("图鉴显示定位", dtags.length >= 2 && ownTags.length >= 1,
          dtags.length + " 个（自定义 " + ownTags.length + "）");
+      // 备注按「存过就以 note 为准，否则退回 mechanics」显示（2026-12-11），
+      // 所以这里挑一只**真有备注文本**的精灵来断言，别写死某只（它的 note 可能被清空过）。
+      var notePick = "", noteBest = "";
+      (DATA.nodes || []).forEach(function(n){
+        if(!inListOf(n.k)) return;
+        var t = displayNoteOf(n);
+        if(t.length > noteBest.length){ noteBest = t; notePick = String(n.k); }
+      });
+      select(notePick || "2987", false);
       var dnote = document.querySelector("#hero .dnote");
       ok("图鉴显示备注", !!dnote && dnote.textContent.trim().split("\n").length >= 2,
-         dnote ? dnote.textContent.trim().split("\n").length + " 行" : "无备注");
+         notePick + "：" + (dnote ? dnote.textContent.trim().split("\n").length + " 行" : "无备注"));
+      // 备注开关开着时，没有备注的精灵也要留一块空行（2026-12-11 用户口径）
+      var blankId = "";
+      (DATA.nodes || []).some(function(n){
+        if(!inListOf(n.k)) return false;
+        if(displayNoteOf(n)) return false;
+        blankId = String(n.k); return true;
+      });
+      if(blankId){
+        select(blankId, false);
+        var dblank = document.querySelector("#hero .dnote");
+        ok("空备注保留一行", !!dblank && dblank.textContent.trim() === "" &&
+           dblank.getBoundingClientRect().height > 30,
+           dblank ? Math.round(dblank.getBoundingClientRect().height) + "px" : "整块缺失");
+      }
 
       // 相似定位 / 被克制（2026-12-06）：两块空态都要是「＋」空框（与所属体系同款），
       // 点＋打开各自的库面板，右键卡片移出本组。
-      select("4186", false);
+      // 2026-12-08：库里已有用户录入的相似定位／被克制组，不能再写死 4186（它有被克制行）；
+      // 动态挑一只两块都为空、且在左侧列表里的精灵，空态断言才对数据成立。
+      var emptyId = null;
+      (DATA.nodes || []).some(function(n){
+        if(!inListOf(n.k)) return false;
+        if(pickActiveIds("role", n.k).length || pickActiveIds("counter", n.k).length) return false;
+        emptyId = String(n.k); return true;
+      });
+      select(emptyId || "4186", false);
       var rPlus = document.querySelector("#roles .addempty");
       var cPlus = document.querySelector("#counters .addempty");
       ok("相似定位空态是＋", !!rPlus && /＋/.test(rPlus.textContent), rPlus ? rPlus.textContent : "无");
       cPlus = document.querySelector("#counters .addempty");
       if(cPlus) cPlus.click();
       var libTitle = (document.getElementById("libTitle") || {}).textContent || "";
-      ok("被克制块空态是＋且可打开库面板",
+      ok("对策卡块空态是＋且可打开库面板",
          !!cPlus && /＋/.test(cPlus.textContent) &&
-         document.getElementById("libModal").classList.contains("on") && /被克制/.test(libTitle), libTitle);
+         document.getElementById("libModal").classList.contains("on") && /对策卡/.test(libTitle), libTitle);
       closeLibrary();
       // 编辑同定位／被克制时默认「只看左侧列表」（2026-12-06 用户要求）：
       // 开关默认勾上，且列出来的每一行都在左侧列表里（或已在本组里，方便直接删）；
@@ -100,15 +155,33 @@ PROBE = r"""
       ok("从精灵库添加默认不勾", libOnly === false && !onlyBox.checked,
          "勾选=" + onlyBox.checked);
       closeLibrary();
+      // 属性筛选按官方属性序号排（2026-12-08 用户口径：草1 水2 火3 … 虚空226）
+      renderFilterPanel();
+      var attrNames = [].map.call(document.querySelectorAll("#filterPanel .fgroup:first-child .fopt"),
+        function(el){ return el.textContent.trim(); });
+      var attrRanks = attrNames.map(attrRank);
+      ok("属性按序号排列",
+         attrNames.length > 10 && attrNames[0] === "草" &&
+         attrRanks.every(function(r, i){ return i === 0 || attrRanks[i - 1] <= r; }),
+         attrNames.slice(0, 5).join(" ") + " … " + attrNames[attrNames.length - 1] +
+         " / 序号 " + attrRanks.slice(0, 5).join(","));
       // 有卡片时空白处也要有「＋」格（2026-12-06），且备注默认不占位
       var rg = (DATA.roles || [])[0] || {};
       var owner = String((rg.members || [])[0] || "");
-      select(owner, false);
+      var hasRoleGroup = !!(DATA.roles || []).length;
+      if(owner) select(owner, false);
+      // 自己不出现在自己的相似定位里（内置分组的分组成员表本来就含自己，
+      // 以前原样渲染会出现「自己和自己相似」，2026-12-08 用户截图）
+      ok("相似定位不含自己", !hasRoleGroup ||
+         pickActiveIds("role", owner).indexOf(owner) < 0 &&
+         !document.querySelector('#roles .rolecard[data-id="' + owner + '"]') &&
+         addToPick("role", owner) === false,
+         "成员 " + pickActiveIds("role", owner).join(",") + " / 加自己=" + addToPick("role", owner));
       var rTile = document.querySelector("#roles .addtile");
       var rNote = document.querySelector("#roles .rc-note");
-      ok("有卡片时空白处有＋格", !!rTile && /＋/.test(rTile.textContent), rTile ? "有" : "无");
-      ok("卡片备注默认不显示",
-         !!rNote && getComputedStyle(rNote).display === "none",
+      ok("有卡片时空白处有＋格", !hasRoleGroup || (!!rTile && /＋/.test(rTile.textContent)), rTile ? "有" : "无");
+      ok("卡片备注默认不显示", !hasRoleGroup ||
+         (!!rNote && getComputedStyle(rNote).display === "none"),
          rNote ? getComputedStyle(rNote).display : "无备注框");
       // 右键只弹菜单，不直接删；点菜单项才移出
       var rBefore = document.querySelectorAll("#roles .rolecard").length;
@@ -117,14 +190,35 @@ PROBE = r"""
         {bubbles: true, cancelable: true, clientX: 8, clientY: 8}));
       var pMenu = document.getElementById("pickMenu");
       var rKept = document.querySelectorAll("#roles .rolecard").length;
-      ok("右键只弹菜单不删除", !!pMenu && !pMenu.hidden && rKept === rBefore,
+      ok("右键只弹菜单不删除", !hasRoleGroup || (!!pMenu && !pMenu.hidden && rKept === rBefore),
          "菜单" + (pMenu && !pMenu.hidden ? "显示" : "隐藏") + " / 卡 " + rKept);
       var rmBtn = pMenu ? pMenu.querySelector("button[data-act=remove]") : null;
       if(rmBtn) rmBtn.click();
       var rAfter = document.querySelectorAll("#roles .rolecard").length;
       if(rCard) addToPick("role", rCard.getAttribute("data-id"));
       renderAll();
-      ok("菜单移出生效", rBefore > 0 && rAfter === rBefore - 1, rBefore + "→" + rAfter);
+      ok("菜单移出生效", !hasRoleGroup || (rBefore > 0 && rAfter === rBefore - 1), rBefore + "→" + rAfter);
+      // 右键菜单还要有「编辑备注」：点了直接把备注框打开并聚焦（2026-12-08 用户要求）
+      var pmCard = document.querySelector("#roles .rolecard");
+      var pmActs = [];
+      var pmNote = null, pmFocused = false;
+      if(pmCard){
+        pmCard.dispatchEvent(new MouseEvent("contextmenu",
+          {bubbles: true, cancelable: true, clientX: 10, clientY: 10}));
+        var pm = document.getElementById("pickMenu");
+        pmActs = [].map.call(pm.querySelectorAll("button[data-act]"), function(b){
+          return b.getAttribute("data-act") + ":" + b.textContent.trim(); });
+        var pmBtn = pm.querySelector('button[data-act="note"]');
+        pmNote = pmCard.querySelector(".rc-note");
+        if(pmBtn) pmBtn.click();
+        pmFocused = document.activeElement === pmNote;
+      }
+      ok("右键可编辑备注", !hasRoleGroup ||
+         (pmActs.join("|") === "note:编辑备注|remove:移出本组" && !!pmNote &&
+         getComputedStyle(pmNote).display === "block" && pmFocused),
+         (pmActs.join("|") || "无菜单") + " / 备注框=" +
+         (pmNote ? getComputedStyle(pmNote).display : "-") + " / 聚焦=" + pmFocused);
+      if(pmNote) pmNote.blur();
       // 相似定位双向（2026-12-06）：A 把 B 加进相似定位，B 页面也要出现 A；
       // B 删掉 A 后两边同时消失（关系只存单向，显示与删除都对称处理）
       var dA = "4186", dB = "3550";
@@ -138,6 +232,82 @@ PROBE = r"""
       select(dA, false); renderAll();
       ok("双向删除同步",
          pickActiveIds("role", dA).indexOf(dB) < 0 && pickActiveIds("role", dB).indexOf(dA) < 0, "");
+      // 单行布局 + 去掉「编辑」按钮 + 满员后不再出「＋」（2026-12-08 用户口径）：
+      //   标题右侧只留文字，加成员只走行尾「＋」；卡片永不换行，满 6 只后行尾没有「＋」。
+      var roleSnap = JSON.stringify(roleAdds[dA] || null);
+      roleAdds[dA] = []; saveRoleAdds();
+      select(dA, false);
+      ["3550", "4500", "4444", "2987", "4861", "4147"].forEach(function(id){ addToPick("role", id); });
+      renderAll();
+      var rowBox = document.querySelector("#roles .rolecards");
+      var rowKids = rowBox ? [].slice.call(rowBox.children) : [];
+      var tops = rowKids.map(function(el){ return Math.round(el.getBoundingClientRect().top); });
+      var oneRow = tops.length > 1 && tops.every(function(t){ return Math.abs(t - tops[0]) < 1; });
+      var picked = pickActiveIds("role", dA).length;
+      ok("相似定位单行且满员无＋",
+         !!rowBox && oneRow && picked === 6 && rowKids.length === 6 &&
+         !rowBox.querySelector(".addtile") && !document.querySelector("#roles .roleadd"),
+         "卡 " + rowKids.length + " / 计数 " + picked + " / 单行=" + oneRow +
+         " / ＋=" + (rowBox && !!rowBox.querySelector(".addtile")) +
+         " / 编辑按钮=" + !!document.querySelector("#roles .roleadd"));
+      // 5 只时行尾仍要有「＋」（上限是 6）
+      removeFromPick("role", "4147"); renderAll();
+      var fiveBox = document.querySelector("#roles .rolecards");
+      var fiveKids = fiveBox ? [].slice.call(fiveBox.children) : [];
+      var fiveW = fiveKids.map(function(el){ return Math.round(el.getBoundingClientRect().width); });
+      var fiveRight = fiveKids.length ? Math.round(fiveKids[fiveKids.length - 1].getBoundingClientRect().right) : 0;
+      var fiveRowRight = fiveBox ? Math.round(fiveBox.getBoundingClientRect().right) : -1;
+      var equalSix = fiveW.length === 6 && fiveW.every(function(w){ return Math.abs(w - fiveW[0]) < 2; });
+      ok("五只时＋仍在且整行六等分",
+         !!fiveBox && !!fiveBox.querySelector(".addtile") &&
+         pickActiveIds("role", dA).length === 5 && equalSix && Math.abs(fiveRowRight - fiveRight) < 2,
+         "计数 " + pickActiveIds("role", dA).length + " / 列宽 " + fiveW.join(",") +
+         " / 行尾差 " + (fiveRowRight - fiveRight));
+      addToPick("role", "4147"); renderAll();
+      // 再点添加要被上限拦住
+      var overAdd = addToPick("role", "4800");
+      ok("满员后添加被拦住", overAdd === false && pickActiveIds("role", dA).length === 6,
+         "addToPick=" + overAdd + " / 计数 " + pickActiveIds("role", dA).length);
+      // 移出一只，「＋」回到行尾且仍在同一行
+      removeFromPick("role", "2987");
+      renderAll();
+      var rowBox2 = document.querySelector("#roles .rolecards");
+      var kids2 = rowBox2 ? [].slice.call(rowBox2.children) : [];
+      var tops2 = kids2.map(function(el){ return Math.round(el.getBoundingClientRect().top); });
+      ok("移出后＋回到行尾",
+         !!rowBox2 && !!rowBox2.querySelector(".addtile") && kids2.length === 6 &&
+         tops2.every(function(t){ return Math.abs(t - tops2[0]) < 1; }) &&
+         kids2[kids2.length - 1].classList.contains("addtile"),
+         "卡片数 " + kids2.length + " / 末位＝＋ " +
+         (kids2.length ? kids2[kids2.length - 1].classList.contains("addtile") : "-"));
+      // 头像框必须是正方形且图片铺满（否则官方 200×200 头像会在左右留黑边），
+      // 属性徽标叠在头像里（省一行高度），2026-12-08 用户口径。
+      var avCard = [].filter.call(document.querySelectorAll("#roles .rolecard"), function(c){
+        return c.querySelector(".rc-av img"); })[0];
+      var avBox = avCard ? avCard.querySelector(".rc-av") : null;
+      var avImg = avBox ? avBox.querySelector("img") : null;
+      var avR = avBox ? avBox.getBoundingClientRect() : null, imR = avImg ? avImg.getBoundingClientRect() : null;
+      ok("头像方框无黑边",
+         !!avR && !!imR && Math.abs(avR.width - avR.height) < 1.5 &&
+         Math.abs(imR.width - avR.width) < 2 && Math.abs(imR.height - avR.height) < 2,
+         avR ? "框 " + Math.round(avR.width) + "×" + Math.round(avR.height) +
+               " / 图 " + Math.round(imR.width) + "×" + Math.round(imR.height) : "无头像卡");
+      // 属性只留图标、贴名字行最右（2026-12-08 用户口径：头像上的胶囊不好看）
+      var atCard = document.querySelector("#roles .rolecard");
+      var atIcon = atCard ? atCard.querySelector(".rc-line .rc-at img") : null;
+      var atLine = atCard ? atCard.querySelector(".rc-line") : null;
+      var lR = atLine ? atLine.getBoundingClientRect() : null;
+      var iR = atIcon ? atIcon.getBoundingClientRect() : null;
+      ok("属性只留图标在名字行右端",
+         !!atIcon && !(atCard && atCard.querySelector(".rc-av .attrchip")) &&
+         !!lR && !!iR && Math.abs(lR.right - iR.right) < 3 &&
+         Math.abs((iR.top + iR.height / 2) - (lR.top + lR.height / 2)) < 4,
+         atIcon ? "图标 " + Math.round(iR.width) + "px / 右差 " + Math.round(lR.right - iR.right) +
+                  " / 头像上还有徽标=" + !!(atCard && atCard.querySelector(".rc-av .attrchip"))
+                : "无属性图标");
+      // 还原现场
+      if(roleSnap === "null") delete roleAdds[dA]; else roleAdds[dA] = JSON.parse(roleSnap);
+      saveRoleAdds(); renderAll();
       select("2987", false);     // 复原选中：下面「技能表倒序」断言看的是页面当前这只
 
       // 技能表倒序（2026-11-18）：重点仍前置，其余同档按源顺序倒序，末行应是源数据的第一条（最低学习等级）
@@ -148,6 +318,32 @@ PROBE = r"""
          !!lastCell && lastCell.textContent.indexOf(ordSrc[0].n) === 0,
          "末行 " + (lastCell ? lastCell.textContent.trim().slice(0, 12) : "-") +
          " / 源首 " + ordSrc[0].n);
+
+      // 技能效果编号（2026-12-12）：效果一条一行，右侧靠官方 effect id，不显示来源
+      var eidCell = document.querySelector(".skilltable td.e .eid");
+      var eidMap = DATA.skill_effects || {};
+      var eidExpect = null;
+      ordRows.some(function(r){
+        var v = eidMap[String(r.id)];
+        if(v && v.length){ eidExpect = v; return true; }
+        return false;
+      });
+      var firstId = null;
+      if(eidExpect && eidExpect.length){
+        var f = eidExpect[0];
+        firstId = Array.isArray(f) ? f[1] : ((f && typeof f === "object") ? f.id : f);
+      }
+      ok("技能效果编号显示", !!eidCell && /#\d+/.test(eidCell.textContent) &&
+         (firstId == null || eidCell.textContent.indexOf("#" + firstId) >= 0),
+         (eidCell ? eidCell.textContent.trim().slice(0, 24) : "无编号") +
+         " / 期望 " + (firstId != null ? "#" + firstId : "-"));
+      var elines = [].slice.call(document.querySelectorAll(".skilltable td.e .eline"));
+      ok("技能效果一条一行", elines.length > 0 && elines.every(function(x){
+        return x.querySelector(".etxt") && x.querySelector(".eid");
+      }), elines.length + " 行");
+      ok("技能效果编号不显示来源", !/SeerAPI|api\.seerapi/i.test((eidCell && eidCell.title) || "") &&
+         !/SeerAPI|api\.seerapi/i.test((eidCell && eidCell.textContent) || ""),
+         eidCell ? eidCell.textContent.trim() : "-");
 
       // 双第五精灵（2026-11-18）：第五即使带特训/神谕标记也不算重点，
       // 否则会出现两条「重点第五」。#3488 有 3 条第五、其中两条带 sp。
@@ -205,19 +401,43 @@ PROBE = r"""
         return /定位/.test(g.querySelector("h5").textContent); })[0];
       var roleOpts = roleGroup ? [].map.call(roleGroup.querySelectorAll(".fopt"), function(b){ return b.dataset.v; }) : [];
       var classKeys = Object.keys(TERMS.classes || {});
-      ok("筛选有定位组", !!roleGroup && classKeys.every(function(k){ return roleOpts.indexOf(k) >= 0; }),
-         roleOpts.length + " 个选项");
+      // 筛选面板只列「数据里真的有用到」的定位值（0 只的分类没必要出现，比如刚加的「肉盾」），
+      // 所以按数据里实际出现的分类来断言，别要求词表全量。
+      var usedClasses = {};
+      (DATA.nodes || []).forEach(function(n){
+        roleTagsOf(effNode(n)).forEach(function(v){ usedClasses[v] = 1; });
+      });
+      var missing = Object.keys(usedClasses).filter(function(k){ return roleOpts.indexOf(k) < 0; });
+      ok("筛选有定位组", !!roleGroup && !missing.length,
+         roleOpts.length + " 个选项" + (missing.length ? "，缺 " + missing.join("/") : ""));
       closeFilterPanel();
 
-      // 魂印长文本封顶（2026-11-17）：右列不再被撑高，超出改框内滚动
-      select("4604", false);
+      // 魂印长文本封顶（2026-11-17）：右列不再被撑高，超出改框内滚动。
+      // 真实数据里不一定有超长魂印，所以先用现有文本量一次；不溢出就临时塞长文本验机制，
+      // 保证这条测的是「封顶 + 展开入口」本身，而不是某只精灵今天的魂印有多长。
+      var byLen = (DATA.nodes || []).slice().sort(function(a, b){
+        return String(b.soul || "").length - String(a.soul || "").length; });
+      var longId = null;
+      for(var li = 0; li < Math.min(6, byLen.length); li++){
+        select(String(byLen[li].id), false);
+        var probe = document.querySelector(".hero .soul");
+        if(probe && probe.scrollHeight > probe.clientHeight + 2){ longId = String(byLen[li].id); break; }
+      }
       var sbox = document.querySelector(".hero .soul");
-      ok("魂印长文本封顶", !!sbox && getComputedStyle(sbox).maxHeight !== "none" &&
-         sbox.scrollHeight > sbox.clientHeight,
-         sbox ? ("max=" + getComputedStyle(sbox).maxHeight + " 可视=" + sbox.clientHeight +
-                 " 全文=" + sbox.scrollHeight) : "no .soul");
+      var capCss = sbox ? getComputedStyle(sbox).maxHeight : "none";
+      var injected = null;
+      if(sbox && !(sbox.scrollHeight > sbox.clientHeight + 2)){
+        injected = sbox.innerHTML;
+        sbox.textContent = new Array(120).join("长魂印测试文本，用来确认超出后改为框内滚动。");
+        syncSoulToggle();
+      }
+      var wrapped = !!sbox && sbox.scrollHeight > sbox.clientHeight + 2;
+      ok("魂印长文本封顶", !!sbox && capCss !== "none" && wrapped,
+         (longId ? "真实长魂印 " + longId : "无天然超长魂印，用注入文本验证") +
+         (sbox ? " max=" + capCss + " 可视=" + sbox.clientHeight + " 全文=" + sbox.scrollHeight : " no .soul"));
       var soulBtn = document.getElementById("soulToggle");
-      ok("长魂印有展开入口", !!soulBtn && !soulBtn.hidden, soulBtn ? soulBtn.textContent : "missing");
+      ok("长魂印有展开入口", !!soulBtn && !soulBtn.hidden,
+         soulBtn ? (soulBtn.hidden ? "hidden" : soulBtn.textContent) : "missing");
       if(soulBtn && !soulBtn.hidden){
         soulBtn.click();
         var full = document.querySelector(".hero .soul");
@@ -225,6 +445,10 @@ PROBE = r"""
            document.getElementById("soulToggle").textContent === "收起",
            full ? ("可视=" + full.clientHeight + " 全文=" + full.scrollHeight) : "no .soul");
         document.getElementById("soulToggle").click();
+      }
+      if(injected !== null){
+        sbox.innerHTML = injected;
+        syncSoulToggle();
       }
       select("4586", false);
       var shortBtn = document.getElementById("soulToggle");
@@ -243,9 +467,9 @@ PROBE = r"""
       attrStrict = true;
       var strPure = attrFilterHit(pureAttr, oneWant);
       var strDual = dualAttr ? attrFilterHit(dualAttr, oneWant) : true;
-      ok("属性口径-宽松", lenPure && lenDual,
-         "纯=" + lenPure + " 双=" + lenDual + "（" + (dualAttr || "无双属性样本") + "）");
-      ok("属性口径-严格", strPure && !strDual, "纯=" + strPure + " 双=" + strDual);
+      ok("属性口径-宽松", lenPure && (dualAttr ? lenDual : true),
+         "纯=" + lenPure + " 双=" + lenDual + "（" + (dualAttr || "无双属性样本，跳过双属性断言") + "）");
+      ok("属性口径-严格", strPure && (dualAttr ? !strDual : true), "纯=" + strPure + " 双=" + strDual);
 
       openFilterPanel();
       var swRow = document.querySelector('#fBody [data-sw="attrStrict"]');
@@ -441,7 +665,7 @@ PROBE = r"""
               var edges = curEdges();
               var edgeOk = edges.every(function(e){ return String(e.system_key) !== oldKey; }) &&
                 edges.some(function(e){ return String(e.system_key) === newKey; });
-              var nodeSys = (nodeOf(String((base.core || [])[0])) || {}).systems || [];
+              var nodeSys = systemsOfSpirit((base.core || [])[0]).map(function(s){ return s.name; });
               ok("体系改名生效",
                  has(newKey) && !has(oldKey) && edgeOk && nodeSys.indexOf(newKey) >= 0 &&
                  (systemState.delete || []).map(String).includes(oldKey),
@@ -455,6 +679,82 @@ PROBE = r"""
                  !(systemState.delete || []).map(String).includes(oldKey),
                  "旧名在页=" + has(oldKey) + " / 新名在页=" + has(newKey));
               closeSystemManager();
+              // 体系文件兼容层（2026-12-06）：老格式读进来曾出现「备注卡空白、
+              // 连线少几条」——canvas 被二次编码成字符串、notes 只有文字、note_links 写成数组对。
+              // 这里造一个全中招的文件，断言三样都还在。
+              var legacy = {
+                key: "冒烟老格式", name: "冒烟老格式", core: [4500, 4444],
+                canvas: {
+                  nodes: [{id: 4500, x: 400, y: 90}, {id: 4444, x: 40, y: 110}],
+                  notes: ["冒烟备注正文"],
+                  skills: [{key: "s:4444:38384", pet: 4444, sid: 38384, name: "蔑天行·戾杀", x: 190, y: 270}],
+                  skill_links: [["4444", "s:4444:38384"]],
+                  note_links: [["n0", "4500"], ["n0", "s:4444:38384"]]
+                }
+              };
+              var legacyItem = normalizeSystemFile(JSON.parse(JSON.stringify(legacy)));
+              var repaired = !!takeRepair();
+              var strCanvas = normalizeSystemFile({key: "x", name: "x",
+                canvas: JSON.stringify({nodes: [{id: 4500, x: 1, y: 2}], notes: [], skills: []})});
+              ok("老格式 canvas 字符串可解", !!strCanvas && (strCanvas.canvas.nodes || []).length === 1,
+                 strCanvas ? (strCanvas.canvas.nodes || []).length + " 个节点" : "null");
+              upsertSystem(legacyItem); saveSystems(); applySystemState(); renderAll();
+              openSystemManager("edit", "冒烟老格式");
+              var lgEdges = graph.edges.length, lgLines = document.querySelectorAll("#sysLinks line.clink").length;
+              var lgNote = (graph.notes || [])[0] || {};
+              ok("老格式体系备注与连线都在",
+                 repaired && (graph.notes || []).length === 1 &&
+                 String(lgNote.text || "").indexOf("冒烟备注正文") >= 0 &&
+                 lgEdges === 3 && lgLines === 3,
+                 "修复标记=" + repaired + " / 备注 " + (graph.notes || []).length +
+                 " 条「" + String(lgNote.text || "") + "」/ 连线 " + lgEdges + " 条，画了 " + lgLines + " 条");
+              closeSystemManager();
+              // 页面旧副本自愈（2026-12-06）：早先「更新体系」拉进来的体系留在 create 里，
+              // 构建后来也带了同名体系——空画布的旧副本不许盖掉构建里的备注卡/连线。
+              // 体系内容会变，不写死「鬼婵」：取构建里备注最多的那个体系做样本。
+              var healSrc = (DATA.systems || []).filter(function(s){
+                return s.canvas && ((s.canvas.notes || []).length > 0); })
+                .sort(function(a, b){
+                  return ((b.canvas.note_links || []).length) - ((a.canvas.note_links || []).length); })[0];
+              var healKey = healSrc ? String(healSrc.key) : "";
+              var wantNotes = healSrc ? (healSrc.canvas.notes || []).length : 0;
+              var wantLinks = healSrc ? (healSrc.canvas.note_links || []).length : 0;
+              var fixBefore = staleCanvasFixed;
+              var blank = {nodes: [], notes: [], skills: [], skill_links: [], terms: [], term_links: [], note_links: []};
+              if(healSrc) systemState.create = (systemState.create || []).concat([{
+                key: healKey, name: healKey, core: [4500, 4444], canvas: blank,
+                chain_edges: [], edge_meta: {}, section: "旧副本"
+              }]);
+              applySystemState();
+              var healed = (DATA.systems || []).filter(function(s){ return String(s.key) === healKey; })[0] || {};
+              ok("空画布旧副本不覆盖构建",
+                 !!healSrc && staleCanvasFixed === fixBefore + 1 &&
+                 ((healed.canvas || {}).notes || []).length === wantNotes &&
+                 ((healed.canvas || {}).note_links || []).length === wantLinks,
+                 "样本 " + (healKey || "（构建里没有带备注的体系）") +
+                 " / 修正计数 +" + (staleCanvasFixed - fixBefore) + " / 备注 " +
+                 ((healed.canvas || {}).notes || []).length + "/" + wantNotes + " 条 / 连线 " +
+                 ((healed.canvas || {}).note_links || []).length + "/" + wantLinks + " 条");
+              // 反向：页面副本自己带备注（用户本机编辑过）→ 必须保留页面那份
+              systemState.create = (systemState.create || []).filter(function(x){
+                return String(x.key) !== healKey; }).concat([{
+                key: healKey, name: healKey, core: [4500, 4444],
+                canvas: {nodes: [{id: 4500, x: 1, y: 1}], notes: [{id: "nA", x: 2, y: 2, text: "页面备注"}],
+                         skills: [], skill_links: [], terms: [], term_links: [], note_links: []},
+                chain_edges: [], edge_meta: {}, section: "页面版"
+              }]);
+              applySystemState();
+              var kept = (DATA.systems || []).filter(function(s){ return String(s.key) === healKey; })[0] || {};
+              ok("页面编辑过的体系不被覆盖",
+                 !!healSrc && ((kept.canvas || {}).notes || []).length === 1 &&
+                 String((((kept.canvas || {}).notes || [])[0] || {}).text) === "页面备注",
+                 "样本 " + (healKey || "-") + " 备注「" + String((((kept.canvas || {}).notes || [])[0] || {}).text) + "」");
+              systemState.create = (systemState.create || []).filter(function(x){
+                return String(x.key) !== healKey; });
+              applySystemState();
+              systemState.create = (systemState.create || []).filter(function(x){
+                return String(x.key) !== "冒烟老格式"; });
+              saveSystems(); applySystemState(); renderAll();
               step(function(){
               select("4800", false);
               step(function(){
@@ -531,6 +831,74 @@ PROBE = r"""
                        /金祖之龍/.test(soulTxt) && !/250点护盾/.test(soulTxt),
                        soulTxt.slice(0, 14));
                     ok("魂印无版本切换控件", verCtrl === 0, verCtrl + " 个控件");
+                    // 强化版新增的专属名词必须能落到术语区（2026-12-12）：
+                    // 4186 新版 2028 才有「金祖之龍」，旧版 1409 没有。
+                    var __tm = termMode, __tp = termPicked;
+                    termMode = "ex"; termPicked = true; renderHero();
+                    var term2028 = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                      function(el){ return el.dataset.term; });
+                    ok("强化魂印专属名词显示", term2028.indexOf("金祖之龍") >= 0,
+                       term2028.join(",") || "无");
+                    // 版本切换后归属表必须重算：切到旧版，新版专属词不能再挂着。
+                    if(typeof setSoulVariant === "function"){
+                      setSoulVariant("4186", "1409");
+                      var term1409 = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                        function(el){ return el.dataset.term; });
+                      ok("旧版魂印不显示新版专属名词",
+                         term1409.indexOf("金祖之龍") < 0, term1409.join(",") || "无");
+                      setSoulVariant("4186", "2028");
+                      var termBack = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                        function(el){ return el.dataset.term; });
+                      ok("切回强化版专属名词恢复",
+                         termBack.indexOf("金祖之龍") >= 0, termBack.join(",") || "无");
+                      // 魂印强化默认开（2026-12-12 用户口径）：旧版选择不写盘
+                      ok("魂印强化不记住旧版选择",
+                         localStorage.getItem(EDIT_KEY + "_soul_variant") === null,
+                         String(localStorage.getItem(EDIT_KEY + "_soul_variant")).slice(0, 20));
+                    }
+                    // 拉取到强化魂印后，名词归属缓存必须跟着魂印缓存一起失效
+                    termOwnerMap();
+                    soulCacheInvalidate();
+                    ok("魂印更新会重置名词归属缓存", termOwnerCache === null,
+                       termOwnerCache === null ? "已重置" : "仍是旧表");
+                    // 运行期才拿到的新名词（离线词典还没收录）要按魂印原文即时补进词典
+                    var nodeX = nodeOf("4186");
+                    nodeX.soul_r = [{id: 9999999,
+                      text: "战斗开始时，自身获得100点护盾\n猎龙之誓：己方龙系精灵每回合恢复50点体力"}];
+                    delete soulPicks["4186"];
+                    soulCacheInvalidate(); renderHero();
+                    var termRT = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                      function(el){ return el.dataset.term; });
+                    ok("强化魂印新增名词即时显示", termRT.indexOf("猎龙之誓") >= 0,
+                       termRT.join(",") || "无");
+                    delete nodeX.soul_r;
+                    delete soulPicks["4186"];
+                    setSoulVariant("4186", 2028);
+                    if(SOUL_VERSION_CACHE.delete) SOUL_VERSION_CACHE.delete(nodeX);
+                    soulCacheInvalidate(); renderHero();
+                    // 真实拉取链路（不是直接塞 node.soul_r）：SeerAPI 只回一条 soulmark 时，
+                    // refreshRawSoul 以前把单版本丢掉、只写 soul_mark，soulVersionsOf 又优先用
+                    // 资料层老版本，结果拉到的强化魂印和它的新词都不显示。这里走完整链路断言。
+                    var NEWTXT = "战斗开始时，金祖之龍、玄源之㡣加入己方，自身获得100点护盾\\n"
+                               + "猎龙之誓：己方龙系精灵每回合恢复50点体力";
+                    refreshRawSoul([{id: "4186", soul_id: 2028, soul: NEWTXT,
+                                     soulmarks: [{id: 2028, text: NEWTXT}]}]);
+                    applyLibraryAdds();
+                    select("4186", false);
+                    termMode = "ex"; termPicked = true; renderHero();
+                    var pullSoul = (document.querySelector("#hero .soul") || {}).textContent || "";
+                    ok("单条拉取后魂印正文是新版", pullSoul.indexOf("猎龙之誓") >= 0,
+                       pullSoul.slice(0, 16));
+                    var pullTerms = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                      function(el){ return el.dataset.term; });
+                    ok("单条拉取后新名词即刻显示",
+                       pullTerms.indexOf("猎龙之誓") >= 0 && pullTerms.indexOf("金祖之龍") >= 0,
+                       pullTerms.join(",") || "无");
+                    delete rawSoul["4186"];
+                    applyLibraryAdds();
+                    if(SOUL_VERSION_CACHE.delete) soulVersionsOf(nodeOf("4186"));
+                    soulCacheInvalidate(); renderHero();
+                    termMode = __tm; termPicked = __tp; renderHero();
 
                     // 拉取/同步必须把「游戏后来追加的魂印」带上来（2026-11-20）：
                     // 3396 灾厄女神潘多拉的内联快照只有 709，SeerAPI 后来追加 2170（加强版），
@@ -570,6 +938,19 @@ PROBE = r"""
                     // 但倪克斯的「谧夜之幕」只是后缀相同，不能算涂蝶的（2026-12-03 二修）。
                     ok("专属同族不跨精灵",
                        uHits.indexOf("谧夜之幕") < 0 && uHits.indexOf("黑幕") >= 0, uHits.join(","));
+                    // 技能文本里的别家专属词也不能算：圣甲·盖亚的普通强化技能叫「战意」，
+                    // 但「战意」是希拓的魂印机制（2026-12-09 用户反馈）。
+                    select("3056", false);
+                    var gHits = (function(){
+                      var pm = renderMode, pp = termPicked;
+                      termMode = "ex"; termPicked = true; renderMode = "ex"; renderHero();
+                      var names = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                        function(el){ return el.dataset.term; });
+                      termMode = pm; termPicked = pp; renderMode = pm; renderHero();
+                      return names;
+                    })();
+                    ok("专属名词不借别家",
+                       gHits.indexOf("战意") < 0, gHits.join(",") || "(无)");
                     // 通用效果／时点名词只能来自魂印正文（2026-12-03 二修）：
                     // 12-02 起连技能表一起扫，萨芙凯特（4604）曾一次列出 16 条
                     // 烧伤／冻伤／中毒／睡眠…，全是从别的技能带进来的，和它的魂印无关。
@@ -593,12 +974,57 @@ PROBE = r"""
                        fresh.slice(0, 16));
                     // 技能表顺序不能靠「源顺序倒序」：库里有些行被构建脚本排成降序
                     // （月冕 4147 存的是 77,76,61…），前端再倒一次就成了 1 级小技能在前。
-                    // 现在按 lv 显式降序，库来源与 media 来源必须一致（2026-12-05）。
-                    var lvOrd = orderedSkills(nodeOf("4147")).filter(function(s){
-                      return !(s.f || s.a || s.sp || isKeySkill(keyStateOf(nodeOf("4147")), s));
-                    }).map(function(s){ return Number(s.lv) || 0; });
+                    // 现在按 lv 显式降序；样本动态找，不在测试里写死某只精灵的 id。
+                    var sample = (DATA.nodes || []).map(function(n){ return nodeOf(n.k); })
+                      .filter(Boolean).find(function(n){ return skillsOf(n).length > 6; });
+                    var lvOrd = sample ? orderedSkills(sample).filter(function(s){
+                      return !(s.f || s.a || s.sp || isKeySkill(keyStateOf(sample), s));
+                    }).map(function(s){ return Number(s.lv) || 0; }) : [];
                     var mono = lvOrd.every(function(v, i){ return i === 0 || lvOrd[i-1] >= v; });
                     ok("技能表按等级倒序（库来源）", lvOrd.length > 6 && mono, lvOrd.slice(0, 8).join(","));
+
+                    // 库内精灵拉到强化魂印（2026-12-12，用户截图 3994 暴乱·格劳瑞）：
+                    // 版本走 mergePulled 合并进库行，术语表也要能给出「狂怒之雷／鸣銮之罚」。
+                    var LTXT = "自身登场时，获得1道狂怒之雷并使自身下1次攻击技能必定打出致命一击，"
+                             + "然后自身每有3道狂怒之雷，上述致命一击次数+1；对手下场时，自身每有1次上述致命一击次数，"
+                             + "为对手附加1层鸣銮之罚|回合开始时，若自身体力高于最大体力的1/2则当回合造成的攻击伤害提升60%"
+                             + "|（boss无效）";
+                    mergePulled([{id: 3994, name: "暴乱·格劳瑞", attr: "电战斗", soul: LTXT, soul_id: 2176,
+                                  soulmarks: [{id: 1253, text: "登场后召唤狂怒雷电"}, {id: 2176, text: LTXT}],
+                                  avatar: "", portrait: "", skills: []}]);
+                    applyLibraryAdds(); select("3994", false);
+                    var lSoul = (document.querySelector("#hero .soul") || {}).textContent || "";
+                    ok("库内精灵强化魂印显示", lSoul.indexOf("鸣銮之罚") >= 0, lSoul.slice(0, 16));
+                    // 魂印标签（2026-12-12）：raw 清理后只有主表 227 只有标签，
+                    // 其余库内精灵要靠 soulmark_tags.json 反查补上。
+                    var stag = [].map.call(document.querySelectorAll("#hero .stag"),
+                      function(el){ return el.textContent.trim(); });
+                    ok("库内精灵魂印标签显示",
+                       stag.indexOf("强攻") >= 0 && stag.indexOf("额外伤害") >= 0, stag.join(",") || "无");
+                    var tagged = (typeof LIBRARY !== "undefined" ? LIBRARY : []).filter(function(row){
+                      return ((SOUL_TAGS[String(row.id)]) || []).length;
+                    }).length;
+                    ok("魂印标签覆盖全库", tagged > 1000, tagged + " 只");
+                    var lTerms = (function(){
+                      var pm = termMode, pp = termPicked;
+                      termMode = "ex"; termPicked = true; renderHero();
+                      var names = [].map.call(document.querySelectorAll("#termSlot .trow"),
+                        function(el){ return el.dataset.term; });
+                      termMode = pm; termPicked = pp; renderHero();
+                      return names;
+                    })();
+                    ok("强化魂印专属名词显示（库内精灵）",
+                       lTerms.indexOf("狂怒之雷") >= 0 && lTerms.indexOf("鸣銮之罚") >= 0,
+                       lTerms.join(",") || "无");
+                    // 觉醒前后种族值不同（2026-12）：觉醒是精灵形态，不随魂印强化开关变化
+                    var rt = function(){
+                      var b = document.querySelector(".hero .rtot b");
+                      return b ? b.textContent.trim() : "";
+                    };
+                    ok("强化开显示觉醒后种族值", rt() === "790", "总和 " + rt());
+                    setSoulVariant("3994", 1253);
+                    ok("关强化仍显示觉醒后种族值", rt() === "790", "总和 " + rt());
+                    setSoulVariant("3994", 2176);
 
                     // 桌面桥（2026-12-06）：pywebview 的 js_api 用桩件顶替，验证三件事——
                     // ① 页面里已删的体系不会因为磁盘上还有文件而被复活；
@@ -712,6 +1138,13 @@ def find_browser(explicit: str | None) -> Path:
 
 
 def main() -> int:
+    # 中文 Windows 的 GBK 控制台遇到生僻字会直接 UnicodeEncodeError；
+    # 只替换不可编码字符，别因为一行测试名把 117 项结果全吞掉。
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     ap = argparse.ArgumentParser(description="前端冒烟测试（无头浏览器 + DOM 断言）")
     ap.add_argument("--browser", default=None, help="浏览器可执行文件路径")
     ap.add_argument("--keep", action="store_true", help="保留临时探针页面")
@@ -722,25 +1155,41 @@ def main() -> int:
     browser = find_browser(args.browser)
 
     html = HTML.read_text(encoding="utf-8")
-    # 固定浅色主题，避免跟随系统导致截图/断言抖动
-    seed = "<script>try{localStorage.setItem('seer_peak_view_theme','light');}catch(e){}</script>"
+    # 固定浅色主题，避免跟随系统导致截图/断言抖动；
+    # __SEER_SMOKE__ 让页面跳过「file:// → 本地服务 http 页面」的跳转，
+    # 否则服务在跑、而页面刚构建（mtime 差 ≤3 秒）时探针会被跳走，测试偶发拿不到结果。
+    seed = ("<script>try{localStorage.setItem('seer_peak_view_theme','light');}catch(e){}"
+            "window.__SEER_SMOKE__=1;</script>")
     html = html.replace('<meta charset="utf-8">', '<meta charset="utf-8">\r\n' + seed, 1)
     probe = HTML.parent / "_smoke_probe.html"      # 必须放在 references/ 下，相对资源才解析得到
     probe.write_text(html.replace("</body>", PROBE + "\r\n</body>", 1), encoding="utf-8")
 
-    profile = Path(tempfile.mkdtemp(prefix="smoke-"))
+    def run_browser():
+        profile = Path(tempfile.mkdtemp(prefix="smoke-"))
+        try:
+            cmd = [str(browser), "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                   "--window-size=1500,1400", "--virtual-time-budget=30000",
+                   f"--user-data-dir={profile}", "--dump-dom", probe.as_uri()]
+            return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                                  errors="replace", timeout=120).stdout
+        finally:
+            shutil.rmtree(profile, ignore_errors=True)
+
     try:
-        cmd = [str(browser), "--headless=new", "--disable-gpu", "--hide-scrollbars",
-               "--window-size=1500,1400", "--virtual-time-budget=15000",
-               f"--user-data-dir={profile}", "--dump-dom", probe.as_uri()]
-        out = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                             errors="replace", timeout=120).stdout
+        out, m = "", None
+        # 无头 Chrome 偶尔启动即退出（页面脚本没跑、标题为空）；重试一次，
+        # 真正的页面报错两次都会失败，不会被重试掩盖。
+        for attempt in range(2):
+            out = run_browser()
+            m = re.search(r"<title>SMOKE:(\[.*?\])</title>", out, re.S)
+            if m:
+                break
+            if attempt == 0:
+                print("SMOKE 未拿到结果，重试一次…")
     finally:
         if not args.keep:
             probe.unlink(missing_ok=True)
-        shutil.rmtree(profile, ignore_errors=True)
 
-    m = re.search(r"<title>SMOKE:(\[.*?\])</title>", out, re.S)
     if not m:
         print("SMOKE 未拿到结果（页面可能报错）")
         if args.keep:

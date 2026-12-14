@@ -1,0 +1,17 @@
+{
+  "generated_at": "2026-12-13",
+  "source": "SeerAPI pet_advance/28 + soulmark/2176",
+  "note": "觉醒魂印暂未建 WIKI 魂印页，图标复用旧魂印；抓图脚本清理旧文件时必须保留这些编号。",
+  "soulmark_ids": [
+    1253,
+    2176
+  ],
+  "pets": {
+    "3994": {
+      "advance_id": 28,
+      "base_soulmark": 1253,
+      "awakened_soulmark": 2176,
+      "icon_file": "文件:魂印-1229.png"
+    }
+  }
+}

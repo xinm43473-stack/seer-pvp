@@ -8,7 +8,7 @@
 本脚本把这类问题固定成一次检查，长期使用每周跑一次即可。
 
 检查项：
-  1 页面规模：节点数 vs stats.spirits vs 名册 CSV vs full_audit
+  1 页面规模：节点数 vs stats.spirits vs 名册 CSV
   2 体系：目录文件 vs 聚合 systems.json vs 前端内联
   3 名词：soul_terms.json vs 前端内联（键集合）
   4 魂印覆盖：节点是否至少有一个来源（node → media → library）
@@ -16,6 +16,7 @@
   6 库内技能为空的数量
   7 收录边界：库与全量图鉴的最大序号（超过它的新精灵进不了 query.py）
   8 残留：references/ 下的临时探针页
+  9 构建新鲜度：state／systems／counters／lineups 是否有文件比页面新（改了没重建）
 
 用法：
   python scripts/doctor.py            # 人看
@@ -41,7 +42,6 @@ TERMS = ROOT / "data" / "derived" / "soul_terms.json"
 SYSDIR = ROOT / "references" / "systems"
 AGG = ROOT / "references" / "catalog" / "systems.json"
 CSV = ROOT / "references" / "catalog" / "spirit_master_list.csv"
-AUDIT = ROOT / "references" / "catalog" / "full_audit.json"
 
 
 def load(path: Path, default=None):
@@ -102,12 +102,6 @@ def main() -> int:
                 "名册是主表导出，重跑 build_spirit_index.py")
         else:
             add("PASS", "名册", f"{csv_rows} 行，与主表一致")
-    fa = load(AUDIT, {}) or {}
-    fa_n = (fa.get("stats") or {}).get("spirits")
-    if fa_n is not None and master_n and fa_n != master_n:
-        add("WARN", "全量复查", f"full_audit.json {fa_n} 只 ≠ 主表 {master_n}", "python scripts/build_full_audit.py")
-    elif fa_n is not None:
-        add("PASS", "全量复查", f"{fa_n} 只，与主表一致")
     if master_n and master_n != n:
         only_m = only_p = None
         try:
@@ -251,6 +245,22 @@ def main() -> int:
             "要并入图鉴池：python scripts/ingest_pets.py --fill-pool（只收有魂印的）")
     elif pool_ids:
         add("PASS", "收录边界", f"库 {len(lib_ids)} 只全部在图鉴池")
+
+    # 8b 构建新鲜度：页面是构建产物，源文件比它新就说明「改了没重建」，页面读到的还是旧 DATA
+    page_mtime = VIEW.stat().st_mtime
+    sources = []
+    for sub in ("state", "systems", "counters", "lineups"):
+        folder = ROOT / "references" / sub
+        if folder.is_dir():
+            sources.extend(p for p in folder.glob("*.json") if p.is_file())
+    newer = [p for p in sources if p.stat().st_mtime > page_mtime + 1]
+    if newer:
+        newest = max(newer, key=lambda p: p.stat().st_mtime)
+        add("WARN", "构建新鲜度",
+            f"{len(newer)} 个源文件比页面新（最新 {newest.relative_to(ROOT)}）",
+            "python scripts/rebuild_view.py（不重建的话页面里还是旧 DATA）")
+    else:
+        add("PASS", "构建新鲜度", "state/systems/counters/lineups 都不比页面新")
 
     # 8 残留
     stray = sorted(p.name for p in (ROOT / "references").glob("_*.html"))

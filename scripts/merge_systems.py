@@ -32,6 +32,9 @@ def main() -> int:
         print("WARN: references/systems/index.json 还在，但已不再读取，建议删掉")
     if info["keyless"]:
         print("WARN: 这些文件没有 key，会被忽略：", "、".join(info["keyless"]))
+    if info["duplicate_keys"]:
+        print("WARN: 这些体系 key 重复，只保留排序后的第一个文件：",
+              "、".join(info["duplicate_keys"]))
     if not info["meta"]:
         print("WARN: 找不到 systems_meta.json（元信息：命名规则／证据等级／退役清单）")
     if info["unindexed"]:

@@ -3,12 +3,11 @@
 """一条命令把 references/systems/ 的变化走完整条构建链。
 
 为什么需要它（2026-11-26）：体系从 21 变 22、23 时，只改文件是不够的——
-`systems.json` 聚合、`chain_audit.json`（含每项的 chain_review）、`full_audit.json`、
-前端内联数据、体系索引快照都要跟着重算，否则 `check_roster.py` 会报一串
+`systems.json` 聚合、前端内联数据、体系索引快照都要跟着重算，
 "stale"。手工记顺序容易漏，这里固定成一条链：
 
-    [--from-github] 同步文件 → merge_systems → build_chain_audit → build_full_audit
-    → rebuild_view → systems_index --write → check_roster（只报结果，不中断）
+    [--from-github] 同步文件 → merge_systems → rebuild_view → systems_index --write
+    → check_roster（只报结果，不中断）
 
 口径：体系的名字与数量只由 `references/systems/*.json` 决定，没有数量上限；
 `systems_meta.json` 的 display_order 只影响排序，新体系会自动排到后面。
@@ -17,7 +16,6 @@
   python scripts/update_systems.py                       # 用本地文件跑完整链
   python scripts/update_systems.py --from-github         # 先从 GitHub 补文件
   python scripts/update_systems.py --from-github --overwrite   # 同名也用仓库版本覆盖
-  python scripts/update_systems.py --audit               # 连同链路审计一起重算（会改动已核等级）
 """
 from __future__ import annotations
 
@@ -88,8 +86,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="体系更新链：同步 → 聚合 → 审计 → 重建 → 校验")
     ap.add_argument("--from-github", action="store_true", help="先从 GitHub 补 references/systems 文件")
     ap.add_argument("--overwrite", action="store_true", help="配合 --from-github：同名覆盖本机文件")
-    ap.add_argument("--audit", action="store_true",
-                    help="重算 chain_audit / full_audit（会按脚本规则重算 evidence_grade、version、link_rule，改动已核等级）")
     ap.add_argument("--no-check", action="store_true", help="最后不跑 check_roster")
     args = ap.parse_args()
 
@@ -102,14 +98,6 @@ def main() -> int:
     if order["added"]:
         print("\n== 展示顺序：新体系追加到末尾：" + "、".join(order["added"]))
     run("聚合体系（单文件 → systems.json）", ["scripts/merge_systems.py"])
-    if args.audit:
-        run("重算链路审计（chain_audit + systems.json 的 chain_review）", ["scripts/build_chain_audit.py"])
-        run("重算全量复查（full_audit.json）", ["scripts/build_full_audit.py"])
-    else:
-        print("\n== 跳过链路审计重算（默认不动已核等级）")
-        print("   新增/删改体系后如 check_roster 报 chain_audit / full_audit stale，"
-              "加 --audit 重算；")
-        print("   注意 build_chain_audit 会按脚本规则重算 evidence_grade 与 version/link_rule。")
     run("重建前端（references/spirit_synergy_view.html）", ["scripts/rebuild_view.py"])
     run("生成体系索引快照（catalog/systems_index.json）", ["scripts/systems_index.py", "--write"])
 

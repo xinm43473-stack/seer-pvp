@@ -18,6 +18,7 @@
 import json
 import time
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -93,9 +94,9 @@ def main():
 
     doc = {
         "generated_at": time.strftime("%Y-%m-%d"),
+        "fetched_at": datetime.now().astimezone().isoformat(timespec="seconds"),
         "source": "https://api.seerapi.com/v1/peak_pool（GitHub: SeerAPI/seerapi）",
         "period": period,
-        "policy": "官方池只证明 BP 成本与环境地位，不换算梯度、不作胜率依据；期次变化后必须重跑本脚本并重建 strength.json。",
         "pools": pools,
         "cost_pools": costs,
     }
@@ -105,6 +106,13 @@ def main():
     for k in ("ban", "limit", "semi_limit", "expert"):
         print("  %-10s count=%s pets=%d" % (k, pools[k]["count"], len(pools[k]["ids"])))
     print("written ->", out)
+
+    # 页面实际读的是整形后的 peak_status.json；抓完立即生成，避免两份文件口径漂移。
+    try:
+        import build_peak_status
+        build_peak_status.main([])
+    except Exception as exc:  # 生成失败不掩盖抓取结果，留给 --status 单独重跑
+        print("warn: peak_status 生成失败:", exc)
 
 
 if __name__ == "__main__":

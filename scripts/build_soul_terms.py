@@ -103,6 +103,11 @@ def souls() -> list[tuple[str, str]]:
     for sid, row in (lib.get("spirits") or {}).items():
         if row.get("soul"):
             out.append((f"library:{sid}", clean(row["soul"])))
+        # 强化版可能只落在 soulmarks 里（库的 soul 字段还是老文本），
+        # 不一起扫就会漏掉强化后新增的专属名词。
+        for ver in row.get("soulmarks") or []:
+            if isinstance(ver, dict) and ver.get("text"):
+                out.append((f"library:{sid}:{ver.get('id')}", clean(ver["text"])))
 
     full = load_json(DATA / "seerapi/soul_full.json") or {}
     for sid, row in (full.get("souls") or {}).items():

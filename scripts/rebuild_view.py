@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """用最新模板 + 现有内联 DATA 重建单文件前端，并把 soul_tags 扩到全库。
 
-这是「只改样式/逻辑」时的唯一正确入口：
-- 现有 HTML 的 DATA 里是用户定制过的 218 只 / 21 体系 / 10 档评级，不能走 build_synergy_view.py。
+这是「只改样式/逻辑」时的入口：
+- 主列表以 references/spirit_synergy_view.html 的 nodes 为准；roster 只补资料，
+  不再决定名单规模。
 - 模板与 HTML 同源（只差 DATA 行与行尾），所以「新模板 + 旧 DATA」可安全产出新 HTML。
 - soul_tags：保留 nodes 的 media 主魂印标签，其余库精灵用 spirit_library 的魂印 id 反查补齐。
 
@@ -17,26 +18,35 @@ import json
 import os
 import re
 import shutil
-import tempfile
 import time
 from pathlib import Path
 
 import systems_store
 import viewdata
+import page_list
+import editor_schema
+import pick_groups
+import edits_store
+from media_payload import payload as media_payload
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = ROOT / "references" / "spirit_synergy_view.html"
+HTML = page_list.PAGE
 TPL = ROOT / "scripts" / "synergy_view_template.html"
 LIB = ROOT / "data" / "derived" / "spirit_library.json"
 MEDIA = ROOT / "data" / "seerapi" / "spirit_media.json"
+SKILL_EFFECTS = ROOT / "data" / "seerapi" / "skill_effects.json"
 INFO = ROOT / "data" / "seerapi" / "spirit_info.json"
 SCHEMA = ROOT / "references" / "catalog" / "editor_schema.json"
+SOUL_VARIANTS = ROOT / "references" / "catalog" / "soul_variants.json"
 TAG_RAW = ROOT / "data" / "seerapi_media" / "raw" / "soulmark_tag"
 MARK_RAW = ROOT / "data" / "seerapi_media" / "raw" / "soulmark"
 COMBO_RAW = ROOT / "data" / "seerapi_media" / "raw" / "element_type_combination"
 SYSDIR = ROOT / "references" / "systems"
 ROSTER = ROOT / "references" / "catalog" / "roster.json"
 TERMS = ROOT / "data" / "derived" / "soul_terms.json"
+PEAK = ROOT / "references" / "catalog" / "peak_status.json"
+LINEUPS = ROOT / "references" / "lineups"
+COUNTERS = ROOT / "references" / "counters"
 
 
 def attr_type_map() -> dict:
@@ -44,8 +54,23 @@ def attr_type_map() -> dict:
 
     单属性与双属性都在同一张表里，前端据此用「一枚组合图标」表示双属性，
     不必在两枚小图标之间留缝。
+
+    优先读 raw 原始层；raw 被清理后回落到 data/seerapi/element_types.json。
+    否则每次重建都会把已有 attr_types 合并进空表，139 个双属性图标全丢。
     """
     out: dict[str, int] = {}
+    cache = ROOT / "data" / "seerapi" / "element_types.json"
+    if cache.is_file():
+        try:
+            entries = (json.loads(cache.read_text(encoding="utf-8")) or {}).get("entries") or {}
+        except (OSError, json.JSONDecodeError):
+            entries = {}
+        if not isinstance(entries, dict):
+            entries = {}
+        for tid, name in entries.items():
+            if not name or not str(tid).isdigit():
+                continue
+            out[re.sub(r"[\s·・/、,，+]+", "", str(name))] = int(tid)
     for path in sorted(glob.glob(str(COMBO_RAW / "*.json"))):
         d = json.load(open(path, encoding="utf-8"))
         name, tid = d.get("name"), d.get("id")
@@ -61,7 +86,8 @@ def sync_editor_schema(payload: dict) -> str:
     内联 schema 由历史构建脚本拼装，本脚本只换模板不动 DATA，于是改完
     editor_schema.json 会出现「inlined editor schema differs」。这里同步编辑器真正
     依赖的几块：fields（字段定义）、limits、schema_version、system_edit；
-    terms/registries/scope/media_import 由别的来源拼装，保持原样。
+    terms/registries 由别的来源拼装；说明块（scope/media_import/extension_slots）
+    已废弃，同步时从内联 schema 移除。
     editable 跟着 fields 走，避免再出现「schema 里有字段、editable 里没有」的漂移。
     """
     editor = payload.get("editor")
@@ -74,16 +100,21 @@ def sync_editor_schema(payload: dict) -> str:
         if key in disk and inline.get(key) != disk[key]:
             inline[key] = disk[key]
             changed.append(key)
+    # 体系词表按目录实时重算：内联旧词表会把已删体系（鬼婵）或旧名留在页面上。
+    live_terms = editor_schema.terms(disk)
+    if inline.get("terms") != live_terms:
+        inline["terms"] = live_terms
+        changed.append("terms")
+    for dead in ("scope", "media_import", "extension_slots", "purpose", "design", "term_sources"):
+        if dead in inline:
+            inline.pop(dead)
+            changed.append("drop:" + dead)
     editor["schema"] = inline
-    extra = [k for k in (editor.get("editable") or []) if k in ("edge_state", "deletions")]
-    editable = [f["key"] for f in (disk.get("fields") or [])] + extra
-    dedup = []
-    for k in editable:
-        if k not in dedup:
-            dedup.append(k)
-    if editor.get("editable") != dedup:
-        editor["editable"] = dedup
-        changed.append("editable")
+    # editable 是早期「字段白名单」的副本，前端已改为按 FIELDS/EDIT_FIELDS 渲染，
+    # 留着只会和 schema 漂移，重建时直接丢掉。
+    if "editable" in editor:
+        editor.pop("editable", None)
+        changed.append("drop:editable")
     return "updated(%s)" % ",".join(changed) if changed else "same"
 
 
@@ -172,7 +203,7 @@ def soul_dirty(text: str) -> bool:
 def sanitize_soul_markup(payload: dict) -> dict:
     """清洗显示层与资料层的魂印标记，并把结果写回三个数据文件。
 
-    nodes（218 只主列表）、library（1978 只隐藏源）、media（230 只资料层）都带
+    nodes（当前页面名单）、library（隐藏源）、media（资料层）都带
     魂印原文：既有 BWIKI 的 `[sprite name=dotN]` 分条图标，也有 SeerAPI analyze
     文本里的术语锚点 `(329)`（2026-12-03 涂蝶页面上那段不明数字）。都会在页面上
     原样显示，所以统一走 clean_soul。
@@ -224,7 +255,16 @@ def sanitize_soul_markup(payload: dict) -> dict:
             if isinstance(row, dict) and scrub(row):
                 changed += 1
         if changed:
-            path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+            tmp = path.with_name(path.name + ".tmp")
+            try:
+                tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+                os.replace(tmp, path)
+            finally:
+                if tmp.exists():
+                    try:
+                        tmp.unlink()
+                    except OSError:
+                        pass
         return changed
 
     lib_changed = rewrite(LIB)
@@ -242,14 +282,14 @@ def sync_library(payload: dict) -> str:
     （ingest_pets.py 写入）进不了页面。这里以磁盘为准：已有行保持原顺序，新行按 id 追加。
     """
     if not LIB.exists():
-        return "missing"
+        raise RuntimeError(f"隐藏库文件不存在：{LIB}（页面需要它，不能用旧内联数据顶替）")
     try:
         doc = json.loads(LIB.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return "unreadable"
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"隐藏库读不了：{LIB}（{exc}）") from exc
     rows = doc.get("spirits") or {}
     if not isinstance(rows, dict) or not rows:
-        return "empty"
+        raise RuntimeError(f"隐藏库为空或结构不对：{LIB}")
     lib = payload.setdefault("library", {})
     cur = lib.get("spirits") or []
     order = [str(x.get("id")) for x in cur]
@@ -268,26 +308,125 @@ def sync_library(payload: dict) -> str:
     return "same"
 
 
+def sync_soul_variants(payload: dict) -> str:
+    """把确实存在的新老魂印补进库行。
+
+    2026-12-11：3592 幽冥帝尊·修罗在 SeerAPI 有 886（老）和 2169（新）
+    两条魂印，但派生库只保留了老版。这里用独立覆盖文件补全，页面才有多版本
+    可切换；没有多版本的精灵完全不受影响。
+    """
+    if not SOUL_VARIANTS.is_file():
+        return "missing"
+    try:
+        doc = json.loads(SOUL_VARIANTS.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "unreadable"
+    variants = doc.get("variants") or {}
+    if not isinstance(variants, dict):
+        return "empty"
+    rows = (payload.get("library") or {}).get("spirits") or []
+    touched = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        sid = str(row.get("id"))
+        got = variants.get(sid)
+        if not isinstance(got, list) or not got:
+            continue
+        rows_out = []
+        for item in got:
+            if not isinstance(item, dict) or item.get("id") is None:
+                continue
+            text = str(item.get("text") or "").strip()
+            if not text:
+                continue
+            out = dict(item)
+            out["id"] = int(item["id"])
+            out["text"] = text
+            if isinstance(out.get("tags"), list):
+                out["tags"] = [str(x) for x in out["tags"] if x]
+            rows_out.append(out)
+        if not rows_out:
+            continue
+        rows_out.sort(key=lambda x: x["id"])
+        newest = rows_out[-1]
+        row["soulmarks"] = rows_out
+        row["soul"] = newest["text"]
+        row["soul_id"] = newest["id"]
+        tags = newest.get("tags")
+        if isinstance(tags, list) and tags:
+            payload.setdefault("soul_tags", {})[sid] = tags
+        touched += 1
+    return "+%d" % touched if touched else "same"
+
+
 def sync_race(payload: dict) -> str:
     """把 base_stats 补进六维表：资料层没有的，用库行自带的 base_stats。"""
     race = payload.setdefault("race", {})
     rows = dict((payload.get("media") or {}).get("spirits") or {})
+    # media 的压缩层不带 base_stats；缺六维时直接读完整资料源补。
+    media_path = ROOT / "data" / "seerapi" / "spirit_media.json"
+    if media_path.is_file():
+        try:
+            media_doc = json.loads(media_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            media_doc = {}
+        for sid, row in (media_doc.get("spirits") or {}).items():
+            if isinstance(row, dict):
+                current = rows.get(str(sid))
+                if not isinstance(current, dict):
+                    current = {}
+                # 压缩层可能已经有该 id（但没有 base_stats），不能 setdefault
+                current = dict(current)
+                if row.get("base_stats"):
+                    current["base_stats"] = row["base_stats"]
+                rows[str(sid)] = current
     # 新入库精灵不进 media（media 只服务主表可编辑精灵），base_stats 存在库行里
     for row in (payload.get("library") or {}).get("spirits") or []:
         if isinstance(row.get("base_stats"), dict):
             rows.setdefault(str(row.get("id")), {"base_stats": row["base_stats"]})
-    added = 0
+    added = updated = 0
     for sid, row in rows.items():
         key = str(sid)
-        if key in race:
-            continue
         bs = row.get("base_stats") or {}
         vals = [bs.get("hp"), bs.get("atk"), bs.get("def"),
                 bs.get("sp_atk"), bs.get("sp_def"), bs.get("spd"), bs.get("total")]
-        if all(isinstance(v, (int, float)) for v in vals[:6]):
-            race[key] = vals
+        if not all(isinstance(v, (int, float)) for v in vals[:6]):
+            continue
+        old = race.get(key)
+        if old == vals:
+            continue
+        race[key] = vals
+        if old is None:
             added += 1
+        else:
+            updated += 1
+    if updated:
+        return "+%d / 更新 %d" % (added, updated)
     return "+%d" % added if added else "same"
+
+
+def sync_race_adv(payload: dict) -> str:
+    """觉醒种族值：觉醒是精灵形态，不随「魂印强化」UP/-- 变化。
+    data/seerapi/pet_advance.json 由 fetch_pet_advance.py 生成，键＝精灵 id。"""
+    path = ROOT / "data" / "seerapi" / "pet_advance.json"
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return "none"
+    pets = doc.get("pets") or {}
+    if not isinstance(pets, dict):
+        return "none"
+    out = {}
+    for sid, row in pets.items():
+        if not isinstance(row, dict):
+            continue
+        stats = row.get("stats")
+        soul_id = row.get("soul_id")
+        if isinstance(stats, list) and len(stats) >= 7 and soul_id is not None:
+            out[str(sid)] = {"s": int(soul_id), "v": stats[:7]}
+    payload["race_adv"] = out
+    return "%d" % len(out)
 
 
 def sync_soul_tags(payload: dict) -> str:
@@ -308,11 +447,8 @@ def sync_soul_tags(payload: dict) -> str:
 def sync_library_skills(payload: dict) -> dict:
     """把 data/derived/spirit_library.json 的技能行同步进内联库。
 
-    build_synergy_view.py 负责整体注入 library 层，但它依赖已删除的 raw 抓取层；
-    补抓脚本（fetch_missing_skills.py）改的是 spirit_library.json，若不同步，
-    页面里这些精灵的技能表仍是空的（2026-11-18 「无限自由没有技能」即此）。
-    只覆盖「库里有非空技能」的条目，空值一律保留内联原样。
-    """
+    库文件是技能唯一真源：有则覆盖，空也覆盖（不能用旧内联技能顶着，
+    否则补抓/删技能后页面永远显示旧表）。"""
     rows = (payload.get("library") or {}).get("spirits") or []
     if not isinstance(rows, list) or not LIB.exists():
         return {"filled": 0, "skipped": 0}
@@ -321,14 +457,74 @@ def sync_library_skills(payload: dict) -> dict:
     for row in rows:
         key = str(row.get("id"))
         fresh = (src.get(key) or {}).get("skills") or []
-        if fresh and row.get("skills") != fresh:
+        if row.get("skills") != fresh:
             row["skills"] = fresh
             filled += 1
     return {"filled": filled, "skipped": len(rows) - filled}
 
 
+def sync_peak(payload: dict) -> str:
+    """把 references/catalog/peak_status.json 同步进内联 DATA.peak。
+
+    周五自动更新只改 JSON，页面若不同步就会继续显示旧池；这里让 rebuild_view
+    每次重建都把最新快照带上，并在页头/面板显示数据期次。
+    """
+    if not PEAK.exists():
+        payload.pop("peak", None)
+        return "missing（先跑 scripts/fetch_peak_pools.py）"
+    doc = json.loads(PEAK.read_text(encoding="utf-8"))
+    doc.setdefault("status", "ready")
+    payload["peak"] = doc
+    return "%d pets / %d banned / %s" % (
+        len(doc.get("pets") or {}),
+        (doc.get("stats") or {}).get("banned", 0),
+        (doc.get("period") or {}).get("start", "-"))
+
+
+def sync_lineups(payload: dict) -> str:
+    """检查 references/lineups/（一个阵容一个文件 + _index.json），不内联进页面。
+
+    页面启动时通过 /api/lineups（桌面版走 list_lineups）直接读这些文件，
+    它们就是唯一真源。合集 lineups.json 已删除：那种「一份全量快照」既会
+    沉淀旧阵容，也会让两个人同时改时互相覆盖。这里只做校验和汇报。
+    """
+    payload.pop("lineups", None)
+    if not LINEUPS.is_dir():
+        return "missing"
+    teams, broken = [], 0
+    for path in sorted(LINEUPS.glob("*.json")):
+        if path.name.lower() == "_index.json":
+            continue
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8-sig"))
+        except (OSError, json.JSONDecodeError) as exc:
+            print("WARN: 阵容文件读不了:", path.name, exc)
+            broken += 1
+            continue
+        if not isinstance(doc, dict) or not doc.get("id"):
+            broken += 1
+            continue
+        teams.append(doc)
+    selected = "-"
+    index_path = LINEUPS / "_index.json"
+    if index_path.is_file():
+        try:
+            index = json.loads(index_path.read_text(encoding="utf-8-sig"))
+            selected = str(index.get("selected") or "-")
+            order = [str(x) for x in (index.get("order") or [])]
+            rank = {k: i for i, k in enumerate(order)}
+            teams.sort(key=lambda t: rank.get(str(t.get("id")), len(rank)))
+        except (OSError, json.JSONDecodeError):
+            pass
+    if broken:
+        print("WARN: %d 个阵容文件不合格（缺 id 或读不了）" % broken)
+    return "%d teams / selected %s%s" % (len(teams), selected,
+                                         "（坏文件 %d）" % broken if broken else "")
+
+
 def soul_tags_by_library(payload: dict) -> dict:
-    """全库魂印标签：先按魂印 id → 标签名建表，再用 spirit_library 的魂印反查。"""
+    """全库魂印标签：先按魂印 id → 标签名建表，再用 spirit_library 的魂印反查。
+    raw 文件被清理后，退回 fetch_soulmark_tags.py 落盘的 soulmark_tags.json。"""
     names: dict[int, str] = {}
     for path in sorted(glob.glob(str(TAG_RAW / "*.json"))):
         d = json.load(open(path, encoding="utf-8"))
@@ -343,6 +539,17 @@ def soul_tags_by_library(payload: dict) -> dict:
         tags = [names[x] for x in ids if x in names]
         if tags:
             mark_tags[str(d.get("id"))] = tags
+
+    # raw 没了以后，用标签接口反查出来的成品表（20 个请求覆盖全库）
+    live_path = ROOT / "data" / "seerapi" / "soulmark_tags.json"
+    if live_path.is_file():
+        try:
+            live = (json.loads(live_path.read_text(encoding="utf-8")).get("marks") or {})
+            for sid, tags in live.items():
+                if isinstance(tags, list) and tags and str(sid) not in mark_tags:
+                    mark_tags[str(sid)] = [str(x) for x in tags]
+        except (OSError, json.JSONDecodeError):
+            pass
 
     tags = dict(payload.get("soul_tags") or {})
     if LIB.exists():
@@ -383,6 +590,9 @@ def sync_systems(payload: dict, only_existing: bool = False) -> dict:
         print("WARN: references/systems/index.json 已不再读取，建议删掉")
     if info["keyless"]:
         print("WARN: 这些体系文件没有 key，会被忽略：", "、".join(info["keyless"]))
+    if info["duplicate_keys"]:
+        print("WARN: 这些体系 key 重复，只保留排序后的第一个文件：",
+              "、".join(info["duplicate_keys"]))
     if info["unindexed"]:
         print("WARN: %d 个体系不在展示顺序里，按文件名排到最后：%s"
               % (len(info["unindexed"]), "、".join(info["unindexed"])))
@@ -437,6 +647,11 @@ def sync_systems(payload: dict, only_existing: bool = False) -> dict:
                 "note": str(meta.get("note") or "").strip(),
             })
     payload["edges"] = edges
+    sync_outside(payload)
+    # 节点上不再保留「所属体系」副本：页面按系统文件现算，避免旧值在重建后继续流传。
+    for node in list(payload.get("nodes") or []) + list((payload.get("outside") or {}).values()):
+        node.pop("systems", None)
+        node.pop("system_keys", None)
 
     stats = payload.setdefault("stats", {})
     stats["systems"] = len(ordered)
@@ -453,86 +668,152 @@ def sync_systems(payload: dict, only_existing: bool = False) -> dict:
         stats["media_images"] = mstats["images"]
     if mstats.get("skills") is not None:
         stats["media_skills"] = mstats["skills"]
-    fa_path = ROOT / "references" / "catalog" / "full_audit.json"
-    if fa_path.exists():
-        try:
-            fa = json.loads(fa_path.read_text(encoding="utf-8"))
-            if isinstance(fa.get("stats"), dict) and fa["stats"].get("conflicts") is not None:
-                stats["audit_conflicts"] = fa["stats"]["conflicts"]
-        except (OSError, json.JSONDecodeError):
-            pass
-    leads_path = ROOT / "references" / "catalog" / "historical_leads.json"
-    if leads_path.exists():
-        try:
-            leads = json.loads(leads_path.read_text(encoding="utf-8"))
-            stats["archived_leads"] = len(leads.get("items") or [])
-        except (OSError, json.JSONDecodeError):
-            pass
-    chain_path = ROOT / "references" / "catalog" / "chain_audit.json"
-    if chain_path.exists():
-        try:
-            chain = json.loads(chain_path.read_text(encoding="utf-8"))
-            stats["verified_pairs"] = len(chain.get("verified_pairs") or [])
-            stats["verified_synergies"] = len(chain.get("items") or [])
-        except (OSError, json.JSONDecodeError):
-            pass
     return {"systems": len(ordered), "edges": len(edges), "added": added, "updated": updated}
+
+
+def sync_outside(payload: dict) -> str:
+    """把体系成员/连线端点/画布点名的精灵对账成 outside 参照节点。
+
+    真源只有 references/systems/*.json 的成员名单：每次重建都按它重算，
+    缺的补进来，不再被任何体系点名的旧 outside 删掉。成员 id 不是正整数
+    就直接让构建失败，避免又出现「体系里有、页面里悄悄没有」。
+    """
+    page = {int(n["id"]) for n in payload.get("nodes") or [] if isinstance(n.get("id"), int)}
+    # 用户从库里加进列表的精灵（library.adds）运行时也是正式节点，
+    # 不能再给它们建 outside 副本，否则同 key 的参照节点会盖住正式节点。
+    for sid in ((payload.get("library") or {}).get("adds") or []):
+        try:
+            page.add(int(sid))
+        except (TypeError, ValueError):
+            pass
+    need = set()
+    problems = []
+
+    def add(value, where, strict=True):
+        try:
+            sid = int(value)
+        except (TypeError, ValueError):
+            sid = None
+        if sid is None or sid <= 0:
+            if strict:
+                problems.append("%s: %r" % (where, value))
+            return
+        need.add(sid)
+
+    for sys_item in payload.get("systems") or []:
+        name = str(sys_item.get("name") or sys_item.get("key"))
+        for field in ("core", "support", "counter"):
+            for sid in sys_item.get(field) or []:
+                add(sid, "%s.%s" % (name, field))
+        for pair in sys_item.get("chain_edges") or []:
+            if isinstance(pair, (list, tuple)) and len(pair) == 2:
+                add(pair[0], "%s.chain_edges" % name)
+                add(pair[1], "%s.chain_edges" % name)
+            else:
+                problems.append("%s.chain_edges: %r" % (name, pair))
+        canvas = sys_item.get("canvas") or {}
+        nodes = canvas.get("nodes")
+        if isinstance(nodes, dict):
+            for key in nodes:
+                add(key, "%s.canvas" % name, strict=False)
+        elif isinstance(nodes, list):
+            for row in nodes:
+                if isinstance(row, dict):
+                    add(row.get("id", row.get("k")), "%s.canvas" % name, strict=False)
+
+    if problems:
+        raise SystemExit("体系成员 id 非法，构建中止：\n  - " + "\n  - ".join(problems))
+
+    for a, entries in (payload.get("links") or {}).items():
+        add(a, "links", strict=False)
+        for entry in entries or []:
+            if isinstance(entry, dict):
+                add(entry.get("to"), "links.%s" % a, strict=False)
+    outside = payload.setdefault("outside", {})
+    want = need - page
+    existing = {}
+    for key, node in list(outside.items()):
+        try:
+            existing[int(key)] = node
+        except (TypeError, ValueError):
+            outside.pop(key, None)
+    added = sorted(want - set(existing))
+    removed = sorted(set(existing) - want)
+    for sid in removed:
+        outside.pop(str(sid), None)
+    if added:
+        elves, dropped = {}, {}
+        try:
+            pool = json.loads((ROOT / "data" / "bwiki" / "pool.json").read_text(encoding="utf-8"))
+            elves = {x["id"]: x for x in pool.get("elves", []) if isinstance(x, dict)}
+            dropped = {x["id"]: x for x in pool.get("dropped", []) if isinstance(x, dict)}
+        except (OSError, json.JSONDecodeError):
+            pass
+        for sid in added:
+            src = elves.get(sid) or dropped.get(sid) or {}
+            outside[str(sid)] = {
+                "k": str(sid), "id": sid,
+                "name": src.get("name") or ("序号 %d" % sid),
+                "attr": src.get("attr") or "—",
+                "hint": "体系/连线点名的组件或对位对象，未进入可选精灵列表，仅作参照",
+                "outside": True,
+                "classes": [], "custom_fields": {}, "key_skills": [],
+                "marked_deleted": False, "note": "", "portrait": "",
+                "rating": "", "rel_count": 0, "roles": [], "skills": [], "soul_mark": "",
+                "aliases": [],
+            }
+    # 不变量：体系点名的每个成员都必须能在页面里找到（正式节点或参照节点）。
+    unresolved = sorted(need - page - set(int(k) for k in outside))
+    if unresolved:
+        raise SystemExit("以下体系成员在页面里没有节点：%s" % unresolved)
+    return "+%d / -%d" % (len(added), len(removed))
 
 
 def sync_media(payload: dict) -> str:
     """data/seerapi/spirit_media.json → 内联 DATA.media。
 
-    2026-12-02：以前只有禁跑的 build_synergy_view.py 会写媒体层，补抓/入库后
-    常规重建不会更新，check_roster 还会因「两处不一致」报错。这里按同一套短键
-    结构重算，每次重建都跟磁盘对齐。
+    只保留当前 page nodes 与资料层参照；旧名单里多出来的媒体不再带进页面。
     """
-    path = ROOT / "data" / "seerapi" / "spirit_media.json"
-    if not path.exists():
-        return "missing"
-    try:
-        doc = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return "unreadable"
-    out: dict[str, dict] = {}
-    for key, s in (doc.get("spirits") or {}).items():
-        soul_rows = [{
-            "id": r.get("id"), "text": r.get("text", ""), "desc": r.get("desc", ""),
-            "formatted": r.get("formatted", ""), "field": r.get("source_field", ""),
-            "primary": bool(r.get("is_primary")), "tags": r.get("tags", []),
-            "api": r.get("api_url", ""),
-        } for r in s.get("soulmarks", [])]
-        skill_rows = []
-        for r in s.get("skills", []):
-            effect = "；".join(str(x).strip() for x in (r.get("effects") or []) if str(x).strip())[:300]
-            desc = str(r.get("info") or "").strip()[:120]
-            if not effect and desc and not r.get("effects"):
-                effect, desc = desc, ""
-            skill_rows.append({
-                "id": r.get("id"), "n": r.get("name", ""), "p": r.get("power"),
-                "pp": r.get("max_pp"), "pr": r.get("priority"),
-                "cat": r.get("category", ""), "t": r.get("type", ""),
-                "icon": r.get("type_icon", ""),
-                "f": int(bool(r.get("is_fifth"))), "a": int(bool(r.get("is_advanced"))),
-                "sp": int(bool(r.get("is_special"))), "lv": r.get("learning_level"),
-                "e": effect, "d": desc, "api": r.get("api_url", ""),
-            })
-        out[str(key)] = {
-            "name": s.get("name", ""), "rid": s.get("resource_id"),
-            "type": (s.get("type") or {}).get("name", ""),
-            "images": s.get("images", {}), "soul": soul_rows,
-            "skills": skill_rows, "api": s.get("api_url", ""),
-        }
     before = len((payload.get("media") or {}).get("spirits") or {})
-    payload["media"] = {
-        "status": doc.get("status", "placeholder"),
-        "generated_at": doc.get("generated_at", ""),
-        "source": doc.get("source", {}),
-        "asset_root": doc.get("asset_root", "../assets/seerapi"),
-        "field_policy": doc.get("field_policy", {}),
-        "stats": doc.get("stats", {}),
-        "spirits": out,
-    }
-    return "%d -> %d" % (before, len(out))
+    keep = {str(n.get("id")) for n in (payload.get("nodes") or []) if n.get("id") is not None}
+    keep |= set(payload.get("outside") or {})
+    info = media_payload(keep)
+    if info.get("status") != "ready" or not info.get("spirits"):
+        raise RuntimeError(
+            "资料层不是 ready：data/seerapi/spirit_media.json 缺失或为空；"
+            "先跑 build_spirit_media.py，不能用空媒体顶掉页面画像。"
+        )
+    payload["media"] = info
+    stats = payload.setdefault("stats", {})
+    stats["media_spirits"] = len(info.get("spirits") or {})
+    stats["media_images"] = (info.get("stats") or {}).get("images", stats.get("media_images", 0))
+    stats["media_skills"] = (info.get("stats") or {}).get("skills", stats.get("media_skills", 0))
+    return "%d -> %d" % (before, len(info.get("spirits") or {}))
+
+
+def sync_skill_effects(payload: dict) -> str:
+    """data/seerapi/skill_effects.json → 内联 DATA.skill_effects（技能 id → 逐条效果与官方编号）。
+
+    2026-12-12：图鉴技能表按「一条效果一行、编号靠右」显示。
+    页面只用媒体层/库里出现的技能，所以这里按当前页面的技能 id 过滤，避免把整张表塞进页面。
+    """
+    if not SKILL_EFFECTS.exists():
+        payload.pop("skill_effects", None)
+        return "no data/seerapi/skill_effects.json（先跑 scripts\\fetch_skill_effects.py）"
+    doc = json.loads(SKILL_EFFECTS.read_text(encoding="utf-8"))
+    all_map = doc.get("skills") or {}
+    keep = set()
+    for row in (payload.get("media") or {}).get("spirits", {}).values():
+        for sk in row.get("skills") or []:
+            if isinstance(sk, dict) and sk.get("id") is not None:
+                keep.add(str(sk["id"]))
+    for row in (payload.get("library") or {}).get("spirits") or []:
+        for sk in (row or {}).get("skills") or []:
+            if isinstance(sk, dict) and sk.get("id") is not None:
+                keep.add(str(sk["id"]))
+    out = {k: v for k, v in all_map.items() if k in keep and v}
+    payload["skill_effects"] = out
+    return "%d 个技能有编号 / 页面用到 %d 个技能" % (len(out), len(keep))
 
 
 def sync_terms(payload: dict) -> str:
@@ -576,33 +857,387 @@ def sync_terms(payload: dict) -> str:
     return "updated(%s)" % ",".join(changed)
 
 
+def sync_counter_files() -> str:
+    """state/view_counter_adds.json 与 references/counters/ 双向合并，再重建聚合表。
+
+    页面只能写 state（浏览器不碰 references/counters/），但「被克制」的真源是
+    一个 owner 一个 .json，而且允许手写/导入。两份各存一份的后果是：页面里加的
+    成员只在 state，catalog 没有，check_roster 永远报「counter additions are stale」。
+
+    合并规则按 mtime，谁新谁算数，避免把任何一种改法吞掉：
+
+    - state 里的 owner，目录里没有 → 落成 owner-<id>.json；
+    - state 里有、目录里也有：目录文件比 state 新 → 保留文件（手改/导入优先），
+      否则用页面值覆盖；
+    - 目录里有、state 里没有：文件比 state 新 → 保留并带进页面（手加的 owner），
+      否则视为页面里删掉了这个 owner，删文件。
+
+    最后用目录重建 catalog/counter_groups.json；页面会读这份合并结果，
+    所以手改目录和页面里改都能生效。state 缺失或为空时不动目录。
+    """
+    path = ROOT / "references" / "state" / "view_counter_adds.json"
+    if not path.exists():
+        return "skipped(state 缺失)"
+    try:
+        state_mtime = path.stat().st_mtime
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return "unreadable(%s)" % exc
+    groups = doc.get("groups") if isinstance(doc, dict) else None
+    if not isinstance(groups, dict) or not groups:
+        return "skipped(state 为空)"
+
+    COUNTERS.mkdir(parents=True, exist_ok=True)
+    existing: dict[str, Path] = {}
+    for p in COUNTERS.glob("owner-*.json"):
+        owner = p.stem[len("owner-"):]
+        try:
+            got = json.loads(p.read_text(encoding="utf-8-sig")).get("owner")
+            if got is not None:
+                owner = str(got)
+        except (OSError, json.JSONDecodeError, AttributeError):
+            pass
+        existing[owner] = p
+
+    def rows_of(p: Path) -> list | None:
+        try:
+            got = json.loads(p.read_text(encoding="utf-8-sig")).get("rows")
+            return got if isinstance(got, list) else None
+        except (OSError, json.JSONDecodeError):
+            return None
+
+    wanted = {str(k) for k in groups}
+    written = removed = kept = 0
+    for owner, rows in groups.items():
+        owner = str(owner)
+        target = existing.get(owner) or COUNTERS / ("owner-%s.json" % pick_groups.slug(owner))
+        file_rows = rows_of(target) if target.is_file() else None
+        if file_rows == rows:
+            continue                              # 两边一致，什么都不用做
+        if file_rows is not None and target.stat().st_mtime > state_mtime + 1:
+            kept += 1                             # 目录比 state 新：手改优先
+            continue
+        if not isinstance(rows, list) or not rows:
+            if target.is_file():                  # 页面里清空某个 owner = 删掉文件
+                target.unlink()
+                removed += 1
+            continue
+        payload = {
+            "$schema": "seer-counter-adds/1",
+            "owner": int(owner) if owner.lstrip("-").isdigit() else owner,
+            "rows": rows,
+        }
+        if target.is_file():
+            try:
+                if json.loads(target.read_text(encoding="utf-8-sig")) == payload:
+                    continue
+            except (OSError, json.JSONDecodeError):
+                pass
+        tmp = target.with_name(target.name + ".tmp")
+        try:
+            tmp.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8")
+            os.replace(tmp, target)
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+        written += 1
+    for owner, p in existing.items():
+        if owner in wanted or not p.is_file():
+            continue
+        if p.stat().st_mtime > state_mtime + 1:
+            kept += 1                            # 手加/导入的 owner，保留
+        else:
+            p.unlink()
+            removed += 1
+
+    # 目录 → 聚合表；只重写 counter_groups.json，不碰 roles 那两份（避免覆盖页面里的同定位编辑）
+    agg = pick_groups.build_counter_doc(pick_groups.scan_counters())
+    agg_path = ROOT / "references" / "catalog" / "counter_groups.json"
+    old = None
+    try:
+        old = json.loads(agg_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        pass
+    if old != json.loads(json.dumps(agg, ensure_ascii=False)):
+        tmp = agg_path.with_name(agg_path.name + ".tmp")
+        try:
+            tmp.write_text(json.dumps(agg, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8")
+            os.replace(tmp, agg_path)
+        finally:
+            if tmp.exists():
+                try:
+                    tmp.unlink()
+                except OSError:
+                    pass
+    return "files +%d -%d kept %d / owners %d" % (
+        written, removed, kept, len(agg.get("groups") or {}))
+
+
+def sync_pick_groups(payload: dict) -> str:
+    """把 catalog 里的相似定位 / 被克制聚合表同步进内联 DATA。
+
+    目录 references/roles/、references/counters/ 是真源，先跑
+    `python scripts/pick_groups.py --write` 生成聚合表，再重建。
+    组数变化会影响连线与统计，这里只同步展示字段并提示重跑 rebuild_view.py；
+    owner 添加（role_adds / counter_adds）只影响展示层，可直接同步。
+    """
+    role_path = ROOT / "references" / "catalog" / "role_groups.json"
+    adds_path = ROOT / "references" / "state" / "view_role_adds.json"
+    counter_path = ROOT / "references" / "catalog" / "counter_groups.json"
+    try:
+        role_doc = json.loads(role_path.read_text(encoding="utf-8"))
+        adds_doc = json.loads(adds_path.read_text(encoding="utf-8")) if adds_path.exists() else {"groups": {}}
+        counter_doc = json.loads(counter_path.read_text(encoding="utf-8")) if counter_path.exists() else {"groups": {}}
+    except (OSError, json.JSONDecodeError) as exc:
+        return "unreadable(%s)" % exc
+
+    groups = role_doc.get("groups") or []
+    payload["roles"] = groups
+    payload["role_adds"] = {"groups": adds_doc.get("groups") or {}}
+    payload["counter_adds"] = {"groups": counter_doc.get("groups") or {}}
+
+    stats = payload.setdefault("stats", {})
+    before = stats.get("role_groups")
+    stats["role_groups"] = len(groups)
+    stats["role_pairs"] = sum(
+        1 for arr in (payload.get("links") or {}).values()
+        for x in arr if x.get("group") == "相似定位")
+    return "updated" if before == len(groups) else ("updated(role_groups %s -> %s)"
+                                                    % (before, len(groups)))
+
+
+def _purge_deprecated_text(value):
+    """把审计里残留的旧分层措辞换成中性说法，页面不再出现“深研”。"""
+    if isinstance(value, str):
+        for old, new in (("已深研精灵", "已完成核验精灵"), ("逐只深研", "逐只核验"),
+                         ("深研层", "已录入"), ("深研精灵", "已录入精灵"),
+                         ("深研战术", "战术"), ("深研说明", "说明"),
+                         ("深研定位", "战术定位"), ("深研状态", "战术状态"),
+                         ("深研完成", "战术完成"), ("深研中", "战术核验中"),
+                         ("深研", "战术")):
+            value = value.replace(old, new)
+        return value
+    if isinstance(value, list):
+        return [_purge_deprecated_text(x) for x in value]
+    if isinstance(value, dict):
+        return {k: _purge_deprecated_text(v) for k, v in value.items()}
+    return value
+
+
+def strip_deprecated_layers(payload: dict) -> int:
+    """删除已弃用的「层级」字段，页面不再出现已录入等分层文案。"""
+    removed = 0
+    for node in list(payload.get("nodes") or []) + list((payload.get("outside") or {}).values()):
+        for key in ("main", "layers", "play", "status"):
+            if key in node:
+                node.pop(key, None)
+                removed += 1
+        audit = node.get("audit")
+        if isinstance(audit, dict):
+            for key in ("main_layer", "layers", "roles", "play_chars", "review_priority"):
+                if key in audit:
+                    # roles 是旧复核文件的副本，页面不读；留着会把已删定位词带回来。
+                    audit.pop(key, None)
+                    removed += 1
+            conflicts = audit.get("conflicts")
+            if isinstance(conflicts, list):
+                keep = [x for x in conflicts if "战术说明" not in str(x)]
+                if len(keep) != len(conflicts):
+                    audit["conflicts"] = keep
+                    removed += 1
+            node["audit"] = _purge_deprecated_text(audit)
+    for key in ("layers", "deep_labels"):
+        if key in payload:
+            payload.pop(key, None)
+            removed += 1
+    editor = payload.get("editor")
+    if isinstance(editor, dict):
+        schema = editor.get("schema")
+        if isinstance(schema, dict):
+            for key in ("layers", "deep_labels", "deep_layer"):
+                if key in schema:
+                    schema.pop(key, None)
+                    removed += 1
+            registries = schema.get("registries")
+            if isinstance(registries, dict) and "layers" in registries:
+                registries.pop("layers")
+                removed += 1
+            forbidden = schema.get("forbidden_patch_keys")
+            if isinstance(forbidden, list) and "layers" in forbidden:
+                forbidden.remove("layers")
+                removed += 1
+    stats = payload.get("stats")
+    if isinstance(stats, dict) and "layers" in stats:
+        stats.pop("layers", None)
+        removed += 1
+    return removed
+
+
+def role_class_vocab():
+    """当前分类词表：只认 core_roles.json#role_classes 里还在的词。"""
+    try:
+        doc = json.loads((ROOT / "references" / "catalog" / "core_roles.json").read_text(encoding="utf-8"))
+        return set((doc.get("role_classes") or {}).keys())
+    except (OSError, json.JSONDecodeError):
+        return set()
+
+
+def normalize_classes(values, vocab=None):
+    """按当前词表过滤分类，并去重。
+
+    老标签页/旧存档可能把已经删掉的分类（2026-12-11 删掉的「特殊」「其他」）写回 state，
+    这里滤掉，免得内联进页面又被 check_roster 判成非法分类。
+    """
+    vocab = role_class_vocab() if vocab is None else vocab
+    out = []
+    for v in values or []:
+        s = str(v).strip()
+        if not s or (vocab and s not in vocab):
+            continue
+        if s not in out:
+            out.append(s)
+    return out
+
+
+def apply_view_files(payload: dict) -> str:
+    """把浏览器写出的真实文件合并进内联 DATA。
+
+    页面连接 references 目录后写 references/state/；编辑字段按
+    edits/<字段>/<id>.json 存放，这里聚合成覆盖层，不再依赖 localStorage。
+    """
+    # 字段顺序固定成编辑器 schema 的顺序：之前用 set 遍历，Python 每次哈希种子不同，
+    # 同一份编辑目录会构建出键顺序不同的内联 JSON，check/对比永远不幂等。
+    fields, seen_fields = [], set()
+    for f in (json.loads(SCHEMA.read_text(encoding="utf-8")).get("fields") or []):
+        key = str(f.get("key"))
+        if key not in seen_fields:
+            seen_fields.add(key)
+            fields.append(key)
+    by_key = {str(n.get("k")): n for n in (payload.get("nodes") or [])}
+    # 2026-12-13 用户口径：除 SeerAPI 原始资料外，用户可编辑字段按
+    # state/edits/<字段>/<id>.json 存放；这里读目录聚合成覆盖层。
+    try:
+        edit_doc = edits_store.read_doc()
+    except OSError as exc:
+        return "edits unreadable: %s" % exc
+    changed = 0
+    persisted = {}
+    for item in edit_doc.get("edits") or []:
+        if not isinstance(item, dict):
+            continue
+        key = str(item.get("key") or item.get("id") or "").strip()
+        if not key:
+            continue
+        values = {k: item[k] for k in fields if k in item and k not in ("key", "id")}
+        if "classes" in values:
+            values["classes"] = normalize_classes(values["classes"])
+        # 不在当前列表里的编辑（隐藏库精灵等）也要原样保留：页面保存是完整快照，
+        # 漏掉它们会在下次保存时被当成「已撤掉」删文件。
+        persisted[key] = values
+        node = by_key.get(key)
+        if not node or not values:
+            continue
+        for k, v in values.items():
+            node[k] = v
+        changed += 1
+    editor = payload.setdefault("editor", {})
+    if changed or persisted:
+        editor["persisted"] = persisted
+    # 快捷特色词独立成 state/role_presets.json。
+    presets = None
+    preset_path = ROOT / "references" / "state" / "role_presets.json"
+    if preset_path.exists():
+        try:
+            presets = json.loads(preset_path.read_text(encoding="utf-8")).get("role_presets")
+        except (OSError, json.JSONDecodeError):
+            presets = None
+    if isinstance(presets, list):
+        clean = []
+        for v in presets:
+            s = str(v).strip()
+            if s and s not in clean:
+                clean.append(s)
+        editor["role_presets"] = clean
+
+    del_path = ROOT / "references" / "state" / "view_deletions.json"
+    deleted = set()
+    if del_path.exists():
+        try:
+            doc = json.loads(del_path.read_text(encoding="utf-8"))
+            deleted = {int(x) for x in (doc.get("deleted") or doc.get("ids") or [])}
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            deleted = set()
+    if del_path.exists():
+        payload["deletions"] = {str(x): True for x in deleted}
+        for node in payload.get("nodes") or []:
+            node["marked_deleted"] = node.get("id") in deleted
+
+    lib_path = ROOT / "references" / "state" / "view_library_adds.json"
+    if lib_path.exists():
+        try:
+            ids = [int(x) for x in (json.loads(lib_path.read_text(encoding="utf-8")).get("ids") or [])]
+            payload.setdefault("library", {})["adds"] = ids
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            pass
+
+    role_path = ROOT / "references" / "state" / "view_role_adds.json"
+    if role_path.exists():
+        try:
+            payload["role_adds"] = {"groups": (json.loads(role_path.read_text(encoding="utf-8")).get("groups") or {})}
+        except (OSError, json.JSONDecodeError):
+            pass
+    # 被克制不在这里覆盖：sync_counter_files() 已经按 mtime 把 state 和
+    # references/counters/ 合并进 catalog，页面应当读合并结果而不是裸 state。
+    return "edits=%d fields=%d deletions=%d library=%d" % (
+        changed, sum(len(v) for v in persisted.values()),
+        len(deleted), len((payload.get("library") or {}).get("adds") or []))
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="用模板重建单文件前端（保留内联 DATA）")
-    ap.add_argument("--backup-dir", default=None,
-                    help="备份目录，默认 dist/backups（带时间戳，保留最近 5 份）")
+    ap.add_argument("--backup-dir", default="",
+                    help="可选：把旧页面备份到该目录；默认不备份（旧 HTML 会被误开并覆盖新存档）")
     ap.add_argument("--no-sync-systems", action="store_true",
                     help="不从 references/systems/ 同步体系（默认会全量同步）")
     ap.add_argument("--only-existing-systems", action="store_true",
                     help="只替换同名体系，不把单文件里多出来的体系补进前端（旧口径）")
+    ap.add_argument("--default", default="",
+                    help="指定首页默认打开的精灵 id（必须已在主列表里；不传则保留现值）")
     args = ap.parse_args()
 
-    # 2026-11-20：备份改到 dist/backups 并按时间戳命名。
-    # 原来写系统临时目录 + 固定文件名：①每次覆盖成「上一次的产物」，回滚根本拿不到旧版；
-    # ②temp 会被系统清理（当晚就没了，想要 11-19 的版本已经找不到）。现在每次重建都留一份。
-    backup_dir = Path(args.backup_dir or (ROOT / "dist" / "backups"))
-    backup_dir.mkdir(parents=True, exist_ok=True)
-    bak = backup_dir / time.strftime("backup-%Y%m%d-%H%M%S.html")
-    shutil.copyfile(HTML, bak)
-    for old_bak in sorted(backup_dir.glob("backup-*.html"))[:-5]:
-        old_bak.unlink(missing_ok=True)
-    print("backup ->", bak, "| 保留", len(list(backup_dir.glob("backup-*.html"))), "份")
+    # 2026-12-10：默认不再产生 HTML 备份。旧页面是不可控的写入口——被浏览器恢复标签页或
+    # 手动打开，就会用旧 DATA 覆盖新存档。需要临时对比时显式传 --backup-dir，用完就删。
+    if args.backup_dir:
+        backup_dir = Path(args.backup_dir)
+        backup_dir.mkdir(parents=True, exist_ok=True)
+        bak = backup_dir / time.strftime("backup-%Y%m%d-%H%M%S.html")
+        shutil.copyfile(HTML, bak)
+        print("backup ->", bak)
 
     payload = viewdata.read(HTML)
 
-    # 这三项前端都不读，只是旧版内联数据里的死键（且带已废弃的统计）
-    for _dead in ("chain_stats", "chain_rule", "evidence_grades"):
+    # 2026-12-11：默认精灵以前只能靠 build_synergy_view.py（已废弃）写进 DATA，
+    # rebuild_view 原样保留旧值，等于改一次要把 HTML 手改一遍。现在走参数。
+    if args.default:
+        want = str(args.default).strip()
+        if not any(str(n.get("k")) == want for n in (payload.get("nodes") or [])):
+            raise SystemExit("--default %s 不在主列表里，换一个已收录的 id" % want)
+        payload["default"] = want
+        print("default spirit:", want)
+
+    # 前端不读的旧内联键（说明文字与废弃统计）
+    for _dead in ("chain_stats", "chain_rule", "evidence_grades", "strength_policy",
+                  "role_rule", "role_policy", "deletion_policy", "pull_selection"):
         payload.pop(_dead, None)
     print("nodes", len(payload.get("nodes", [])), "systems", len(payload.get("systems", [])))
+    print("counter files sync:", sync_counter_files())
+    print("pick groups sync:", sync_pick_groups(payload))
+    print("roster node sync: skipped（页面 nodes 是唯一名单基准，roster 不覆盖）")
     if args.no_sync_systems:
         print("systems sync: skipped")
     else:
@@ -610,26 +1245,42 @@ def main() -> int:
         print("systems sync:", info["systems"], "systems /", info["edges"], "edges",
               "| 新增", info["added"], "更新", info["updated"], "| from", SYSDIR.name + "/")
 
-    # 总数一律按实际节点重算：stats.spirits 长期停在 227（旧快照），名册 CSV 也是 227，
-    # check_roster 又拿 CSV 当基准，于是 218 的现状永远查不出来（2026-11-30 体检发现）。
+    # 名册是主列表的唯一来源；统计按刚同步的 nodes 重算，不再假设旧规模。
     stats = payload.setdefault("stats", {})
     stats["spirits"] = len(payload.get("nodes") or [])
     print("stats.spirits:", stats["spirits"])
+    # 2026-12-11：linked / pairs / warn_pairs 是旧页面留下的死统计（前端与校验都不读），
+    # 保留只会像 226 只里 linked=3 这种明显过期的数字被当成有效数据。
+    for _dead_stat in ("linked", "pairs", "warn_pairs"):
+        stats.pop(_dead_stat, None)
 
     # 2026-11-18：顶部「精选拉取」改为「备注」开关，前端不再读这个字段；
-    # 数据层 references/catalog/pull_selection.json 保留，将来要恢复功能再挂回按钮。
+    # 2026-12-09 已同时删除 references/catalog/pull_selection.json，不再保留旧数据。
     payload.pop("pull_selection", None)
+    # 2026-12-11：定位分类的解释文案已按用户要求全删（core_roles.json#role_classes 值清空），
+    # 页面顶层的 class_terms / role_terms 是旧构建脚本塞进来的词表副本，模板里 0 处引用，
+    # 留着只会让删掉的解释继续藏在页面里，一并丢弃。
+    for _dead_terms in ("class_terms", "role_terms"):
+        payload.pop(_dead_terms, None)
+    print("deprecated layers removed:", strip_deprecated_layers(payload))
     print("editor schema sync:", sync_editor_schema(payload))
     print("soul terms sync:", sync_terms(payload))
     print("spirit profile sync:", sync_spirit_profile(payload))
     print("media sync:", sync_media(payload))
     print("library sync:", sync_library(payload))
+    print("soul variants sync:", sync_soul_variants(payload))
     print("race sync:", sync_race(payload))
+    print("race adv sync:", sync_race_adv(payload))
     print("soul tags sync:", sync_soul_tags(payload))
     print("library skills sync:", sync_library_skills(payload))
+    print("skill effects sync:", sync_skill_effects(payload))
+    print("peak sync:", sync_peak(payload))
+    print("lineups sync:", sync_lineups(payload))
+    print("view files apply:", apply_view_files(payload))
     sanitize_soul_markup(payload)
     print("soul versions:", strip_soul_versions(payload))
     payload["build"] = time.strftime("%Y-%m-%d %H:%M")   # 页头显示，便于确认看到的是哪一版
+    payload["build_id"] = int(time.time() * 1000)        # 旧标签页写盘守卫：每次构建唯一
 
     before = len(payload.get("soul_tags") or {})
     payload["soul_tags"] = soul_tags_by_library(payload)
@@ -650,7 +1301,56 @@ def main() -> int:
         raise SystemExit(f"{exc}；拒绝重建")
     viewdata.write(HTML, out)
     print("written", HTML, os.path.getsize(HTML), "chars", len(out))
+    sync_app_copies()
     return 0
+
+
+def sync_app_copies() -> None:
+    """把新页面同步到本地桌面包，避免 exe 还带着上一版旧页面。
+
+    优先用硬链接：三个目录共用同一份 13 MB 页面数据，不再实际复制三份；
+    跨卷或没有硬链接权限时回退为普通复制。只覆盖已经存在的构建产物，
+    不主动创建新的发行目录；文件被运行中的 exe 占用时只提示。
+    """
+    targets = [
+        ROOT / "build" / "desktop" / "app" / "references" / "spirit_synergy_view.html",
+        ROOT / "dist" / "desktop" / "SeerPeak" / "_internal" / "app" / "references" / "spirit_synergy_view.html",
+    ]
+    for target in targets:
+        if not target.exists() or target.resolve() == HTML.resolve():
+            continue
+
+        # 桌面壳启动时会读 app/references/catalog/peak_status.json；只同步 HTML
+        # 会让桌面版继续看到打包时的旧池。页面本身的内联 DATA.peak 仍是兜底。
+        # 2026-12-11：改成和页面同一套硬链接，避免副本各存一份、之后互相不同步。
+        _link_or_copy(PEAK, target.parent / "catalog" / "peak_status.json", "peak")
+
+        _link_or_copy(HTML, target, "app")
+
+
+def _link_or_copy(src: Path, dst: Path, label: str) -> None:
+    """同一份数据多挂一个目录项：优先硬链接，跨卷/无权限时回退普通复制。"""
+    if not src.is_file():
+        return
+    try:
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if dst.exists() and os.path.samefile(src, dst):
+            return
+    except OSError:
+        pass
+    tmp = dst.with_name(dst.name + ".linktmp")
+    try:
+        tmp.unlink(missing_ok=True)
+        os.link(src, tmp)
+        os.replace(tmp, dst)
+        print("hardlinked %s ->" % label, dst)
+    except OSError:
+        tmp.unlink(missing_ok=True)
+        try:
+            shutil.copyfile(src, dst)
+            print("copied %s ->" % label, dst)
+        except OSError as exc:
+            print("sync %s skipped:" % label, dst, exc)
 
 
 if __name__ == "__main__":

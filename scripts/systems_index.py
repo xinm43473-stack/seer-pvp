@@ -38,8 +38,7 @@ def build() -> dict:
             "name": str(s.get("name") or s.get("key")),
             "file": None,
             "kind": str(s.get("kind") or ""),
-            "evidence_grade": str(s.get("evidence_grade") or ""),
-            "members": len({str(x) for x in
+                "members": len({str(x) for x in
                             list(s.get("core") or []) + list(s.get("support") or [])
                             if str(x).strip()}),
             "edges": len(s.get("chain_edges") or []),

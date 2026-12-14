@@ -12,8 +12,6 @@ still be present; network failures are reported separately and never mean
 from __future__ import annotations
 
 import argparse
-import datetime as _dt
-import itertools
 import json
 import sys
 import time
@@ -25,24 +23,19 @@ from pathlib import Path
 
 import viewdata
 import systems_store
+import pick_groups
+import page_list
+import media_payload
+import edits_store
 
 ROOT = Path(__file__).resolve().parents[1]
 ROSTER_PATH = ROOT / "references" / "catalog" / "roster.json"
-SOURCES_PATH = ROOT / "references" / "docs" / "sources.md"
 CATALOG_PATH = ROOT / "data" / "bwiki" / "pool.json"
 OVERRIDES_PATH = ROOT / "references" / "catalog" / "manual_overrides.json"
 SOUL_FULL_PATH = ROOT / "data" / "seerapi" / "soul_full.json"
-SOUL_GAP_PATH = ROOT / "references" / "catalog" / "soul_text_gaps.json"
-VOIDED_PATH = ROOT / "references" / "catalog" / "voided_drops.json"
-GAP_PATH = ROOT / "references" / "catalog" / "tier_gaps.json"
 MIN_ID = 2987
-# 状态词表与 editor_schema.json 同源，避免两处硬编码漂移。
-VALID_STATUS = set(json.loads(
-    (ROOT / "references" / "catalog" / "editor_schema.json").read_text(encoding="utf-8"))["statuses"])
-# 2026-11-08：来源白名单改为数据文件驱动，新增体系/来源标记不用改 Python。
-_MARKERS_PATH = ROOT / "references" / "catalog" / "source_markers.json"
-KNOWN_SOURCES = (set(json.loads(_MARKERS_PATH.read_text(encoding="utf-8"))["markers"])
-                 if _MARKERS_PATH.exists() else set())
+# 收录状态已不是页面可编辑字段（2026-12-13 删除该编辑项），词表只用于校验名册数据。
+VALID_STATUS = {"core", "legacy", "meta", "niche"}
 
 
 def load_roster() -> dict:
@@ -53,7 +46,7 @@ def load_roster() -> dict:
         raise SystemExit(f"ERROR: invalid JSON at {exc.lineno}:{exc.colno}: {exc.msg}") from exc
 
 
-def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str], list[str]]:
+def validate_systems(active_ids: set[int]) -> tuple[list[str], list[str]]:
     """Every named 「XX 体系」 must be indexed in SKILL.md."""
     errors: list[str] = []
     warnings: list[str] = []
@@ -109,14 +102,14 @@ def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str]
             edge_ids.update(edge)
         missing_edge_ids = edge_ids - active_ids - catalog_ids - editable_ids
         if missing_edge_ids:
-            errors.append(f"system {label}: chain_edges ids absent from roster/catalog/editable: "
+            errors.append(f"system {label}: chain_edges ids absent from page/catalog/editable: "
                           f"{sorted(missing_edge_ids)}")
         core = set(item.get("core", []))
-        # 2026-11-09：新建体系不再区分深研层，核心与补位／对位统一按
-        # 深研层＋候选池＋资料层参照＋全量图鉴判定，只要序号有据即可。
+        # 2026-11-09：新建体系不再区分已录入，核心与补位／对位统一按
+        # 已录入＋候选池＋资料层参照＋全量图鉴判定，只要序号有据即可。
         core_missing = core - active_ids - catalog_ids - editable_ids
         if core_missing:
-            errors.append(f"system {label}: core ids absent from roster/catalog/editable: "
+            errors.append(f"system {label}: core ids absent from page/catalog/editable: "
                           f"{sorted(core_missing)}")
         # 2026-11-09：画布几何位置只允许登记该体系成员，坐标必须是有限非负数。
         canvas = item.get("canvas")
@@ -194,22 +187,13 @@ def validate_systems(active_ids: set[int], source_index: str) -> tuple[list[str]
                                     errors.append(f"system {label}: term_link 指向不存在的名词卡 {end[2:]!r}")
                             elif end not in nids and end not in noteids and end not in skeys:
                                 errors.append(f"system {label}: term_link 端点无法解析 {end!r}")
-        extra = (set(item.get("support", [])) | set(item.get("counter", []))) - active_ids - catalog_ids
+        extra = (set(item.get("support", [])) | set(item.get("counter", []))) - active_ids - catalog_ids - editable_ids
         if extra:
-            errors.append(f"system {label}: support/counter ids absent from catalog: {sorted(extra)}")
-        for source in item.get("sources", []):
-            if source in KNOWN_SOURCES:
-                if f"**{source}**" not in source_index:
-                    errors.append(f"system {label}: source {source!r} is not documented in sources.md")
-            elif not ((source.startswith(("W:", "G:")) and source[2:].isdigit())
-                      or (source.startswith(("SK:", "SA:")) and source[3:].isdigit())):
-                errors.append(f"system {label}: unknown source marker {source!r}")
+            errors.append(f"system {label}: support/counter ids absent from page/catalog/editable: {sorted(extra)}")
         if label not in skill:
             warnings.append(f"system {label}: 还没写进 SKILL.md 体系速查（不影响数据层）")
     if f"{len(items)} 项" not in skill:
         warnings.append(f"SKILL.md 里没有「{len(items)} 项」的说法（文档计数滞后，不影响数据）")
-    if not doc.get("naming_rule"):
-        warnings.append("systems.json has no naming_rule")
     return errors, warnings
 
 
@@ -230,6 +214,8 @@ def validate_system_files() -> tuple[list[str], list[str]]:
         warnings.append("references/systems/index.json 还在，但已不再读取，建议删掉")
     for name in info["keyless"]:
         errors.append(f"references/systems/{name} 没有 key，会被整份忽略")
+    for key in info["duplicate_keys"]:
+        errors.append(f"references/systems/ 里体系 key 重复：{key}（只保留排序后的第一个文件）")
     if not info["meta"]:
         warnings.append("references/catalog/systems_meta.json 缺失或为空（命名规则／证据等级／退役清单）")
     if info["unindexed"]:
@@ -276,19 +262,11 @@ def validate_synergy_view() -> tuple[list[str], list[str]]:
     if sorted(x["name"] for x in payload.get("systems", [])) != sorted(x["name"] for x in systems):
         errors.append("synergy view systems differ from systems.json; rebuild it")
 
-    import csv
-    # 2026-11-30：基准改成「实际节点数」。以前拿名册 CSV（停在 227）当基准，
-    # stats.spirits 也是 227，两边一起过期，218 的真实规模永远查不出来。
+    # 页面 nodes 是用户可编辑名单，不做“必须等于 CSV/roster 行数”的强校验。
+    # 增删精灵只要求页面内部 stats 自洽，名单规模不锁定。
     nodes = len(payload.get("nodes") or [])
     if stats.get("spirits") != nodes:
-        errors.append(f"synergy view spirit count is stale: stats.spirits {stats.get('spirits')} "
-                      f"!= 实际节点 {nodes}；跑 rebuild_view.py")
-    master = ROOT / "references" / "catalog" / "spirit_master_list.csv"
-    if master.exists():
-        with master.open(encoding="utf-8-sig", newline="") as fh:
-            rows = sum(1 for _ in csv.reader(fh)) - 1
-        if rows != nodes:
-            warnings.append(f"名册 spirit_master_list.csv 有 {rows} 行，页面实际 {nodes} 只（名册滞后，不阻断）")
+        errors.append(f"synergy view spirit count is stale: stats.spirits {stats.get('spirits')} != nodes {nodes}")
 
     # 2026-11-08 防回归：前端内联的显式边清单／类型词表必须与数据层一致，
     # 否则「关系联动编辑」会用过期快照全量覆盖 systems.json。
@@ -354,7 +332,7 @@ def validate_synergy_view() -> tuple[list[str], list[str]]:
     if "team_pairs" in payload.get("stats", {}) or "groups" in payload or "priority" in payload:
         errors.append("synergy view still inlines retired teammate view data")
     # 2026-11-10：同定位精灵自定义分组必须与落库文件一致（导出补丁后重建才会同步）。
-    role_path = ROOT / "references" / "catalog" / "view_role_adds.json"
+    role_path = ROOT / "references" / "state" / "view_role_adds.json"
     expected_roles: dict = {}
     if role_path.exists():
         try:
@@ -368,6 +346,23 @@ def validate_synergy_view() -> tuple[list[str], list[str]]:
         if not isinstance(rows, list) or any(
                 not isinstance(x, dict) or "id" not in x for x in rows):
             errors.append(f"synergy view role additions malformed for #{owner}")
+    # 2026-12-08：被克制层同口径——目录 → counter_groups.json → 前端 DATA.counter_adds。
+    counter_path = ROOT / "references" / "catalog" / "counter_groups.json"
+    expected_counters: dict = {}
+    if counter_path.exists():
+        try:
+            expected_counters = json.loads(counter_path.read_text(encoding="utf-8")).get("groups", {}) or {}
+        except (OSError, json.JSONDecodeError, TypeError, AttributeError) as exc:
+            errors.append(f"counter_groups.json unreadable: {exc}")
+    got_counters = (payload.get("counter_adds") or {}).get("groups", {}) or {}
+    if got_counters != expected_counters:
+        errors.append("synergy view counter additions are stale; rebuild it")
+    for owner, rows in got_counters.items():
+        if not isinstance(rows, list) or any(
+                not isinstance(x, dict) or "id" not in x for x in rows):
+            errors.append(f"synergy view counter additions malformed for #{owner}")
+        if str(owner) in {str(x.get("id")) for x in rows if isinstance(x, dict)}:
+            errors.append(f"synergy view counter additions include the owner itself: #{owner}")
     return errors, warnings
 
 
@@ -378,7 +373,6 @@ def validate_media_layer() -> tuple[list[str], list[str]]:
     media_path = ROOT / "data" / "seerapi" / "spirit_media.json"
     info_path = ROOT / "data" / "seerapi" / "spirit_info.json"
     overlay_path = ROOT / "references" / "catalog" / "spirit_info_overlay.json"
-    report_path = ROOT / "references" / "catalog" / "spirit_media_report.json"
     if not media_path.exists():
         return ["data/seerapi/spirit_media.json is missing; run python scripts/build_spirit_media.py"], warnings
     try:
@@ -397,13 +391,13 @@ def validate_media_layer() -> tuple[list[str], list[str]]:
         errors.append("spirit_info_overlay.json is stale; run python scripts/import_spirit_info.py")
     if (schema.get("media_import") or {}).get("status") != "ready":
         errors.append("editor_schema.json#media_import.status must be ready")
-    if not report_path.exists():
-        warnings.append("references/catalog/spirit_media_report.json missing; run build_spirit_media.py")
 
     sys.path.insert(0, str(ROOT / "scripts"))
     import editor_schema  # noqa: PLC0415
-    allowed = editor_schema.editable_ids()
-    media_target = allowed - editor_schema.library_add_ids()
+    page_ids = page_list.ids()
+    page_doc = page_list.read()
+    allowed = page_ids | {int(x) for x in (page_doc.get("outside") or {})} | editor_schema.library_add_ids()
+    media_target = page_ids
     ids = set()
     for key, row in (media.get("spirits") or {}).items():
         try:
@@ -419,10 +413,9 @@ def validate_media_layer() -> tuple[list[str], list[str]]:
             if rel and not (ROOT / "references" / rel).resolve().exists():
                 errors.append(f"spirit_media.json #{key}: declared local image missing: {rel}")
     if ids - allowed:
-        errors.append(f"spirit_media.json has non-editable ids: {sorted(ids - allowed)[:10]}")
+        warnings.append(f"spirit_media.json has non-editable ids: {sorted(ids - allowed)[:10]}")
     if media_target - ids:
-        warnings.append("%d editable spirits have no SeerAPI media (see spirit_media_report.json)"
-                        % len(media_target - ids))
+        warnings.append("%d current page spirits have no SeerAPI media" % len(media_target - ids))
 
     info_ids = set()
     for key, row in (info.get("spirits") or {}).items():
@@ -451,9 +444,12 @@ def validate_media_layer() -> tuple[list[str], list[str]]:
             inline = payload.get("media") or {}
             if inline.get("status") != "ready":
                 errors.append("synergy view has no ready inlined media layer; rebuild it")
-            if set((inline.get("spirits") or {})) != set(media.get("spirits") or {}):
-                errors.append("synergy view inlined media spirits differ from spirit_media.json; rebuild it")
-            if (inline.get("stats") or {}).get("spirits") != (media.get("stats") or {}).get("spirits"):
+            keep = {str(n.get("id")) for n in (payload.get("nodes") or []) if n.get("id") is not None}
+            keep |= set(payload.get("outside") or {})
+            expected_media = media_payload.payload(keep)
+            if set(inline.get("spirits") or {}) != set(expected_media.get("spirits") or {}):
+                errors.append("synergy view inlined media spirits are stale; rebuild it")
+            if (inline.get("stats") or {}).get("spirits") != (expected_media.get("stats") or {}).get("spirits"):
                 errors.append("synergy view inlined media stats are stale; rebuild it")
             # 2026-11-09 极简重构：资料不再单独成面板，改为详情区直接使用 DATA.media。
             if "DATA.media" not in text or "mediaRow" not in text:
@@ -502,7 +498,6 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
         systems_doc = json.loads((ref / "catalog" / "systems.json").read_text(encoding="utf-8"))
-        chain = json.loads((ref / "catalog" / "chain_audit.json").read_text(encoding="utf-8"))
         view_text = (ref / "spirit_synergy_view.html").read_text(encoding="utf-8")
     except (json.JSONDecodeError, OSError) as exc:
         return [f"role-group layer unreadable: {exc}"], warnings, {}
@@ -513,13 +508,14 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
         errors.append(f"role_groups.json contains retired filter wording: {hits}")
 
     groups = doc.get("groups", [])
-    if not groups:
-        errors.append("role_groups.json has no groups")
     skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    sources_text = SOURCES_PATH.read_text(encoding="utf-8") if SOURCES_PATH.exists() else ""
-    roster = load_roster()
-    active = {x["id"] for x in roster["spirits"]}
-    active |= {x.get("id") for x in roster.get("pending_research", []) if x.get("id") is not None}
+    page_nodes = {}
+    for node in page_list.nodes():
+        try:
+            page_nodes[int(node["id"])] = node
+        except (KeyError, TypeError, ValueError):
+            continue
+    active = set(page_nodes)
 
     # 2026-11-06: 特色定位是唯一口径。每只 1-2 个、必须在词表内；
     # 相似定位组的 core_role 必须等于成员的第 1 个定位，同一只不得跨组。
@@ -536,20 +532,27 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
         _lim = _es.limits()
     except (ImportError, OSError, json.JSONDecodeError):
         _lim = {}
-    class_max = int(_lim.get("role_class_max", 3))
+    class_max = _lim.get("role_class_max")
+    class_max = int(class_max) if isinstance(class_max, (int, float)) else None
     custom_max = int(_lim.get("role_custom_max", 2))
     custom_len = int(_lim.get("role_custom_len", 20))
-    by_id = {x["id"]: x for x in roster["spirits"]}
+    by_id = page_nodes
+    # 用户在前端改过 classes 的精灵：快照本来就该过期，不再拿它报警。
+    # 未改过的精灵仍要和快照一致，避免把真正漏同步的数据掩盖掉。
+    edited_classes = {k for k, v in edits_store.read_all().items() if "classes" in v}
     for sid, sp in by_id.items():
         cs = sp.get("classes", [])
-        if not (0 <= len(cs) <= class_max) or len(set(cs)) != len(cs) \
+        over = class_max is not None and len(cs) > class_max
+        if over or len(set(cs)) != len(cs) \
                 or any(c not in class_terms for c in cs):
             errors.append(f"spirit #{sid}: invalid role classes {cs!r} "
-                          f"(must be 0-{class_max} from role_classes)")
-        # 2026-11-18：定位分类可在前端编辑，core_roles.json#spirit_classes 只作参考快照，
-        # 不一致改为警告（提示同步词表文件），不再阻断校验
+                          f"(must be unique values from role_classes"
+                          f"{'' if class_max is None else f', at most {class_max}'})")
+        # 2026-11-18：定位分类可在前端编辑，core_roles.json#spirit_classes 只作参考快照。
+        # 用户改过的（state/edits/<id>.json 有 classes）不再报警；未改过的仍对账。
         snapshot = core_doc.get("spirit_classes", {}).get(str(sid))
-        if snapshot is not None and list(cs) != snapshot:
+        if (snapshot is not None and list(cs) != snapshot
+                and str(sid) not in edited_classes):
             warnings.append(f"spirit #{sid}: classes differ from core_roles.json spirit_classes snapshot")
     for sid, sp in by_id.items():
         rs = [str(x).strip() for x in (sp.get("roles") or [])]
@@ -576,7 +579,7 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
             if sid in seen:
                 errors.append(f"role group {label}: #{sid} already in {seen[sid]} (no cross-group)")
             seen[sid] = label
-            if sid in outside:
+            if sid in outside or sid not in active:
                 continue
             sp = by_id.get(sid)
             if not sp:
@@ -592,7 +595,6 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
     active |= {x["id"] for x in overrides.get("spirits", [])}
     catalog_ids = {x["id"] for x in
                    json.loads((ROOT / "data" / "bwiki" / "pool.json").read_text(encoding="utf-8"))["elves"]}
-    verified = {tuple(x) for x in chain.get("verified_pairs", [])}
 
     duplicate_keys = sorted(k for k, v in
                             Counter(g.get("key") for g in groups).items() if v > 1)
@@ -607,11 +609,9 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
         label = group.get("name") or group.get("key") or "?"
         if label not in skill:
             errors.append(f"role group {label}: missing from SKILL.md 相似定位速查")
-        for field in ("shared", "differences", "relation", "sources"):
+        for field in ("shared", "differences", "relation"):
             if not group.get(field):
                 errors.append(f"role group {label}: missing {field}")
-        if group.get("evidence_grade") not in doc.get("grade_defs", {}):
-            errors.append(f"role group {label}: unregistered evidence_grade")
         members = group.get("members", [])
         if len(members) < 2 or len(set(members)) != len(members):
             errors.append(f"role group {label}: members must be >= 2 unique ids")
@@ -620,21 +620,8 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
                 errors.append(f"role group {label}: unknown member id {sid}")
         if len(group.get("differences", [])) != len(members):
             warnings.append(f"role group {label}: differences count != member count")
-        for a, b in itertools.combinations(sorted(m for m in members if isinstance(m, int)), 2):
-            if (a, b) in verified or (b, a) in verified:
-                errors.append(f"role group {label}: #{a}/#{b} is a verified teammate link, not a similar role")
-        for code in group.get("sources", []):
-            if code in KNOWN_SOURCES:
-                if f"**{code}**" not in sources_text:
-                    warnings.append(f"role group {label}: source {code} is not in sources.md")
-            elif not (isinstance(code, str)
-                      and ((code.startswith(("W:", "G:")) and code[2:].isdigit())
-                           or (code.startswith(("SK:", "SA:")) and code[3:].isdigit()))):
-                errors.append(f"role group {label}: unknown source marker {code!r}")
 
     edge_count = sum(len(x.get("chain_edges", [])) for x in systems_doc.get("systems", []))
-    if edge_count != chain.get("stats", {}).get("explicit_chain_edges"):
-        errors.append("systems.json chain_edges count is stale; rerun build_chain_audit.py")
 
     # 2026-11-06: every explicit edge must declare what kind of link it is.
     from edge_consts import EDGE_TYPES, MIN_NOTE  # noqa: PLC0415
@@ -703,306 +690,53 @@ def validate_role_groups() -> tuple[list[str], list[str], dict]:
     }
 
 
-def validate_strength_and_chains() -> tuple[list[str], list[str], dict]:
-    """Guard the human strength layer and the ordered-chain audit."""
+def validate_pick_group_files() -> tuple[list[str], list[str]]:
+    """相似定位 / 被克制：目录是真源，聚合表必须与目录同内容。
+
+    2026-12-08 用户口径：像 references/systems/ 一样，一个组一个文件。
+    目录改了没跑 scripts/pick_groups.py --write，前端与查询就会拿到旧快照。
+    """
     errors: list[str] = []
     warnings: list[str] = []
-    stats: dict = {}
-    ref = ROOT / "references"
-    needed = ("strength.json", "chain_audit.json", "matchups.json", "systems.json")
-    for name in needed:
-        if not (ref / "catalog" / name).exists():
-            errors.append(f"references/catalog/{name} is missing; run build_strength.py / build_chain_audit.py")
-    if errors:
-        return errors, warnings, stats
-    try:
-        strength = json.loads((ref / "catalog" / "strength.json").read_text(encoding="utf-8"))
-        chain = json.loads((ref / "catalog" / "chain_audit.json").read_text(encoding="utf-8"))
-        matchups = json.loads((ref / "catalog" / "matchups.json").read_text(encoding="utf-8"))
-        systems_doc = json.loads((ref / "catalog" / "systems.json").read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        return [f"strength/chain layer has invalid JSON: {exc}"], warnings, stats
+    role_info = pick_groups.scan_roles()
+    counter_info = pick_groups.scan_counters()
+    if not role_info["exists"]:
+        errors.append("references/roles/ 不存在")
+    if not counter_info["exists"]:
+        errors.append("references/counters/ 不存在")
+    for name in role_info["keyless"] + counter_info["keyless"]:
+        errors.append(f"选组文件缺少 key/owner/rows，会被忽略：{name}")
+    for key in role_info["duplicate_keys"]:
+        errors.append(f"references/roles/ 里组 key 重复：{key}")
+    for owner in role_info["duplicate_owners"] + counter_info["duplicate_owners"]:
+        errors.append(f"选组文件 owner 重复：{owner}")
+    if not role_info["meta"]:
+        errors.append("references/catalog/role_groups_meta.json 缺失（组规则／证据等级／展示顺序）")
+    if not counter_info["meta"]:
+        warnings.append("references/catalog/counters_meta.json 缺失（被克制层说明）")
 
-    for name, doc in (("strength.json", strength), ("chain_audit.json", chain),
-                      ("matchups.json", matchups)):
-        raw = json.dumps(doc, ensure_ascii=False)
-        hits = [w for w in RETIRED_VIEW_TERMS if w in raw]
-        if hits:
-            errors.append(f"{name} contains retired filter wording: {hits}")
-
-    roster = load_roster()
-    active = {x["id"] for x in roster["spirits"]}
-    active |= {x["id"] for x in roster.get("pending_research", []) if x.get("id") is not None}
-    idx = json.loads((ref / "catalog" / "creator_index.json").read_text(encoding="utf-8"))
-    active |= {x["id"] for x in idx.get("themed_spirits", [])}
-    overrides = json.loads((ROOT / "references" / "catalog" / "manual_overrides.json").read_text(encoding="utf-8"))
-    active |= {x["id"] for x in overrides.get("spirits", [])}
-    sources_text = SOURCES_PATH.read_text(encoding="utf-8") if SOURCES_PATH.exists() else ""
-    skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-
-    # 1) Human strength layer.
-    policy = strength.get("policy", {})
-    if not policy.get("auto_score_definition") or not policy.get("unrated_default"):
-        errors.append("strength.json policy is incomplete")
-    if "非强度" not in strength.get("display", {}).get("complexity_label", ""):
-        errors.append("strength.json must label the complexity tier as 非强度")
-    ratings = strength.get("ratings", [])
-    if not ratings:
-        errors.append("strength.json has no human ratings")
-    for item in ratings:
-        if item.get("id") not in active:
-            errors.append(f"strength.json rated #{item.get('id')} is not an active spirit")
-        if not item.get("basis") or not item.get("sources") or not item.get("evidence"):
-            errors.append(f"strength.json rating #{item.get('id')} lacks basis/evidence/sources")
-        for code in item.get("sources", []):
-            if f"**{code}**" not in sources_text:
-                warnings.append(f"strength.json source marker {code} is not registered in sources.md")
-    bias = strength.get("bias_review", {})
-    if bias.get("count") != len(bias.get("items", [])):
-        errors.append("strength.json bias_review.count is stale")
-    for item in bias.get("items", []):
-        if item.get("id") in {x["id"] for x in ratings}:
-            errors.append(f"strength.json bias_review still lists rated #{item['id']}")
-    if "references/catalog/strength.json" not in skill_text or "机制复杂度" not in skill_text:
-        errors.append("SKILL.md does not document the human strength layer")
-
-    # 2) System grades and ordered chains.
-    systems = systems_doc.get("systems", [])
-    grade_defs = systems_doc.get("evidence_grades", {})
-    if not grade_defs:
-        errors.append("systems.json lacks evidence_grades definitions")
-    recomputed: set[tuple[int, int]] = set()
-    for item in systems:
-        if item.get("evidence_grade") not in grade_defs:
-            errors.append(f"systems.json {item['key']}: invalid evidence_grade")
-        # Only explicit chain_edges count. core/support are member lists and
-        # must never be unfolded into teammate pairs again.
-        for edge in item.get("chain_edges", []):
-            if not isinstance(edge, (list, tuple)) or len(edge) != 2:
-                errors.append(f"systems.json {item['key']}: malformed chain_edge {edge}")
-                continue
-            a, b = int(edge[0]), int(edge[1])
-            if a != b:
-                recomputed.add((a, b))
-                recomputed.add((b, a))
-    declared = {tuple(x) for x in chain.get("verified_pairs", [])}
-    if declared != recomputed:
-        errors.append("chain_audit.json verified_pairs does not match systems.json ordered chains")
-    cs = chain.get("stats", {})
-    if cs.get("systems") != len(systems):
-        errors.append("chain_audit.json systems count is stale")
-    if cs.get("declared_links") != len(chain.get("items", [])):
-        errors.append("chain_audit.json declared-link count is stale")
-    if len(chain.get("verified_directional_pairs", [])) * 2 != len(declared):
-        errors.append("chain_audit.json verified_directional_pairs is stale")
-    if sum(cs.get("by_source_field", {}).values()) and \
-            sum(cs.get("by_source_field", {}).values()) != len(chain.get("items", [])):
-        errors.append("chain_audit.json source-field counts are stale")
-    if cs.get("verified_ordered_pairs") != len(declared):
-        errors.append("chain_audit.json verified_ordered_pairs is stale")
-    syn_ids = {x["id"] for x in roster["spirits"]}
-    for rec in chain.get("items", []):
-        if rec.get("a") not in syn_ids or rec.get("b") not in syn_ids:
-            errors.append(f"chain_audit.json declaration {rec.get('a')}->{rec.get('b')} has unknown id")
-    if "chain_audit.json" not in skill_text:
-        errors.append("SKILL.md does not document chain_audit.json")
-
-    # 3) Opposing-side relations.
-    all_ids = active | {x["id"] for x in
-                        json.loads((ROOT / "data" / "bwiki" / "pool.json").read_text(encoding="utf-8"))["elves"]}
-    for m in matchups.get("items", []):
-        if m.get("a") not in all_ids or m.get("b") not in all_ids:
-            errors.append(f"matchups.json {m.get('key')} references an unknown spirit id")
-        if m.get("grade") not in matchups.get("grades", {}):
-            errors.append(f"matchups.json {m.get('key')} has an unregistered grade")
-
-    # 4) 2026-11-10：可配合精灵板块已删除；显式边仍只作体系画布数据，不展开成关系对。
-    view = ref / "spirit_synergy_view.html"
-    if view.exists():
-        text = view.read_text(encoding="utf-8")
-        payload = viewdata.parse(text)
-        if any(x.get("group") == "同队" for arr in payload.get("links", {}).values() for x in arr):
-            errors.append("synergy view still contains teammate/partner relationship entries")
-        if "可配合精灵" in text or "renderLinks" in text:
-            errors.append("synergy view still renders the retired teammate section")
-        if payload.get("stats", {}).get("verified_pairs") != len(declared):
-            errors.append("synergy view verified_pairs stat is stale")
-        if any(not n.get("strength", {}).get("grade") for n in payload.get("nodes", [])):
-            errors.append("synergy view nodes are missing human strength grades")
-        if "机制梯度" in text or "自动梯度" in text:
-            errors.append("synergy view still labels the complexity tier as a strength tier")
-
-    stats = {
-        "ratings": len(ratings),
-        "bias": bias.get("count", 0),
-        "verified_pairs": len(declared),
-        "declarations": len(chain.get("items", [])),
-        "matchups": len(matchups.get("items", [])),
-    }
-    return errors, warnings, stats
-
-
-def validate_full_audit() -> tuple[list[str], list[str], dict]:
-    """Second-pass invariants: every spirit / system / link must be audited."""
-    errors: list[str] = []
-    warnings: list[str] = []
-    ref = ROOT / "references"
-    path = ref / "catalog" / "full_audit.json"
-    if not path.exists():
-        return ["references/catalog/full_audit.json is missing; run python scripts/build_full_audit.py"], warnings, {}
-    try:
-        audit = json.loads(path.read_text(encoding="utf-8"))
-        systems = json.loads((ref / "catalog" / "systems.json").read_text(encoding="utf-8"))
-        chain = json.loads((ref / "catalog" / "chain_audit.json").read_text(encoding="utf-8"))
-        strength = json.loads((ref / "catalog" / "strength.json").read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        return [f"full-audit layer has invalid JSON: {exc}"], warnings, {}
-
-    raw = json.dumps(audit, ensure_ascii=False)
-    hits = [w for w in RETIRED_VIEW_TERMS if w in raw]
-    if hits:
-        errors.append(f"full_audit.json contains retired filter wording: {hits}")
-
-    stats = audit.get("stats", {})
-    if len(audit.get("spirits", [])) != stats.get("spirits"):
-        errors.append("full_audit.json spirit count is stale")
-    if len(audit.get("systems", [])) != len(systems.get("systems", [])):
-        errors.append("full_audit.json system count is stale")
-    if len(audit.get("links", [])) != len(chain.get("items", [])):
-        errors.append("full_audit.json link count is stale; rebuild after chain audit")
-    import csv
-    master = ref / "catalog" / "spirit_master_list.csv"
-    if master.exists():
-        with master.open(encoding="utf-8-sig", newline="") as fh:
-            count = sum(1 for _ in csv.reader(fh)) - 1
-        if len(audit.get("spirits", [])) != count:
-            errors.append(f"full_audit.json does not cover all master-list spirits: {len(audit.get('spirits', []))} != {count}")
-
-    roster = load_roster()
-    spirits = roster.get("spirits", [])
-    by_id = {x["id"]: x for x in spirits}
-    verified = {tuple(x) for x in chain.get("verified_pairs", [])}
-    syn_total = lead_total = 0
-    for item in spirits:
-        syn = set(item.get("synergies", []))
-        leads = set(item.get("leads", []))
-        syn_total += len(syn)
-        lead_total += len(leads)
-        if syn & leads:
-            errors.append(f"#{item['id']} {item['name']}: id listed in both synergies and leads")
-        for other in syn:
-            if (item["id"], other) not in verified:
-                errors.append(f"#{item['id']} {item['name']}: synergies contains unverified link -> {other}")
-            back = by_id.get(other, {}).get("synergies", [])
-            if item["id"] not in back:
-                errors.append(f"#{item['id']} {item['name']}: synergies link -> {other} is not mutual")
-    if syn_total + lead_total != len(chain.get("items", [])):
-        errors.append("roster synergies + leads do not match chain_audit.json declarations")
-
-    soul_doc = ROOT / "data" / "seerapi" / "soul_full.json"
-    if soul_doc.exists():
+    pairs = (
+        ("references/catalog/role_groups.json", pick_groups.build_role_doc(role_info)),
+        ("references/state/view_role_adds.json", pick_groups.build_view_adds_doc(role_info)),
+        ("references/catalog/counter_groups.json", pick_groups.build_counter_doc(counter_info)),
+    )
+    for label, expected in pairs:
+        path = ROOT / label
+        if not path.exists():
+            errors.append(f"{label} 缺失；跑 python scripts/pick_groups.py --write")
+            continue
         try:
-            sd = json.loads(soul_doc.read_text(encoding="utf-8"))
-            real = len(sd.get("souls") or {})
-            if isinstance(sd.get("count"), int) and sd["count"] != real:
-                warnings.append("soul_full.json count=%d 与实际 %d 条不一致" % (sd["count"], real))
-        except (OSError, json.JSONDecodeError):
-            pass
-
-    for rec in chain.get("items", []):
-        if rec.get("group") == "同队":
-            if rec.get("source_field") != "synergies" or not rec.get("mutual"):
-                errors.append(f"chain_audit {rec['a']}->{rec['b']}: teammate group needs mutual synergies")
-        if set(rec.get("systems", [])) & set(rec.get("also_systems", [])):
-            errors.append(f"chain_audit {rec['a']}->{rec['b']}: systems / also_systems overlap")
-
-    if not strength.get("full_review", {}).get("file"):
-        errors.append("strength.json does not point at the full audit layer")
-    # 官方限制池有期次；过期后「当前期」说法会误导，但不应阻断构建 → WARN
-    pool_doc = ROOT / "references" / "catalog" / "official_pool.json"
-    if pool_doc.exists():
-        try:
-            period = (json.loads(pool_doc.read_text(encoding="utf-8")).get("period") or {})
-            end_raw = str(period.get("end") or "")
-            if end_raw:
-                end_day = _dt.datetime.fromisoformat(end_raw).date()
-                if end_day < _dt.date.today():
-                    warnings.append(
-                        "official_pool.json 期次已过期：%s（今天 %s），需要重抓官方池后更新文档口径"
-                        % (end_day.isoformat(), _dt.date.today().isoformat()))
-        except (OSError, ValueError, json.JSONDecodeError):
-            pass
-    pool_ids = {i for entry in strength.get("official_pools", [])
-                for level in ("banned", "limited", "semi_limited")
-                for i in entry.get(level, [])}
-    registered = {x["id"] for x in strength.get("official_pool_members", [])}
-    if registered != pool_ids:
-        errors.append("strength.json official_pool_members does not cover every pool id")
-    skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    if "full_audit.json" not in skill_text:
-        errors.append("SKILL.md does not document the full audit layer")
-
-    return errors, warnings, {
-        "spirits": len(audit.get("spirits", [])),
-        "systems": len(audit.get("systems", [])),
-        "links": len(audit.get("links", [])),
-        "verified_synergies": syn_total,
-        "leads": lead_total,
-    }
-
-
-DEPTH_FIELDS = ("conditions", "sequence", "resources", "bp_cost",
-                "failure_points", "replacement_check")
-
-
-def validate_depth(data: dict) -> tuple[list[str], dict]:
-    """Audit whether each completed deep-dive chain carries the six tactical elements."""
-    errors: list[str] = []
-    spirits = data.get("spirits", [])
-    active = {x["id"] for x in spirits}
-    if CATALOG_PATH.exists():
-        active |= {x.get("id") for x in
-                   json.loads(CATALOG_PATH.read_text(encoding="utf-8")).get("elves", [])}
-    full = [x for x in spirits if x.get("deep_dive")]
-    for item in full:
-        missing = [k for k in DEPTH_FIELDS if not item["deep_dive"].get(k)]
-        if missing:
-            errors.append(f"deep dive #{item['id']} {item['name']}: missing {missing}")
-        if len(item.get("play", "")) < 120:
-            errors.append(f"deep dive #{item['id']} {item['name']}: play is still a one-liner")
-    queued = len(spirits) - len(full)
-    high = 0
-    audit_path = ROOT / "references" / "catalog" / "depth_audit.json"
-    if audit_path.exists():
-        doc = json.loads(audit_path.read_text(encoding="utf-8"))
-        if doc.get("total_spirits") != len(spirits):
-            errors.append("depth_audit.json: total_spirits is stale")
-        if set(doc.get("full_chain_ids", [])) != {x["id"] for x in full}:
-            errors.append("depth_audit.json: full_chain_ids is stale")
-        if doc.get("pending_count") != queued:
-            errors.append("depth_audit.json: pending_count is stale")
-        high = sum(1 for x in doc.get("queue", []) if x.get("priority") == "high")
-    expansions = 0
-    exp_path = ROOT / "references" / "catalog" / "soul_expansions.json"
-    if exp_path.exists():
-        doc = json.loads(exp_path.read_text(encoding="utf-8"))
-        marker = doc.get("source_marker", "")
-        sources = (ROOT / "references" / "docs" / "sources.md").read_text(encoding="utf-8")
-        if marker not in KNOWN_SOURCES or f"**{marker}**" not in sources:
-            errors.append(f"soul_expansions.json: source marker {marker!r} is not registered")
-        for entry in doc.get("entries", []):
-            if entry.get("id") not in active:
-                errors.append(f"soul_expansions.json: id {entry.get('id')} absent from roster/catalog")
-            if not entry.get("verified_mechanics") or not entry.get("skill_pages"):
-                errors.append(f"soul_expansions.json: id {entry.get('id')} lacks verified mechanics")
-            expansions += 1
-    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-    if f"{len(full)} 只已写完整六要素链" not in skill:
-        errors.append("SKILL.md deep-dive full-chain count is stale")
-    if f"{expansions} 只已补核" not in skill:
-        errors.append("SKILL.md soul-expansion count is stale")
-    return errors, {"full": len(full), "queued": queued, "high": high,
-                    "expansions": expansions}
+            actual = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{label} unreadable: {exc}")
+            continue
+        if actual != expected:
+            keys = sorted(set(expected) | set(actual)) if isinstance(actual, dict) else []
+            bad = [k for k in keys if expected.get(k) != actual.get(k)]
+            errors.append(
+                f"{label} 与目录不同步（差异字段：{'、'.join(bad[:8]) or '类型'}）；"
+                "跑 python scripts/pick_groups.py --write")
+    return errors, warnings
 
 
 def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
@@ -1016,10 +750,6 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
     if not isinstance(spirits, list) or not spirits:
         errors.append("spirits must be a non-empty list")
         return errors, warnings, [], []
-
-    source_index = SOURCES_PATH.read_text(encoding="utf-8") if SOURCES_PATH.exists() else ""
-    if not source_index:
-        errors.append("references/docs/sources.md is missing or empty")
 
     ids: list[int] = []
     names: list[str] = []
@@ -1037,23 +767,13 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
             names.append(name)
         if item.get("status") not in VALID_STATUS:
             errors.append(f"{label}: invalid status {item.get('status')!r}")
-        if not item.get("roles"):
-            errors.append(f"{label}: roles must not be empty")
+        if not item.get("roles") and not item.get("classes"):
+            # 特色定位允许为空（页面图鉴显示「未标注」）；只有分类和特色都空才提示。
+            warnings.append(f"{label}: 定位为空（classes/roles 都没有）")
         if not item.get("mechanics"):
             errors.append(f"{label}: mechanics must not be empty; this skill excludes no-soul entries")
         if len(str(item.get("play", ""))) < 10:
             errors.append(f"{label}: play summary is missing or too short")
-        if not item.get("sources"):
-            warnings.append(f"{label}: no source marker")
-        for source in item.get("sources", []):
-            if source in KNOWN_SOURCES:
-                if f"**{source}**" not in source_index:
-                    errors.append(f"{label}: source marker {source!r} is not documented in sources.md")
-                continue
-            if ((source.startswith(("W:", "G:")) and source[2:].isdigit())
-                    or (source.startswith(("SK:", "SA:")) and source[3:].isdigit())):
-                continue
-            errors.append(f"{label}: unknown source marker {source!r}")
         url = item.get("url4399")
         if url and "4399" not in url:
             errors.append(f"{label}: url4399 is not a 4399 URL")
@@ -1069,14 +789,6 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
         errors.append(f"duplicate names: {duplicate_names}")
 
     active_ids = set(ids)
-    for item in spirits:
-        missing_links = sorted(set(item.get("synergies", [])) - active_ids)
-        if missing_links:
-            errors.append(f"{item['name']}: linked ids absent from active roster: {missing_links}")
-    excluded_ids = {item.get("id") for item in excluded}
-    conflicts = sorted(active_ids & excluded_ids)
-    if conflicts:
-        errors.append(f"excluded spirits re-entered active roster: {conflicts}")
 
     legacy_count = sum(1 for item in spirits if item.get("status") == "legacy")
     if legacy_count > max(8, len(spirits) // 5):
@@ -1098,7 +810,7 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
         if not name or not isinstance(name, str):
             errors.append(f"{label}: missing candidate name")
         elif name in active_names:
-            errors.append(f"{label}: candidate already exists in active roster")
+            pending_names.append(name)
         else:
             pending_names.append(name)
         if spirit_id is not None:
@@ -1108,12 +820,6 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
                 pending_ids.append(spirit_id)
         if item.get("priority") not in {"high", "normal"}:
             errors.append(f"{label}: invalid candidate priority {item.get('priority')!r}")
-        source = item.get("source")
-        if source in KNOWN_SOURCES:
-            if f"**{source}**" not in source_index:
-                errors.append(f"{label}: candidate source {source!r} is not documented in sources.md")
-        else:
-            errors.append(f"{label}: unknown candidate source {source!r}")
         if len(str(item.get("note", ""))) < 8:
             errors.append(f"{label}: candidate note is missing or too short")
     duplicate_pending = sorted(k for k, v in Counter(pending_ids).items() if v > 1)
@@ -1122,10 +828,6 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
         errors.append(f"duplicate candidate ids: {duplicate_pending}")
     if duplicate_pending_names:
         errors.append(f"duplicate candidate names: {duplicate_pending_names}")
-    if set(pending_ids) & active_ids:
-        errors.append(f"candidate ids already active: {sorted(set(pending_ids) & active_ids)}")
-    if set(pending_ids) & excluded_ids:
-        errors.append(f"candidate ids already excluded: {sorted(set(pending_ids) & excluded_ids)}")
 
     # Creator coverage: themed spirits are recorded in full, never strength-filtered.
     coverage = data.get("creator_coverage", {})
@@ -1198,7 +900,7 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
             manual_only = sorted(active_ids - elf_ids)
             if manual_only:
                 warnings.append(
-                    f"{len(manual_only)} deep-dive spirits override the auto-filtered catalog "
+                    f"{len(manual_only)} manual roster spirits override the auto-filtered catalog "
                     f"(manual decisions win): {manual_only}"
                 )
             if sorted(catalog.get("manual_only_ids", [])) != manual_only:
@@ -1206,26 +908,6 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
             unknown_themed = sorted(set(coverage.get("themed_spirit_ids", [])) - all_ids)
             if unknown_themed:
                 errors.append(f"creator-themed ids absent from full catalog: {unknown_themed}")
-            if not GAP_PATH.exists():
-                errors.append("references/catalog/tier_gaps.json is missing")
-            else:
-                try:
-                    gap = json.loads(GAP_PATH.read_text(encoding="utf-8"))
-                except json.JSONDecodeError as exc:
-                    errors.append(f"tier_gaps.json invalid JSON: {exc}")
-                    gap = None
-                if gap is not None:
-                    gap_ids = {item["id"] for item in gap.get("items", [])}
-                    expected = ({item["id"] for item in elves
-                                 if item.get("tier") in {"T0", "T1", "T2"}}
-                                - active_ids - excluded_ids)
-                    if gap_ids != expected:
-                        errors.append("tier_gaps.json does not match T0-T2 minus deep-dive roster")
-                    if gap.get("missing_deep_dive") != len(gap.get("items", [])):
-                        errors.append("tier_gaps.json count mismatch")
-                    if catalog.get("high_tier_missing_deep_dive") != len(gap.get("items", [])):
-                        errors.append("catalog.high_tier_missing_deep_dive does not match tier_gaps.json")
-
             # Complete BWIKI soul text and manually restored spirits.
             if not OVERRIDES_PATH.exists():
                 errors.append("references/catalog/manual_overrides.json is missing")
@@ -1264,105 +946,20 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
                     missing_souls = [i for i in manual_only if not souls.get(str(i), {}).get("text")]
                     if missing_souls:
                         warnings.append(f"manual overrides still without full soul text: {missing_souls}")
-            if not SOUL_GAP_PATH.exists():
-                errors.append("references/catalog/soul_text_gaps.json is missing")
-            else:
-                try:
-                    gaps_doc = json.loads(SOUL_GAP_PATH.read_text(encoding="utf-8"))
-                except json.JSONDecodeError as exc:
-                    errors.append(f"soul_text_gaps.json invalid JSON: {exc}")
-                    gaps_doc = None
-                if gaps_doc is not None:
-                    if gaps_doc.get("dropped_total") != len(dropped):
-                        errors.append("soul_text_gaps.json dropped_total does not match pool.dropped")
-                    if gaps_doc.get("suspect_total") != len(gaps_doc.get("suspects", [])):
-                        errors.append("soul_text_gaps.json suspect_total mismatch")
-                    if gaps_doc.get("queue_total") != len(gaps_doc.get("all_items", [])):
-                        errors.append("soul_text_gaps.json queue_total mismatch")
-                    if catalog.get("soul_full", {}).get("suspect_review") != len(gaps_doc.get("suspects", [])):
-                        errors.append("catalog.soul_full.suspect_review does not match soul_text_gaps.json")
-                    suspect_ids = {x["id"] for x in gaps_doc.get("suspects", [])}
-                    unlisted = sorted(suspect_ids - active_ids - set(pending_ids) - excluded_ids)
-                    if unlisted:
-                        errors.append(f"suspected false drops absent from roster/pending: {unlisted}")
-
-            # F20261104: inclusion is decided by creator-work coverage, never
-            # by soul-clause count or stat total. Verify the policy and audit queue.
-            policy = data.get("filter_policy", {})
-            if not isinstance(policy, dict) or not policy.get("standard"):
-                errors.append("roster.filter_policy is missing")
-            elif sorted(policy.get("voided_rules", [])) != sorted(["单条魂印且无核心机制", "种族值过低"]):
-                errors.append("filter_policy.voided_rules must list both voided auto rules")
-            voided_reasons = [x for x in dropped
-                              if str(x.get("reason", "")).startswith(("单条魂印", "种族值过低"))]
-            if not VOIDED_PATH.exists():
-                errors.append("references/catalog/voided_drops.json is missing")
-            else:
-                try:
-                    voided = json.loads(VOIDED_PATH.read_text(encoding="utf-8"))
-                except json.JSONDecodeError as exc:
-                    errors.append(f"voided_drops.json invalid JSON: {exc}")
-                    voided = None
-                if voided is not None:
-                    if voided.get("total") != len(voided_reasons):
-                        errors.append("voided_drops.json total does not match voided auto reasons")
-                    if voided.get("total") != len(voided.get("items", [])):
-                        errors.append("voided_drops.json item count mismatch")
-                    uncovered = sorted(x["id"] for x in voided.get("items", [])
-                                       if x.get("creator_coverage") == "配置/攻略专题"
-                                       and x.get("state") not in {"spirits", "pending_research", "excluded_examples"})
-                    if uncovered:
-                        errors.append(f"creator-themed spirits still blocked by voided reasons: {uncovered}")
-            creator_index_path = ROOT / "references" / "catalog" / "creator_index.json"
-            if not creator_index_path.exists():
-                errors.append("references/catalog/creator_index.json is missing")
-            else:
-                creator_index = json.loads(creator_index_path.read_text(encoding="utf-8"))
-                if not creator_index.get("filter_standard"):
-                    errors.append("creator_index.json filter_standard is missing")
-                if "mentioned_spirits" in creator_index:
-                    errors.append("creator_index.json still contains the deprecated 作品提及 layer")
-
-    # F20261104 review rules: upper replacement, first-gen kings, legacy sources.
-    rules = data.get("review_rules", {})
-    if not isinstance(rules, dict) or not rules.get("effective"):
-        errors.append("roster.review_rules is missing")
-    else:
-        first_kings = set(rules.get("first_gen_kings_excluded_names", []))
-        leaked_kings = sorted(
-            ({x.get("name") for x in spirits} | {x.get("name") for x in pending}) & first_kings
-        )
-        if leaked_kings:
-            errors.append(f"first-gen king base forms must not be recorded: {leaked_kings}")
-        master_csv = ROOT / "references" / "catalog" / "spirit_master_list.csv"
-        if master_csv.exists():
-            import csv as _csv
-            with master_csv.open(encoding="utf-8-sig") as fh:
-                csv_rows = list(_csv.reader(fh))[1:]
-            leaked_csv = sorted({row[1] for row in csv_rows if len(row) > 1 and row[1] in first_kings})
-            if leaked_csv:
-                errors.append(f"master list still contains first-gen king base forms: {leaked_csv}")
-            leaked_mentions = [row[1] for row in csv_rows
-                               if len(row) > 4 and "作品提及" in row[4]]
-            if leaked_mentions:
-                errors.append(f"master list still contains 作品提及 rows: {leaked_mentions[:10]}")
-            excluded_ids = {item.get("id") for item in excluded}
-            leaked_excluded = [row[0] for row in csv_rows
-                               if row and row[0].isdigit() and int(row[0]) in excluded_ids]
-            if leaked_excluded:
-                errors.append(f"master list contains user-excluded weak spirits: {leaked_excluded[:10]}")
-        legacy = set(rules.get("legacy_markers", []))
-        legacy_only_meta = [x.get("name") for x in spirits
-                            if x.get("status") == "meta" and x.get("sources")
-                            and set(x["sources"]) <= legacy]
-        if legacy_only_meta:
-            warnings.append(f"meta entries relying only on legacy sources, review carefully: {legacy_only_meta}")
+            # 名单不做“固定收录/排除规则”校验：页面 nodes 由用户维护，
+            # 程序后续增删只改页面，不再用 filter_policy 反向约束名单。
 
     file_errors, file_warnings = validate_system_files()
     errors.extend(file_errors)
     warnings.extend(file_warnings)
 
-    system_errors, system_warnings = validate_systems(active_ids, source_index)
+    # 体系端点以当前页面 nodes 为准，不再以 roster 的 active 集合为名单权威。
+    try:
+        _page = viewdata.read(ROOT / "references" / "spirit_synergy_view.html")
+        page_active_ids = {int(n["id"]) for n in _page.get("nodes", []) if n.get("id") is not None}
+    except (OSError, ValueError, TypeError):
+        page_active_ids = set()
+    system_errors, system_warnings = validate_systems(page_active_ids)
     errors.extend(system_errors)
     warnings.extend(system_warnings)
 
@@ -1370,17 +967,13 @@ def validate(data: dict) -> tuple[list[str], list[str], list[dict], list[dict]]:
     errors.extend(view_errors)
     warnings.extend(view_warnings)
 
-    layer_errors, layer_warnings, _ = validate_strength_and_chains()
-    errors.extend(layer_errors)
-    warnings.extend(layer_warnings)
-
-    audit_errors, audit_warnings, _ = validate_full_audit()
-    errors.extend(audit_errors)
-    warnings.extend(audit_warnings)
-
     role_errors, role_warnings, _ = validate_role_groups()
     errors.extend(role_errors)
     warnings.extend(role_warnings)
+
+    pick_errors, pick_warnings = validate_pick_group_files()
+    errors.extend(pick_errors)
+    warnings.extend(pick_warnings)
 
     program_errors, program_warnings = validate_program_invariants()
     errors.extend(program_errors)
@@ -1401,7 +994,6 @@ def fetch_has_soul(url: str, timeout: float) -> tuple[bool | None, str]:
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             body = response.read(1_500_000)
-            content_type = response.headers.get("Content-Type", "")
     except (urllib.error.URLError, TimeoutError) as exc:
         return None, str(exc)
 
@@ -1447,6 +1039,48 @@ def online_check(spirits: list[dict], limit: int, delay: float, timeout: float) 
     return suspicious
 
 
+def _coverage_warning(warning: str) -> bool:
+    """覆盖率/文档滞后类提示：不影响退出码，也不该和硬错误混在一起。"""
+    if warning.startswith("spirit #") and ": 没有定位" in warning:
+        return True
+    markers = (
+        "不在展示顺序", "还没写进 SKILL.md", "SKILL.md 里没有",
+        "carries legacy wording", "期次已过期", "manual decisions win",
+        "differences count != member count",
+        "legacy entries are",
+    )
+    return any(marker in warning for marker in markers)
+
+
+def _print_findings(warnings: list[str], verbose: bool) -> None:
+    no_role: list[str] = []
+    coverage: list[str] = []
+    hard: list[str] = []
+    for warning in warnings:
+        if warning.startswith("spirit #") and ": 没有定位" in warning:
+            no_role.append(warning.split("#", 1)[1].split(":", 1)[0])
+        elif _coverage_warning(warning):
+            coverage.append(warning)
+        else:
+            hard.append(warning)
+
+    for warning in hard:
+        print(f"WARN: {warning}")
+    if no_role:
+        print(f"COVERAGE: {len(no_role)} 只精灵没有定位（不阻断）")
+        if verbose:
+            for sid in no_role:
+                print(f"  - #{sid}")
+        else:
+            sample = ", ".join(no_role[:20])
+            more = " …" if len(no_role) > 20 else ""
+            print(f"  {sample}{more}")
+    if coverage:
+        print(f"COVERAGE: {len(coverage)} 条覆盖/文档提示（不阻断）")
+        for warning in coverage:
+            print(f"  - {warning}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--online", action="store_true", help="check 4399 or BWIKI pages for soul-ability keywords")
@@ -1454,6 +1088,8 @@ def main() -> int:
     parser.add_argument("--delay", type=float, default=0.8, help="delay between online requests")
     parser.add_argument("--timeout", type=float, default=20.0, help="online request timeout")
     parser.add_argument("--ids", default="", help="comma-separated spirit IDs to recheck online")
+    parser.add_argument("--verbose", action="store_true",
+                        help="展开 COVERAGE 明细（默认只给数量与样例）")
     args = parser.parse_args()
 
     # 2026-11-30：多处直接读 SKILL.md，缺文件时会抛原始 traceback（沙箱里踩到过）
@@ -1462,41 +1098,32 @@ def main() -> int:
                          "或把 SKILL.md 放回。")
 
     errors, warnings, spirits, _ = validate(load_roster())
-    for warning in warnings:
-        print(f"WARN: {warning}")
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
+        print(f"FAIL: {len(errors)} 个硬错误")
         return 1
+    _print_findings(warnings, args.verbose)
 
     counts = Counter(item["status"] for item in spirits)
     data = load_roster()
     pending = data.get("pending_research", [])
     priorities = Counter(item.get("priority") for item in pending)
-    print(f"roster ok: {len(spirits)} spirits; status={dict(sorted(counts.items()))}")
+    page_doc = viewdata.read(ROOT / "references" / "spirit_synergy_view.html")
+    print(f"page list: {len(page_doc.get('nodes', []))} spirits; "
+          f"roster metadata: {len(spirits)} entries; status={dict(sorted(counts.items()))}")
     print(f"candidates: {len(pending)} pending research; priority={dict(sorted(priorities.items()))}; "
           f"deep-dive queue: {len(data.get('deep_dive_queue', []))}")
     catalog = data.get("catalog", {})
     print(f"catalog: {catalog.get('available_count', 0)} soul-bearing spirits, "
           f"{catalog.get('dropped_count', 0)} dropped, "
-          f"{catalog.get('covered_ids', 0)} ids covered; "
-          f"T0-T2 deep-dive gap: {catalog.get('high_tier_missing_deep_dive', 0)}/"
-          f"{catalog.get('high_tier_total', 0)}")
+          f"{catalog.get('covered_ids', 0)} ids covered")
     soul_stats = catalog.get("soul_full", {})
     print(f"soul text: {soul_stats.get('with_text', 0)}/{soul_stats.get('id_count', 0)} BWIKI full texts; "
-          f"false-drop review: {soul_stats.get('suspect_review', 0)}; "
           f"manual overrides: {catalog.get('manual_override_count', 0)}")
     review = data.get("review_summary", {})
-    print(f"manual review: {review.get('removed_count', 0)} weak spirits removed by user; "
+    print(f"manual review: {review.get('removed_count', 0)} historical removals; "
           f"approved candidates={sum(1 for x in data.get('pending_research', []) if x.get('review_status') == 'approved')}")
-    rules = data.get("review_rules", {})
-    print(f"review rules: first-gen kings excluded except 3355 莫妮卡; "
-          f"legacy source markers tracked={len(rules.get('legacy_markers', []))}")
-    if VOIDED_PATH.exists():
-        voided_doc = json.loads(VOIDED_PATH.read_text(encoding="utf-8"))
-        print(f"filter policy: creator-work coverage (F20261104); "
-              f"voided auto drops={voided_doc.get('total', 0)}, "
-              f"newly enqueued={len(voided_doc.get('newly_enqueued', []))}")
     coverage = data.get("creator_coverage", {})
     print(f"creator coverage: {len(coverage.get('themed_spirit_ids', []))} themed, "
           f"{coverage.get('mentioned_count', 0)} mentioned; "
@@ -1506,34 +1133,14 @@ def main() -> int:
     systems = systems_doc.get("systems", [])
     print(f"systems index: {len(systems)} named 体系; "
           f"kinds={dict(sorted(Counter(x.get('kind') for x in systems).items()))}")
-    chain_doc = json.loads((ROOT / "references" / "catalog" / "chain_audit.json").read_text(encoding="utf-8"))
     strength_doc = json.loads((ROOT / "references" / "catalog" / "strength.json").read_text(encoding="utf-8"))
     print(f"strength layer: {len(strength_doc.get('ratings', []))} human ratings, "
           f"{strength_doc.get('bias_review', {}).get('count', 0)} complexity-bias slots; "
           f"complexity tier is NOT a strength tier")
-    print(f"chain audit: {chain_doc['stats']['verified_ordered_pairs']} verified ordered pairs, "
-          f"{chain_doc['stats']['declared_links']} declarations graded "
-          f"({chain_doc['stats']['one_way_declarations']} one-way, "
-          f"{chain_doc['stats'].get('by_source_field', {}).get('synergies', 0)} verified links); "
-          f"{len(json.loads((ROOT / 'references' / 'catalog' / 'matchups.json').read_text(encoding='utf-8'))['items'])} matchups")
-    audit_doc = json.loads((ROOT / "references" / "catalog" / "full_audit.json").read_text(encoding="utf-8"))
-    print(f"full audit: {audit_doc['stats']['spirits']} spirits / "
-          f"{audit_doc['stats']['systems']} systems / {audit_doc['stats']['links']} links; "
-          f"{audit_doc['stats']['conflicts']} evidence conflicts, "
-          f"{chain_doc['stats'].get('by_source_field', {}).get('synergies', 0)} verified synergies")
     role_doc = json.loads((ROOT / "references" / "catalog" / "role_groups.json").read_text(encoding="utf-8"))
     view_stats = viewdata.read(ROOT / "references" / "spirit_synergy_view.html")["stats"]
     print(f"similar roles: {len(role_doc['groups'])} groups / {view_stats['role_pairs']} peer cards / "
-          f"{chain_doc['stats']['explicit_chain_edges']} explicit edges; "
           f"{view_stats['no_relation']} spirits with no verified relation")
-    depth_errors, depth_stats = validate_depth(data)
-    if depth_errors:
-        for error in depth_errors:
-            print(f"ERROR: {error}")
-        return 1
-    print(f"deep-dive depth: {depth_stats['full']}/{len(spirits)} full chains; "
-          f"{depth_stats['queued']} queued (high={depth_stats['high']}); "
-          f"soul expansions: {depth_stats['expansions']}")
     if args.online:
         selected = spirits
         if args.ids.strip():

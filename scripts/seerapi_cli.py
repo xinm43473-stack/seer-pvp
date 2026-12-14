@@ -17,7 +17,9 @@
   python scripts/seerapi_cli.py --soulmark 410
   python scripts/seerapi_cli.py --skill 17908
   python scripts/seerapi_cli.py --pool
-  python scripts/seerapi_cli.py --verify     # 生成本地 vs CLI 复核报告
+  python scripts/seerapi_cli.py --verify     # 本地 vs CLI 复核（默认只打印，不写文件）
+  python scripts/seerapi_cli.py --verify --json       # 完整 JSON 到 stdout
+  python scripts/seerapi_cli.py --verify --out PATH   # 只有显式 --out 才落盘
 
 注意：``seerapi`` 由系统 Python 3.14 提供；项目脚本跑在 WorkBuddy 自带
 Python 3.13 上，不要 ``from seerapi import ...``，一律走 CLI 子进程。
@@ -114,7 +116,7 @@ def show_pool():
 
 
 def verify():
-    """本地关键数据与官方 CLI 逐项比对，输出 references/catalog/seerapi_cli_audit.json。"""
+    """本地关键数据与官方 CLI 逐项比对；默认只打印，不写 references/catalog。"""
     report = {
         "generated_at": time.strftime("%Y-%m-%d"),
         "channel": "seerapi CLI (bundled seerapi-cli skill, SeerAPI/seerapi)",
@@ -183,10 +185,21 @@ def verify():
     check("本地技能库已收录 17908", "17908" in lib["skills"],
           "当前技能库 %d 只精灵 / %d 条技能" % (len(lib["elves"]), len(lib["skills"])))
 
-    out = REF / "catalog" / "seerapi_cli_audit.json"
-    out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
-                   encoding="utf-8")
-    print("-> %s | verdict=%s" % (out, report["verdict"]))
+    out_path = None
+    if "--out" in sys.argv:
+        idx = sys.argv.index("--out")
+        if idx + 1 < len(sys.argv):
+            out_path = sys.argv[idx + 1]
+    if out_path:
+        out = Path(out_path)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n",
+                       encoding="utf-8")
+        print("-> %s | verdict=%s" % (out, report["verdict"]))
+    elif "--json" in sys.argv:
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+    else:
+        print("verdict=%s" % report["verdict"])
     return report
 
 

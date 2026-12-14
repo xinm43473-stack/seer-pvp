@@ -3,6 +3,8 @@ dist/
 build/
 assets/
 references/spirit_synergy_view.html
+# 手机端（旧 Android 打包工程，含签名密钥）不进电脑端仓库
+desktop/android/
 
 # 本地缓存
 __pycache__/

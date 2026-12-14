@@ -1,0 +1,89 @@
+{
+  "$schema": "seer-system/1",
+  "exported_at": "2026-12-10T05:40:43",
+  "members": [
+    {
+      "id": 4208,
+      "name": "锢灵·舞"
+    },
+    {
+      "id": 4126,
+      "name": "乌拉诺斯"
+    }
+  ],
+  "name": "乌拉舞",
+  "kind": "同队联动",
+  "core": [
+    4208,
+    4126
+  ],
+  "support": [],
+  "counter": [],
+  "canvas": {
+    "nodes": [
+      {
+        "id": 4208,
+        "x": 517,
+        "y": 175
+      },
+      {
+        "id": 4126,
+        "x": 110,
+        "y": 159
+      }
+    ],
+    "notes": [],
+    "skills": [
+      {
+        "key": "s:4208:35012",
+        "pet": 4208,
+        "sid": 35012,
+        "name": "禁灵葬魂舞",
+        "x": 271,
+        "y": 309
+      }
+    ],
+    "skill_links": [
+      [
+        "4208",
+        "s:4208:35012"
+      ]
+    ],
+    "terms": [
+      {
+        "t": "神王血契",
+        "x": 266,
+        "y": 64
+      }
+    ],
+    "term_links": [
+      [
+        "T:神王血契",
+        "4126"
+      ],
+      [
+        "T:神王血契",
+        "s:4208:35012"
+      ]
+    ],
+    "note_links": []
+  },
+  "chain_edges": [],
+  "edge_meta": {},
+  "carrier": "",
+  "evidence": "图形化新建（2026-12-09）：画布成员 2 只、连线 3 条；当季证据待补",
+  "sources": [
+    "W:4208"
+  ],
+  "status": "",
+  "review_note": "",
+  "aliases": [],
+  "key": "乌拉舞",
+  "section": "乌拉舞：前端图形化新建，正文待补",
+  "alternatives": {},
+  "warning_edges": [],
+  "external": [],
+  "evidence_grade": "机制推演／待核",
+  "origin": "view_edit",
+  "created_at": "2026-12-09"
+}

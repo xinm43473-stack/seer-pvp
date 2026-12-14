@@ -190,9 +190,9 @@ def main() -> int:
                 if re.search(pattern, text)]
         reasons = []
         if hits:
-            reasons.append("魂印／深研文本命中结算型功能机制")
+            reasons.append("魂印／战术文本命中结算型功能机制")
         if deep_status.get(sid) in ("core", "meta"):
-            reasons.append("深研定位为环境／核心位")
+            reasons.append("战术定位为环境／核心位")
         if sid in pool_members:
             reasons.append("官方限制池成员")
         if sid in system_core:
@@ -205,7 +205,7 @@ def main() -> int:
         if soul_text:
             evidence_from.append("BWIKI 魂印全文／摘要")
         if sid in deep_text:
-            evidence_from.append("深研条目机制／战术说明")
+            evidence_from.append("战术条目机制／战术说明")
         if sid in pool_members:
             evidence_from.append("官方限制池 " + pool_members[sid][0])
         if sid in system_core:
@@ -247,7 +247,6 @@ def main() -> int:
     doc = {
         "schema_version": "1.0",
         "generated_at": date.today().isoformat(),
-        "purpose": "人工强度层：把「机制文本复杂度」与「PvP 强度」彻底分开，供总表、配合前端与查询使用。",
         "policy": {
             "authority_order": [
                 "具体月份竞技图鉴（须带月份与作者口径）",
@@ -273,14 +272,7 @@ def main() -> int:
         "official_pools": official_pools,
         "official_pool_members": official_pool_members,
         "watchlist": watchlist,
-        "full_review": {
-            "file": "references/catalog/full_audit.json",
-            "scope": "227 只可选精灵逐只列出复杂度分档、深研状态、证据标记、冲突、当前人工强度与复核优先级",
-            "rule": "复核队列与观察名单都不是强度榜；只有 ratings 里的带日期条目可作强度结论",
-        },
         "bias_review": {
-            "purpose": "自动评分系统性低估的功能位清单：这些精灵的强度靠结算规则与对位价值体现，复杂度分低或无分档不等于弱。",
-            "method": "全量复查：取活跃层与体系成员中 tier=T3/T4/无分档者，命中结算型机制、深研定位 core/meta、官方限制池或体系核心任一即入队；列表只标「强度未评级／需人工复核」，不推算梯度。",
             "count": len(bias),
             "active_low_complexity": low_complexity,
             "family_counts": dict(family_counts.most_common()),
@@ -293,10 +285,6 @@ def main() -> int:
             "unrated_label": "未评级",
             "example": "3056 圣甲·盖亚：机制复杂度 T4，人工强度 T1（下限）——两者不矛盾，前者不是强度。",
         },
-        "related": [
-            "references/catalog/matchups.json", "references/catalog/chain_audit.json",
-            "references/catalog/depth_audit.json", "references/docs/sources.md",
-        ],
     }
 
     raw = json.dumps(doc, ensure_ascii=False, indent=2)

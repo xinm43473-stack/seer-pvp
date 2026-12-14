@@ -1,0 +1,43 @@
+# -*- coding: utf-8 -*-
+"""当前页面名单的唯一读取入口。
+
+`references/spirit_synergy_view.html` 的 nodes 是用户维护的名单；roster.json /
+spirit_master_list.csv 都只是资料或导出副本，不参与“谁在名单里”的判断。
+其它脚本不要再各自拼页面路径、各自解析 DATA。
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import viewdata
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGE = ROOT / "references" / "spirit_synergy_view.html"
+
+
+def read(path: Path | str | None = None) -> dict:
+    return viewdata.read(path or PAGE)
+
+
+def nodes(path: Path | str | None = None) -> list[dict]:
+    return list(read(path).get("nodes") or [])
+
+
+def ids(path: Path | str | None = None) -> set[int]:
+    out: set[int] = set()
+    for node in nodes(path):
+        try:
+            out.add(int(node["id"]))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
+def names(path: Path | str | None = None) -> dict[int, str]:
+    out: dict[int, str] = {}
+    for node in nodes(path):
+        try:
+            out[int(node["id"])] = str(node.get("name") or "")
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out

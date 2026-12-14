@@ -1,0 +1,1423 @@
+{
+  "generated_at": "2026-12-13",
+  "source": "wiki.biligame.com/seer 魂印:<魂印编号> 子页面 prop=images + 160px thumb",
+  "rule": "文件名里的数字是 WIKI 文件编号，不是魂印编号；按魂印子页面匹配。",
+  "count": 283,
+  "icons": {
+    "372": {
+      "file": "文件:魂印-358.png",
+      "local": "../assets/seerapi/soulmark/372.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4d/bwoctse7eccg1w5c7lxgkp6ojicb46b.png/160px-%E9%AD%82%E5%8D%B0-358.png"
+    },
+    "393": {
+      "file": "文件:魂印-379.png",
+      "local": "../assets/seerapi/soulmark/393.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/6b/2bdd4997snf0wdq24iet75krsqlf2kn.png/160px-%E9%AD%82%E5%8D%B0-379.png"
+    },
+    "395": {
+      "file": "文件:魂印-381.png",
+      "local": "../assets/seerapi/soulmark/395.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/ab/p5oek1imjbzdkq7k2rloq032yrtnpus.png/160px-%E9%AD%82%E5%8D%B0-381.png"
+    },
+    "396": {
+      "file": "文件:魂印-381.png",
+      "local": "../assets/seerapi/soulmark/396.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/ab/p5oek1imjbzdkq7k2rloq032yrtnpus.png/160px-%E9%AD%82%E5%8D%B0-381.png"
+    },
+    "410": {
+      "file": "文件:魂印-394.png",
+      "local": "../assets/seerapi/soulmark/410.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/72/4rabv9ppm1snkkz1vaba8n3nh8j8767.png/160px-%E9%AD%82%E5%8D%B0-394.png"
+    },
+    "497": {
+      "file": "文件:魂印-481.png",
+      "local": "../assets/seerapi/soulmark/497.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/07/m15yoo1b303u9tyqpz4nqpm9r46zfmv.png/160px-%E9%AD%82%E5%8D%B0-481.png"
+    },
+    "519": {
+      "file": "文件:魂印-501.png",
+      "local": "../assets/seerapi/soulmark/519.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/29/5wmaa94lqhlab431dbpwb33svre8zbz.png/160px-%E9%AD%82%E5%8D%B0-501.png"
+    },
+    "560": {
+      "file": "文件:魂印-542.png",
+      "local": "../assets/seerapi/soulmark/560.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e4/koz18lqyn9molnykeb3guurknx36fdi.png/160px-%E9%AD%82%E5%8D%B0-542.png"
+    },
+    "574": {
+      "file": "文件:魂印-556.png",
+      "local": "../assets/seerapi/soulmark/574.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/48/6y0eik30wo00y1imk6xcb24rlw9c57a.png/160px-%E9%AD%82%E5%8D%B0-556.png"
+    },
+    "622": {
+      "file": "文件:魂印-597.png",
+      "local": "../assets/seerapi/soulmark/622.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4b/glkrhbebtoq0fnauoy8ggka6x2hmbk8.png/160px-%E9%AD%82%E5%8D%B0-597.png"
+    },
+    "647": {
+      "file": "文件:魂印-622.png",
+      "local": "../assets/seerapi/soulmark/647.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e4/rn3bn1th8y1ufmnpt4ycrkjdl5catov.png/160px-%E9%AD%82%E5%8D%B0-622.png"
+    },
+    "697": {
+      "file": "文件:魂印-672.png",
+      "local": "../assets/seerapi/soulmark/697.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/03/li7ihljfn1m7d8e7sy6kyfhru8sm6do.png/160px-%E9%AD%82%E5%8D%B0-672.png"
+    },
+    "707": {
+      "file": "文件:魂印-682.png",
+      "local": "../assets/seerapi/soulmark/707.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/03/hwvwv7h012ycz9f80w7ipt5vvhsqn89.png/160px-%E9%AD%82%E5%8D%B0-682.png"
+    },
+    "709": {
+      "file": "文件:魂印-684.png",
+      "local": "../assets/seerapi/soulmark/709.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e7/b2viv745jwfrczimra5fh7b6jmlot0f.png/160px-%E9%AD%82%E5%8D%B0-684.png"
+    },
+    "712": {
+      "file": "文件:魂印-687.png",
+      "local": "../assets/seerapi/soulmark/712.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/7f/1yf24sgf5y1y966um2b59bmbpqu3fza.png/160px-%E9%AD%82%E5%8D%B0-687.png"
+    },
+    "722": {
+      "file": "文件:魂印-697.png",
+      "local": "../assets/seerapi/soulmark/722.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/49/6ata20t38ilrclrgala79p5aomm5vds.png/160px-%E9%AD%82%E5%8D%B0-697.png"
+    },
+    "728": {
+      "file": "文件:魂印-703.png",
+      "local": "../assets/seerapi/soulmark/728.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/ed/sgw6yje56hmvsaosvyqsmgb17e3iro6.png/160px-%E9%AD%82%E5%8D%B0-703.png"
+    },
+    "740": {
+      "file": "文件:魂印-715.png",
+      "local": "../assets/seerapi/soulmark/740.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3f/9caebtis942bu25zithv8ii392lw6b6.png/160px-%E9%AD%82%E5%8D%B0-715.png"
+    },
+    "744": {
+      "file": "文件:魂印-719.png",
+      "local": "../assets/seerapi/soulmark/744.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/06/3juovpggc2wcbkx2eiwg8wn2bb3zwiz.png/160px-%E9%AD%82%E5%8D%B0-719.png"
+    },
+    "748": {
+      "file": "文件:魂印-723.png",
+      "local": "../assets/seerapi/soulmark/748.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3e/sqe8vj1jrfnx37yrh8md3e2qyoe4i9v.png/160px-%E9%AD%82%E5%8D%B0-723.png"
+    },
+    "750": {
+      "file": "文件:魂印-725.png",
+      "local": "../assets/seerapi/soulmark/750.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d2/rp2cq6tn7hu8k4cig3t5x8uptr91p3b.png/160px-%E9%AD%82%E5%8D%B0-725.png"
+    },
+    "753": {
+      "file": "文件:魂印-728.png",
+      "local": "../assets/seerapi/soulmark/753.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/ad/hdighm3b2cxytqxef9s8j6tkt470pn1.png/160px-%E9%AD%82%E5%8D%B0-728.png"
+    },
+    "782": {
+      "file": "文件:魂印-756.png",
+      "local": "../assets/seerapi/soulmark/782.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/46/9bfx7hzdndkjozvaf91ke4si1fggto6.png/160px-%E9%AD%82%E5%8D%B0-756.png"
+    },
+    "796": {
+      "file": "文件:魂印-770.png",
+      "local": "../assets/seerapi/soulmark/796.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/bd/tbwr7mgpkgakt6802vkrcu61vsdyi27.png/160px-%E9%AD%82%E5%8D%B0-770.png"
+    },
+    "804": {
+      "file": "文件:魂印-778.png",
+      "local": "../assets/seerapi/soulmark/804.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4d/qrnchzy5sbeh3349u9nfuf2ptbakgd4.png/160px-%E9%AD%82%E5%8D%B0-778.png"
+    },
+    "817": {
+      "file": "文件:魂印-791.png",
+      "local": "../assets/seerapi/soulmark/817.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a8/4es8yh4myhcnmxgpg42hjpmb4e9co4q.png/160px-%E9%AD%82%E5%8D%B0-791.png"
+    },
+    "819": {
+      "file": "文件:魂印-793.png",
+      "local": "../assets/seerapi/soulmark/819.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/1c/kt2c2x260ardrkmy24m8f4ttxoeums6.png/160px-%E9%AD%82%E5%8D%B0-793.png"
+    },
+    "821": {
+      "file": "文件:魂印-795.png",
+      "local": "../assets/seerapi/soulmark/821.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4b/mzxkqmgyfd7nyr0x1vi9k3chwmfo2xd.png/160px-%E9%AD%82%E5%8D%B0-795.png"
+    },
+    "828": {
+      "file": "文件:魂印-802.png",
+      "local": "../assets/seerapi/soulmark/828.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/8c/euxmzkg79la0xk754tnzhu7vjx5lhix.png/160px-%E9%AD%82%E5%8D%B0-802.png"
+    },
+    "832": {
+      "file": "文件:魂印-806.png",
+      "local": "../assets/seerapi/soulmark/832.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/1e/t6jat4qloknnjd58xv2tar214xhyk6h.png/160px-%E9%AD%82%E5%8D%B0-806.png"
+    },
+    "836": {
+      "file": "文件:魂印-811.png",
+      "local": "../assets/seerapi/soulmark/836.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/9b/opqpz5is5081spxmaojpnsyqguykkdn.png/160px-%E9%AD%82%E5%8D%B0-811.png"
+    },
+    "841": {
+      "file": "文件:魂印-816.png",
+      "local": "../assets/seerapi/soulmark/841.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/1b/9zpkibw0nox62nf804o4otce4dl0uav.png/160px-%E9%AD%82%E5%8D%B0-816.png"
+    },
+    "847": {
+      "file": "文件:魂印-822.png",
+      "local": "../assets/seerapi/soulmark/847.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/de/0k4p9t8aj3xzibqfozoaogbjj7s4s0d.png/160px-%E9%AD%82%E5%8D%B0-822.png"
+    },
+    "849": {
+      "file": "文件:魂印-824.png",
+      "local": "../assets/seerapi/soulmark/849.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b9/tcsxa9ftcbmlbgplc865cqltkfewb60.png/160px-%E9%AD%82%E5%8D%B0-824.png"
+    },
+    "856": {
+      "file": "文件:魂印-831.png",
+      "local": "../assets/seerapi/soulmark/856.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/0e/mt1p8kn0ibjeh3spfxg43gsdt39okvc.png/160px-%E9%AD%82%E5%8D%B0-831.png"
+    },
+    "864": {
+      "file": "文件:魂印-839.png",
+      "local": "../assets/seerapi/soulmark/864.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e0/bhklrt193mmf4cv0bxl0z800fis5ek6.png/160px-%E9%AD%82%E5%8D%B0-839.png"
+    },
+    "871": {
+      "file": "文件:魂印-846.png",
+      "local": "../assets/seerapi/soulmark/871.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c0/hvnhlnk7fqra8feei0mbxqio3wawjkg.png/160px-%E9%AD%82%E5%8D%B0-846.png"
+    },
+    "875": {
+      "file": "文件:魂印-851.png",
+      "local": "../assets/seerapi/soulmark/875.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/5d/5mjcqfffeixa6s6mufkmiqapjeyqqwd.png/160px-%E9%AD%82%E5%8D%B0-851.png"
+    },
+    "879": {
+      "file": "文件:魂印-855.png",
+      "local": "../assets/seerapi/soulmark/879.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/36/4bbn2exqlvg9nc8vouz5ma5eowdsqr8.png/160px-%E9%AD%82%E5%8D%B0-855.png"
+    },
+    "881": {
+      "file": "文件:魂印-857.png",
+      "local": "../assets/seerapi/soulmark/881.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2f/fvzwy828jgbcflzdvm6jhsr4x8mlnre.png/160px-%E9%AD%82%E5%8D%B0-857.png"
+    },
+    "885": {
+      "file": "文件:魂印-861.png",
+      "local": "../assets/seerapi/soulmark/885.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/70/fahjqrdy8fxc7395e772jywppla9s9v.png/160px-%E9%AD%82%E5%8D%B0-861.png"
+    },
+    "909": {
+      "file": "文件:魂印-885.png",
+      "local": "../assets/seerapi/soulmark/909.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f7/h4yz8ewzn16yy7deu4ws9dhabo3w68w.png/160px-%E9%AD%82%E5%8D%B0-885.png"
+    },
+    "912": {
+      "file": "文件:魂印-888.png",
+      "local": "../assets/seerapi/soulmark/912.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/31/df0kn9rh125ig8317xjfp5g7rl7zpx7.png/160px-%E9%AD%82%E5%8D%B0-888.png"
+    },
+    "917": {
+      "file": "文件:魂印-893.png",
+      "local": "../assets/seerapi/soulmark/917.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/73/j3e52otawko5e7mw6zd2bitkgi79qde.png/160px-%E9%AD%82%E5%8D%B0-893.png"
+    },
+    "920": {
+      "file": "文件:魂印-896.png",
+      "local": "../assets/seerapi/soulmark/920.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d4/t5tqj0kaebspwzcw02qblr87vlgqcs2.png/160px-%E9%AD%82%E5%8D%B0-896.png"
+    },
+    "921": {
+      "file": "文件:魂印-897.png",
+      "local": "../assets/seerapi/soulmark/921.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/08/f3e4d2suo9k02fd32hs397smy41yl9t.png/160px-%E9%AD%82%E5%8D%B0-897.png"
+    },
+    "928": {
+      "file": "文件:魂印-904.png",
+      "local": "../assets/seerapi/soulmark/928.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c6/gczrzuuwnfllytfeifzh59suxpfrelv.png/160px-%E9%AD%82%E5%8D%B0-904.png"
+    },
+    "951": {
+      "file": "文件:魂印-927.png",
+      "local": "../assets/seerapi/soulmark/951.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a0/dyidvsvsq4wstby33xt9b1i0ny3ty96.png/160px-%E9%AD%82%E5%8D%B0-927.png"
+    },
+    "956": {
+      "file": "文件:魂印-932.png",
+      "local": "../assets/seerapi/soulmark/956.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b1/gu3at7vz6w31if2o2tq0wccl0vyfovf.png/160px-%E9%AD%82%E5%8D%B0-932.png"
+    },
+    "959": {
+      "file": "文件:魂印-935.png",
+      "local": "../assets/seerapi/soulmark/959.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/32/kd1yao1egf40gbsn652fkj5ncmrhmvr.png/160px-%E9%AD%82%E5%8D%B0-935.png"
+    },
+    "968": {
+      "file": "文件:魂印-944.png",
+      "local": "../assets/seerapi/soulmark/968.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2f/enyczbk20c1hgxw7nh5qhn262v2j78c.png/160px-%E9%AD%82%E5%8D%B0-944.png"
+    },
+    "969": {
+      "file": "文件:魂印-945.png",
+      "local": "../assets/seerapi/soulmark/969.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/fa/h2hoea8soq8idg6q7mbjd9eupb3i82p.png/160px-%E9%AD%82%E5%8D%B0-945.png"
+    },
+    "976": {
+      "file": "文件:魂印-952.png",
+      "local": "../assets/seerapi/soulmark/976.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c7/55xey605ac02pk3f6btxy5c65afncne.png/160px-%E9%AD%82%E5%8D%B0-952.png"
+    },
+    "984": {
+      "file": "文件:魂印-960.png",
+      "local": "../assets/seerapi/soulmark/984.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3b/19z4x2dgp77oqz2ez5cdnsfq8f42mdj.png/160px-%E9%AD%82%E5%8D%B0-960.png"
+    },
+    "987": {
+      "file": "文件:魂印-963.png",
+      "local": "../assets/seerapi/soulmark/987.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/9d/nwq39k9vq3i5pb5k9886grrq7o3u912.png/160px-%E9%AD%82%E5%8D%B0-963.png"
+    },
+    "993": {
+      "file": "文件:魂印-969.png",
+      "local": "../assets/seerapi/soulmark/993.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/92/ccfpsf6vla0h5hnhvx9x3fz9m6062at.png/160px-%E9%AD%82%E5%8D%B0-969.png"
+    },
+    "999": {
+      "file": "文件:魂印-975.png",
+      "local": "../assets/seerapi/soulmark/999.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/05/kj9c2x385vvbf6xln78om46drq8tclh.png/160px-%E9%AD%82%E5%8D%B0-975.png"
+    },
+    "1014": {
+      "file": "文件:魂印-990.png",
+      "local": "../assets/seerapi/soulmark/1014.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d1/3rrri4q08gi1b6vqzkw755pz3ms5nby.png/160px-%E9%AD%82%E5%8D%B0-990.png"
+    },
+    "1016": {
+      "file": "文件:魂印-992.png",
+      "local": "../assets/seerapi/soulmark/1016.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/7c/9r8v0p79kbk55tag9cb529ef2cghaat.png/160px-%E9%AD%82%E5%8D%B0-992.png"
+    },
+    "1017": {
+      "file": "文件:魂印-993.png",
+      "local": "../assets/seerapi/soulmark/1017.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/52/241rmispq4at15szx1zpdwelsuremz0.png/160px-%E9%AD%82%E5%8D%B0-993.png"
+    },
+    "1030": {
+      "file": "文件:魂印-1006.png",
+      "local": "../assets/seerapi/soulmark/1030.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c0/5vsn353nyea4jcaaenjwmfeupwvbzn4.png/160px-%E9%AD%82%E5%8D%B0-1006.png"
+    },
+    "1043": {
+      "file": "文件:魂印-1019.png",
+      "local": "../assets/seerapi/soulmark/1043.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/70/itlmnfdum0ht6as6nnhwt1jbtl2bgwk.png/160px-%E9%AD%82%E5%8D%B0-1019.png"
+    },
+    "1045": {
+      "file": "文件:魂印-1021.png",
+      "local": "../assets/seerapi/soulmark/1045.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/64/0t3ymcbcq90rivxaetwg5bye12whyvv.png/160px-%E9%AD%82%E5%8D%B0-1021.png"
+    },
+    "1061": {
+      "file": "文件:魂印-1037.png",
+      "local": "../assets/seerapi/soulmark/1061.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/41/aas8unvfwd4p7lp1gsfruyj14480yd5.png/160px-%E9%AD%82%E5%8D%B0-1037.png"
+    },
+    "1067": {
+      "file": "文件:魂印-1043.png",
+      "local": "../assets/seerapi/soulmark/1067.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4b/fdzfsj0ku1t550sfbgp7kmaul8fhii5.png/160px-%E9%AD%82%E5%8D%B0-1043.png"
+    },
+    "1073": {
+      "file": "文件:魂印-1049.png",
+      "local": "../assets/seerapi/soulmark/1073.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/6e/1rax2ciwr9x32w9plzvtwzmmwcqtqyb.png/160px-%E9%AD%82%E5%8D%B0-1049.png"
+    },
+    "1081": {
+      "file": "文件:魂印-1057.png",
+      "local": "../assets/seerapi/soulmark/1081.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/8d/1hp0yj4hfw8jimu6ppnm5ui125wz6pt.png/160px-%E9%AD%82%E5%8D%B0-1057.png"
+    },
+    "1091": {
+      "file": "文件:魂印-1067.png",
+      "local": "../assets/seerapi/soulmark/1091.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/fb/9tetd8zyr3ovrljtff1vhf6ot01b70w.png/160px-%E9%AD%82%E5%8D%B0-1067.png"
+    },
+    "1113": {
+      "file": "文件:魂印-1089.png",
+      "local": "../assets/seerapi/soulmark/1113.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2a/goru5qbn2yu9wyst7vwjahxl9561ui8.png/160px-%E9%AD%82%E5%8D%B0-1089.png"
+    },
+    "1120": {
+      "file": "文件:魂印-1096.png",
+      "local": "../assets/seerapi/soulmark/1120.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/50/h2np4h1udaxrsvaf8n4h8o3net2qhgt.png/160px-%E9%AD%82%E5%8D%B0-1096.png"
+    },
+    "1149": {
+      "file": "文件:魂印-1125.png",
+      "local": "../assets/seerapi/soulmark/1149.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4a/im2a7i285a561ijl641oossw9m9mt4e.png/160px-%E9%AD%82%E5%8D%B0-1125.png"
+    },
+    "1155": {
+      "file": "文件:魂印-1131.png",
+      "local": "../assets/seerapi/soulmark/1155.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/19/evgcmrz38ai64dis2t6qokus8oq17pw.png/160px-%E9%AD%82%E5%8D%B0-1131.png"
+    },
+    "1165": {
+      "file": "文件:魂印-1141.png",
+      "local": "../assets/seerapi/soulmark/1165.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/85/hx6kl92l3qh6wvpmv8kpcqydq7k2ydl.png/160px-%E9%AD%82%E5%8D%B0-1141.png"
+    },
+    "1197": {
+      "file": "文件:魂印-1173.png",
+      "local": "../assets/seerapi/soulmark/1197.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a8/48wfd93u6f1nsu1h9o6qyhwdl1jybti.png/160px-%E9%AD%82%E5%8D%B0-1173.png"
+    },
+    "1203": {
+      "file": "文件:魂印-1179.png",
+      "local": "../assets/seerapi/soulmark/1203.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/94/h651v9eh6qg281ts5eqfzmkghnnt33x.png/160px-%E9%AD%82%E5%8D%B0-1179.png"
+    },
+    "1204": {
+      "file": "文件:魂印-1180.png",
+      "local": "../assets/seerapi/soulmark/1204.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a9/hrafxs1n8gxqg8ad8uhpy3isq83ktwn.png/160px-%E9%AD%82%E5%8D%B0-1180.png"
+    },
+    "1218": {
+      "file": "文件:魂印-1194.png",
+      "local": "../assets/seerapi/soulmark/1218.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/00/mo994v8b0uf7kq1fpl0kqbsh6iyxqd7.png/160px-%E9%AD%82%E5%8D%B0-1194.png"
+    },
+    "1229": {
+      "file": "文件:魂印-1205.png",
+      "local": "../assets/seerapi/soulmark/1229.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/cd/5nv260pm7168ydvjoo3qs38spqssqcq.png/160px-%E9%AD%82%E5%8D%B0-1205.png"
+    },
+    "1241": {
+      "file": "文件:魂印-1217.png",
+      "local": "../assets/seerapi/soulmark/1241.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d5/bxs285n6a8qtg0ckb243b4olxaagk2f.png/160px-%E9%AD%82%E5%8D%B0-1217.png"
+    },
+    "1245": {
+      "file": "文件:魂印-1221.png",
+      "local": "../assets/seerapi/soulmark/1245.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/01/98pnsxhhtsw4yd57eyh70tzo08gc47w.png/160px-%E9%AD%82%E5%8D%B0-1221.png"
+    },
+    "1246": {
+      "file": "文件:魂印-1222.png",
+      "local": "../assets/seerapi/soulmark/1246.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/1d/qlromme60i81mr59jabn6bvyu7abtld.png/160px-%E9%AD%82%E5%8D%B0-1222.png"
+    },
+    "1257": {
+      "file": "文件:魂印-1233.png",
+      "local": "../assets/seerapi/soulmark/1257.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/83/1xsgv2qxlymmxknc3eroh3dvzeol161.png/160px-%E9%AD%82%E5%8D%B0-1233.png"
+    },
+    "1258": {
+      "file": "文件:魂印-1234.png",
+      "local": "../assets/seerapi/soulmark/1258.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/98/6ki5atp7he9yb9n9i4s4r9vez0ap9h3.png/160px-%E9%AD%82%E5%8D%B0-1234.png"
+    },
+    "1260": {
+      "file": "文件:魂印-1236.png",
+      "local": "../assets/seerapi/soulmark/1260.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/12/9ymtesefuq7njio7yife6zpo3vkgvra.png/160px-%E9%AD%82%E5%8D%B0-1236.png"
+    },
+    "1340": {
+      "file": "文件:魂印-1316.png",
+      "local": "../assets/seerapi/soulmark/1340.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f4/20k7bgbxiuwfbs193ctiy375l8unudd.png/160px-%E9%AD%82%E5%8D%B0-1316.png"
+    },
+    "1356": {
+      "file": "文件:魂印-1332.png",
+      "local": "../assets/seerapi/soulmark/1356.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/18/1ne9t6ogcnjg26r9u3wxii6erhaxxim.png/160px-%E9%AD%82%E5%8D%B0-1332.png"
+    },
+    "1357": {
+      "file": "文件:魂印-1333.png",
+      "local": "../assets/seerapi/soulmark/1357.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/26/pkuz4t16usrqxnrbay85il1gjku0phf.png/160px-%E9%AD%82%E5%8D%B0-1333.png"
+    },
+    "1376": {
+      "file": "文件:魂印-1352.png",
+      "local": "../assets/seerapi/soulmark/1376.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e3/8a9qsrrj8ewrm8c84msflzai0mmd8f6.png/160px-%E9%AD%82%E5%8D%B0-1352.png"
+    },
+    "1389": {
+      "file": "文件:魂印-1365.png",
+      "local": "../assets/seerapi/soulmark/1389.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/66/cc2wlf8w6bzz8wvnwi53d7smjtzv1mj.png/160px-%E9%AD%82%E5%8D%B0-1365.png"
+    },
+    "1394": {
+      "file": "文件:魂印-1370.png",
+      "local": "../assets/seerapi/soulmark/1394.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/ae/jps8slhn8hr939v4htn9mevvq57x91e.png/160px-%E9%AD%82%E5%8D%B0-1370.png"
+    },
+    "1408": {
+      "file": "文件:魂印-1384.png",
+      "local": "../assets/seerapi/soulmark/1408.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4f/4zf9bput9o3ma8t3610kb7hcf0rapsq.png/160px-%E9%AD%82%E5%8D%B0-1384.png"
+    },
+    "1409": {
+      "file": "文件:魂印-1385.png",
+      "local": "../assets/seerapi/soulmark/1409.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f5/rxjr0iy69wyp0egm59ke0nddcdad9ja.png/160px-%E9%AD%82%E5%8D%B0-1385.png"
+    },
+    "1410": {
+      "file": "文件:魂印-1386.png",
+      "local": "../assets/seerapi/soulmark/1410.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/ed/qwjoef8ai7zvd5jjj0vosymnxse8l29.png/160px-%E9%AD%82%E5%8D%B0-1386.png"
+    },
+    "1427": {
+      "file": "文件:魂印-1403.png",
+      "local": "../assets/seerapi/soulmark/1427.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f8/mkprr46pkwhairxn9630eq2atgh50p2.png/160px-%E9%AD%82%E5%8D%B0-1403.png"
+    },
+    "1433": {
+      "file": "文件:魂印-1409.png",
+      "local": "../assets/seerapi/soulmark/1433.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/64/eapiex41uqys5nje6ytz0lt8kmcuru8.png/160px-%E9%AD%82%E5%8D%B0-1409.png"
+    },
+    "1436": {
+      "file": "文件:魂印-1412.png",
+      "local": "../assets/seerapi/soulmark/1436.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d4/71qxt3921m9uthpwkat25dxkxvb84tl.png/160px-%E9%AD%82%E5%8D%B0-1412.png"
+    },
+    "1438": {
+      "file": "文件:魂印-1414.png",
+      "local": "../assets/seerapi/soulmark/1438.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/5c/d0htvis5nkrr1e9gam1tvklpzijcp92.png/160px-%E9%AD%82%E5%8D%B0-1414.png"
+    },
+    "1458": {
+      "file": "文件:魂印-1434.png",
+      "local": "../assets/seerapi/soulmark/1458.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/21/pyd4mmbezkn1shw9jwib5zb8xeatk14.png/160px-%E9%AD%82%E5%8D%B0-1434.png"
+    },
+    "1466": {
+      "file": "文件:魂印-1442.png",
+      "local": "../assets/seerapi/soulmark/1466.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e0/mdt4hxn572v1fs6wmu1p8k3a70lmtx9.png/160px-%E9%AD%82%E5%8D%B0-1442.png"
+    },
+    "1467": {
+      "file": "文件:魂印-1443.png",
+      "local": "../assets/seerapi/soulmark/1467.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/16/2b14uhevubtm5x855aiip2r1tqtemys.png/160px-%E9%AD%82%E5%8D%B0-1443.png"
+    },
+    "1474": {
+      "file": "文件:魂印-1450.png",
+      "local": "../assets/seerapi/soulmark/1474.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f9/lz9274wscvmyet1wh2wh6p3xd16geya.png/160px-%E9%AD%82%E5%8D%B0-1450.png"
+    },
+    "1482": {
+      "file": "文件:魂印-1458.png",
+      "local": "../assets/seerapi/soulmark/1482.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4f/jnbclhxbbu55zejwh9jzgb71cbwjpbl.png/160px-%E9%AD%82%E5%8D%B0-1458.png"
+    },
+    "1499": {
+      "file": "文件:魂印-1475.png",
+      "local": "../assets/seerapi/soulmark/1499.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e6/63bybke8rl5dboxy7u3shg387o3bjo3.png/160px-%E9%AD%82%E5%8D%B0-1475.png"
+    },
+    "1509": {
+      "file": "文件:魂印-1485.png",
+      "local": "../assets/seerapi/soulmark/1509.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/08/h1h1kfu6fdjhx540tx8yysm74f74ubv.png/160px-%E9%AD%82%E5%8D%B0-1485.png"
+    },
+    "1547": {
+      "file": "文件:魂印-1523.png",
+      "local": "../assets/seerapi/soulmark/1547.png",
+      "url": "https://patchwiki.biligame.com/images/seer/e/e5/syvcph2hmybna7o2uf2r2r4w4k60xf0.png"
+    },
+    "1553": {
+      "file": "文件:魂印-1529.png",
+      "local": "../assets/seerapi/soulmark/1553.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e8/h5fj0zvgelpyz8xjkn7aqwofyvqzlh2.png/160px-%E9%AD%82%E5%8D%B0-1529.png"
+    },
+    "1555": {
+      "file": "文件:魂印-1531.png",
+      "local": "../assets/seerapi/soulmark/1555.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/96/p5njd3e6ri2c5la9j3w16r7cd236l53.png/160px-%E9%AD%82%E5%8D%B0-1531.png"
+    },
+    "1558": {
+      "file": "文件:魂印-1534.png",
+      "local": "../assets/seerapi/soulmark/1558.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/8a/nwobyx6ufhthqpeb0pyw8el6ben7i16.png/160px-%E9%AD%82%E5%8D%B0-1534.png"
+    },
+    "1559": {
+      "file": "文件:魂印-1535.png",
+      "local": "../assets/seerapi/soulmark/1559.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/61/gnt8bs29w59p44v7edpqsr0mgw0t8im.png/160px-%E9%AD%82%E5%8D%B0-1535.png"
+    },
+    "1564": {
+      "file": "文件:魂印-1540.png",
+      "local": "../assets/seerapi/soulmark/1564.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/26/qfgvsxrg9xku9n50l2h4a943t5z7i2i.png/160px-%E9%AD%82%E5%8D%B0-1540.png"
+    },
+    "1570": {
+      "file": "文件:魂印-1546.png",
+      "local": "../assets/seerapi/soulmark/1570.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/85/spx2asdazzsx0gy71anq8m4jcfi5gef.png/160px-%E9%AD%82%E5%8D%B0-1546.png"
+    },
+    "1577": {
+      "file": "文件:魂印-1553.png",
+      "local": "../assets/seerapi/soulmark/1577.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/05/il6r8jyh02hvjd6qzu66xj1lv1dckql.png/160px-%E9%AD%82%E5%8D%B0-1553.png"
+    },
+    "1578": {
+      "file": "文件:魂印-1554.png",
+      "local": "../assets/seerapi/soulmark/1578.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a1/e53r6d7kg95qvbt589xoks5gfp9ipn1.png/160px-%E9%AD%82%E5%8D%B0-1554.png"
+    },
+    "1579": {
+      "file": "文件:魂印-1555.png",
+      "local": "../assets/seerapi/soulmark/1579.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/97/86pc09lyl5jd9eb63h5xoyokfd97jd8.png/160px-%E9%AD%82%E5%8D%B0-1555.png"
+    },
+    "1580": {
+      "file": "文件:魂印-1556.png",
+      "local": "../assets/seerapi/soulmark/1580.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/1c/so3h6jgepc3nl1ig89xbk6f2ezo63vm.png/160px-%E9%AD%82%E5%8D%B0-1556.png"
+    },
+    "1581": {
+      "file": "文件:魂印-1557.png",
+      "local": "../assets/seerapi/soulmark/1581.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/8e/nsjgdwz2tmieeptra7hdbv4rx0c2maw.png/160px-%E9%AD%82%E5%8D%B0-1557.png"
+    },
+    "1583": {
+      "file": "文件:魂印-1559.png",
+      "local": "../assets/seerapi/soulmark/1583.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/1d/tieabki51ujqadqw59hy94zhivccb1q.png/160px-%E9%AD%82%E5%8D%B0-1559.png"
+    },
+    "1586": {
+      "file": "文件:魂印-1562.png",
+      "local": "../assets/seerapi/soulmark/1586.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f9/cu2057xc0g6l7l3z7kwpr4h1tb90090.png/160px-%E9%AD%82%E5%8D%B0-1562.png"
+    },
+    "1588": {
+      "file": "文件:魂印-1564.png",
+      "local": "../assets/seerapi/soulmark/1588.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/5e/cxidpv4wzbdjkoij4734rmu1h8w2fdq.png/160px-%E9%AD%82%E5%8D%B0-1564.png"
+    },
+    "1597": {
+      "file": "文件:魂印-1573.png",
+      "local": "../assets/seerapi/soulmark/1597.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e6/mhsykoptxkmpnmapnudi9khqb78mphx.png/160px-%E9%AD%82%E5%8D%B0-1573.png"
+    },
+    "1598": {
+      "file": "文件:魂印-1574.png",
+      "local": "../assets/seerapi/soulmark/1598.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/12/cgiicpyqhcboqsaew3q4mufpz89aagj.png/160px-%E9%AD%82%E5%8D%B0-1574.png"
+    },
+    "1600": {
+      "file": "文件:魂印-1576.png",
+      "local": "../assets/seerapi/soulmark/1600.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/50/n053t2xr3wyi663xtb3t53o6n9x0v79.png/160px-%E9%AD%82%E5%8D%B0-1576.png"
+    },
+    "1605": {
+      "file": "文件:魂印-1581.png",
+      "local": "../assets/seerapi/soulmark/1605.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3f/m4ic7wi2njmzzyfsnggvqyr3x1yz1q1.png/160px-%E9%AD%82%E5%8D%B0-1581.png"
+    },
+    "1606": {
+      "file": "文件:魂印-1582.png",
+      "local": "../assets/seerapi/soulmark/1606.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/39/mgtsii4dvdm1iz9xq7fle2qa4e84975.png/160px-%E9%AD%82%E5%8D%B0-1582.png"
+    },
+    "1612": {
+      "file": "文件:魂印-1588.png",
+      "local": "../assets/seerapi/soulmark/1612.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/fe/pqo2002qar64tmbr1rs3x7h8gssstn4.png/160px-%E9%AD%82%E5%8D%B0-1588.png"
+    },
+    "1620": {
+      "file": "文件:魂印-1596.png",
+      "local": "../assets/seerapi/soulmark/1620.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/03/kpmjq1qpfybdnco4aqluwxz3wk436e5.png/160px-%E9%AD%82%E5%8D%B0-1596.png"
+    },
+    "1626": {
+      "file": "文件:魂印-1602.png",
+      "local": "../assets/seerapi/soulmark/1626.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/bc/bl5lymxek772kadz1cmtnubvitaszwe.png/160px-%E9%AD%82%E5%8D%B0-1602.png"
+    },
+    "1638": {
+      "file": "文件:魂印-1614.png",
+      "local": "../assets/seerapi/soulmark/1638.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/bd/mxfv6ff495eiw5cn8ih34364oniic7h.png/160px-%E9%AD%82%E5%8D%B0-1614.png"
+    },
+    "1639": {
+      "file": "文件:魂印-1615.png",
+      "local": "../assets/seerapi/soulmark/1639.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/8a/9b9ozrps8lx037wn7w75wqd0hjifaq0.png/160px-%E9%AD%82%E5%8D%B0-1615.png"
+    },
+    "1645": {
+      "file": "文件:魂印-1621.png",
+      "local": "../assets/seerapi/soulmark/1645.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/69/bnwywu2hz19tw6q5dit3thjuvd4vatu.png/160px-%E9%AD%82%E5%8D%B0-1621.png"
+    },
+    "1660": {
+      "file": "文件:魂印-1636.png",
+      "local": "../assets/seerapi/soulmark/1660.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/58/p5v21sbl0u4k0gnzyykkqhm8i9echax.png/160px-%E9%AD%82%E5%8D%B0-1636.png"
+    },
+    "1664": {
+      "file": "文件:魂印-1644.png",
+      "local": "../assets/seerapi/soulmark/1664.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/54/tuxacmd3pvv3plt7fuqvk9bc694xep7.png/160px-%E9%AD%82%E5%8D%B0-1644.png"
+    },
+    "1668": {
+      "file": "文件:魂印-1643.png",
+      "local": "../assets/seerapi/soulmark/1668.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/34/mq5n2fcdkg51izm5vvfh2pnpmg2i6pu.png/160px-%E9%AD%82%E5%8D%B0-1643.png"
+    },
+    "1678": {
+      "file": "文件:魂印-1654.png",
+      "local": "../assets/seerapi/soulmark/1678.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/91/fc6blg9g9c3c5ujjllz7ebtw6u4m8ao.png/160px-%E9%AD%82%E5%8D%B0-1654.png"
+    },
+    "1685": {
+      "file": "文件:魂印-1661.png",
+      "local": "../assets/seerapi/soulmark/1685.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c2/30hb3242vg8l1o8y1119zyietlumz35.png/160px-%E9%AD%82%E5%8D%B0-1661.png"
+    },
+    "1690": {
+      "file": "文件:魂印-1666.png",
+      "local": "../assets/seerapi/soulmark/1690.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/1f/owxy562mld31z3s3ovbgfjigf1my8p7.png/160px-%E9%AD%82%E5%8D%B0-1666.png"
+    },
+    "1710": {
+      "file": "文件:魂印-1686.png",
+      "local": "../assets/seerapi/soulmark/1710.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3d/s0zprd12ei5in05hdd9akyse51vzvyc.png/160px-%E9%AD%82%E5%8D%B0-1686.png"
+    },
+    "1711": {
+      "file": "文件:魂印-1687.png",
+      "local": "../assets/seerapi/soulmark/1711.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e1/iyty1zewsf3gf4tle3k7f66gaf38bt2.png/160px-%E9%AD%82%E5%8D%B0-1687.png"
+    },
+    "1713": {
+      "file": "文件:魂印-1689.png",
+      "local": "../assets/seerapi/soulmark/1713.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/0e/gjbj6zgo4ky8q1d25bto193wc9k261h.png/160px-%E9%AD%82%E5%8D%B0-1689.png"
+    },
+    "1717": {
+      "file": "文件:魂印-1693.png",
+      "local": "../assets/seerapi/soulmark/1717.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/cd/4hp4mz9rioul9h46h2nvk9cue8v09i9.png/160px-%E9%AD%82%E5%8D%B0-1693.png"
+    },
+    "1718": {
+      "file": "文件:魂印-1694.png",
+      "local": "../assets/seerapi/soulmark/1718.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2d/3ua1lgy75ijnborviwg9qibm08nfph0.png/160px-%E9%AD%82%E5%8D%B0-1694.png"
+    },
+    "1719": {
+      "file": "文件:魂印-1695.png",
+      "local": "../assets/seerapi/soulmark/1719.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/62/ebxr2it7h3dyafsf9jynp8m4lsiv568.png/160px-%E9%AD%82%E5%8D%B0-1695.png"
+    },
+    "1720": {
+      "file": "文件:魂印-1696.png",
+      "local": "../assets/seerapi/soulmark/1720.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3d/kd35ee4n70itfjchb9tq73uwqb6wi9b.png/160px-%E9%AD%82%E5%8D%B0-1696.png"
+    },
+    "1722": {
+      "file": "文件:魂印-1698.png",
+      "local": "../assets/seerapi/soulmark/1722.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/37/8g9tlzj124mobf14h7ad3nmaci959h3.png/160px-%E9%AD%82%E5%8D%B0-1698.png"
+    },
+    "1723": {
+      "file": "文件:魂印-1699.png",
+      "local": "../assets/seerapi/soulmark/1723.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/9c/esdc13cy6670kg5n9kpo5n069ygrxmq.png/160px-%E9%AD%82%E5%8D%B0-1699.png"
+    },
+    "1724": {
+      "file": "文件:魂印-1700.png",
+      "local": "../assets/seerapi/soulmark/1724.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/6b/ourw7e48r4iv5p2dr9p66g869k54xrd.png/160px-%E9%AD%82%E5%8D%B0-1700.png"
+    },
+    "1725": {
+      "file": "文件:魂印-1701.png",
+      "local": "../assets/seerapi/soulmark/1725.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e9/085onmcm2vx8xjycb7bk5xasdm0841x.png/160px-%E9%AD%82%E5%8D%B0-1701.png"
+    },
+    "1727": {
+      "file": "文件:魂印-1703.png",
+      "local": "../assets/seerapi/soulmark/1727.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/bb/e631qg0sab8ynbmlipdxiu8nca7g1ic.png/160px-%E9%AD%82%E5%8D%B0-1703.png"
+    },
+    "1729": {
+      "file": "文件:魂印-1705.png",
+      "local": "../assets/seerapi/soulmark/1729.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/94/andoi2phu77jvyqs1wnaelbva757ree.png/160px-%E9%AD%82%E5%8D%B0-1705.png"
+    },
+    "1730": {
+      "file": "文件:魂印-1706.png",
+      "local": "../assets/seerapi/soulmark/1730.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/04/pgriapftxf3qmmyl9rij088drujh784.png/160px-%E9%AD%82%E5%8D%B0-1706.png"
+    },
+    "1733": {
+      "file": "文件:魂印-1709.png",
+      "local": "../assets/seerapi/soulmark/1733.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c2/0d88wjbi1yva3wmzr4aj64mnjnkjfco.png/160px-%E9%AD%82%E5%8D%B0-1709.png"
+    },
+    "1735": {
+      "file": "文件:魂印-1711.png",
+      "local": "../assets/seerapi/soulmark/1735.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/87/e1k1ehyrbkbezq6q5lb4ukzoxxd7v83.png/160px-%E9%AD%82%E5%8D%B0-1711.png"
+    },
+    "1736": {
+      "file": "文件:魂印-1712.png",
+      "local": "../assets/seerapi/soulmark/1736.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/6a/nf0u8omtxb87qtidr4y67u4wzx10k86.png/160px-%E9%AD%82%E5%8D%B0-1712.png"
+    },
+    "1738": {
+      "file": "文件:魂印-1714.png",
+      "local": "../assets/seerapi/soulmark/1738.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/0b/6mj84uyq7xlzaevwmvsp1802gwbx3hw.png/160px-%E9%AD%82%E5%8D%B0-1714.png"
+    },
+    "1739": {
+      "file": "文件:魂印-1715.png",
+      "local": "../assets/seerapi/soulmark/1739.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/9e/21ahvzv0h6tdz1t7b5xnvcvo1dtn722.png/160px-%E9%AD%82%E5%8D%B0-1715.png"
+    },
+    "1745": {
+      "file": "文件:魂印-1722.png",
+      "local": "../assets/seerapi/soulmark/1745.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b5/h0ity92dueu1jrpccw8r1f6ki2jj9p2.png/160px-%E9%AD%82%E5%8D%B0-1722.png"
+    },
+    "1751": {
+      "file": "文件:魂印-1728.png",
+      "local": "../assets/seerapi/soulmark/1751.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/fa/l9okaj7idf26giwb6noip5zb7jgcl0z.png/160px-%E9%AD%82%E5%8D%B0-1728.png"
+    },
+    "1756": {
+      "file": "文件:魂印-1733.png",
+      "local": "../assets/seerapi/soulmark/1756.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d8/jxczo10pvoyny3e69ifuccrpr1eg4bv.png/160px-%E9%AD%82%E5%8D%B0-1733.png"
+    },
+    "1761": {
+      "file": "文件:魂印-1761.png",
+      "local": "../assets/seerapi/soulmark/1761.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/0f/s0prw8axqn4jj0bc4ihqe6uwka1elnu.png/160px-%E9%AD%82%E5%8D%B0-1761.png"
+    },
+    "1763": {
+      "file": "文件:魂印-1763.png",
+      "local": "../assets/seerapi/soulmark/1763.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b2/7lgmudzeh0jtzqoj8ifwvjmizq9brvt.png/160px-%E9%AD%82%E5%8D%B0-1763.png"
+    },
+    "1764": {
+      "file": "文件:魂印-1764.png",
+      "local": "../assets/seerapi/soulmark/1764.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/51/covfcnhj4r8wuvvn4ead0wbxxza9kl2.png/160px-%E9%AD%82%E5%8D%B0-1764.png"
+    },
+    "1769": {
+      "file": "文件:魂印-1769.png",
+      "local": "../assets/seerapi/soulmark/1769.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2a/kisxqekabeckbqlhreehd9x6md4p3d1.png/160px-%E9%AD%82%E5%8D%B0-1769.png"
+    },
+    "1781": {
+      "file": "文件:魂印-1781.png",
+      "local": "../assets/seerapi/soulmark/1781.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/66/qi4qo50wy3h3azflnludh8jn22moitm.png/160px-%E9%AD%82%E5%8D%B0-1781.png"
+    },
+    "1783": {
+      "file": "文件:魂印-1783.png",
+      "local": "../assets/seerapi/soulmark/1783.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/be/iyg8goe9z0qysgw9vehk73ouwxklmdx.png/160px-%E9%AD%82%E5%8D%B0-1783.png"
+    },
+    "1791": {
+      "file": "文件:魂印-1791.png",
+      "local": "../assets/seerapi/soulmark/1791.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/08/7ma6cwu39zdw0npapq7d8zzltr6wr0v.png/160px-%E9%AD%82%E5%8D%B0-1791.png"
+    },
+    "1797": {
+      "file": "文件:魂印-1797.png",
+      "local": "../assets/seerapi/soulmark/1797.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/64/ccqi6d0yotklrdqoev04j2q21hin2os.png/160px-%E9%AD%82%E5%8D%B0-1797.png"
+    },
+    "1805": {
+      "file": "文件:魂印-1805.png",
+      "local": "../assets/seerapi/soulmark/1805.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a6/6lo11kqpl9o1iwbbzbvp1h6tevpbqa8.png/160px-%E9%AD%82%E5%8D%B0-1805.png"
+    },
+    "1806": {
+      "file": "文件:魂印-1806.png",
+      "local": "../assets/seerapi/soulmark/1806.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/56/q3qfgfagg5vlel7bij2zmzum088shk7.png/160px-%E9%AD%82%E5%8D%B0-1806.png"
+    },
+    "1809": {
+      "file": "文件:魂印-1809.png",
+      "local": "../assets/seerapi/soulmark/1809.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c3/f90bzu35wtxyilzjukijd9h3it5qhus.png/160px-%E9%AD%82%E5%8D%B0-1809.png"
+    },
+    "1810": {
+      "file": "文件:魂印-1810.png",
+      "local": "../assets/seerapi/soulmark/1810.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/cf/ib07mim1x7o2dv4mtltp5nm69a9xj5i.png/160px-%E9%AD%82%E5%8D%B0-1810.png"
+    },
+    "1816": {
+      "file": "文件:魂印-1816.png",
+      "local": "../assets/seerapi/soulmark/1816.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/87/mf7wzn2x6wz6kf53grly7fb10xqx0ye.png/160px-%E9%AD%82%E5%8D%B0-1816.png"
+    },
+    "1819": {
+      "file": "文件:魂印-1819.png",
+      "local": "../assets/seerapi/soulmark/1819.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/93/jexad7drojuqjunaztty9jje5asyrdn.png/160px-%E9%AD%82%E5%8D%B0-1819.png"
+    },
+    "1824": {
+      "file": "文件:魂印-1824.png",
+      "local": "../assets/seerapi/soulmark/1824.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/7c/7tc697jq7z06s9zupnp5hhxn901hkbu.png/160px-%E9%AD%82%E5%8D%B0-1824.png"
+    },
+    "1825": {
+      "file": "文件:魂印-1825.png",
+      "local": "../assets/seerapi/soulmark/1825.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/85/bfctv1uvyml9pv9f0hahkizrj37uil7.png/160px-%E9%AD%82%E5%8D%B0-1825.png"
+    },
+    "1826": {
+      "file": "文件:魂印-1826.png",
+      "local": "../assets/seerapi/soulmark/1826.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/30/nn0dfoxfommidg159cg5uvzrk25o2e9.png/160px-%E9%AD%82%E5%8D%B0-1826.png"
+    },
+    "1829": {
+      "file": "文件:魂印-1829.png",
+      "local": "../assets/seerapi/soulmark/1829.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e0/d1souvyvapxp4hslnnsy1mo45s9lbuy.png/160px-%E9%AD%82%E5%8D%B0-1829.png"
+    },
+    "1833": {
+      "file": "文件:魂印-1833.png",
+      "local": "../assets/seerapi/soulmark/1833.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/40/ac00733kwxktqs10z2q7pkoqh9udme7.png/160px-%E9%AD%82%E5%8D%B0-1833.png"
+    },
+    "1834": {
+      "file": "文件:魂印-1834.png",
+      "local": "../assets/seerapi/soulmark/1834.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a5/l1ouj032136x078wsx69rmy0ixvirom.png/160px-%E9%AD%82%E5%8D%B0-1834.png"
+    },
+    "1836": {
+      "file": "文件:魂印-1836.png",
+      "local": "../assets/seerapi/soulmark/1836.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/36/74myrdp2p4gffigeq8km6kuj0csp7x2.png/160px-%E9%AD%82%E5%8D%B0-1836.png"
+    },
+    "1838": {
+      "file": "文件:魂印-1838.png",
+      "local": "../assets/seerapi/soulmark/1838.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/93/jme9vl94mrfhcmy2a8k1m5ls70w8qrx.png/160px-%E9%AD%82%E5%8D%B0-1838.png"
+    },
+    "1839": {
+      "file": "文件:魂印-1839.png",
+      "local": "../assets/seerapi/soulmark/1839.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/09/3oy7tmfke00hcvnyt2v8xhyokxwo9xb.png/160px-%E9%AD%82%E5%8D%B0-1839.png"
+    },
+    "1842": {
+      "file": "文件:魂印-1842.png",
+      "local": "../assets/seerapi/soulmark/1842.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/ef/ofyqk5hff37gicl120azyqju0i6zvz8.png/160px-%E9%AD%82%E5%8D%B0-1842.png"
+    },
+    "1844": {
+      "file": "文件:魂印-1844.png",
+      "local": "../assets/seerapi/soulmark/1844.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/5a/mot16p3ww3ergcji1ipsrg0kdlfv4i7.png/160px-%E9%AD%82%E5%8D%B0-1844.png"
+    },
+    "1845": {
+      "file": "文件:魂印-1845.png",
+      "local": "../assets/seerapi/soulmark/1845.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/30/9jege8b7kemmrhgk0yz8v183g3pragh.png/160px-%E9%AD%82%E5%8D%B0-1845.png"
+    },
+    "1846": {
+      "file": "文件:魂印-1846.png",
+      "local": "../assets/seerapi/soulmark/1846.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b6/tgnoz3vzgomdwgx0dhqb728d6p00d83.png/160px-%E9%AD%82%E5%8D%B0-1846.png"
+    },
+    "1848": {
+      "file": "文件:魂印-1848.png",
+      "local": "../assets/seerapi/soulmark/1848.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f1/hklz4kckhwunkejoxqqcmt526uy1glm.png/160px-%E9%AD%82%E5%8D%B0-1848.png"
+    },
+    "1849": {
+      "file": "文件:魂印-1849.png",
+      "local": "../assets/seerapi/soulmark/1849.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/54/g7w9k4zolcvg281ewmuz1jfbiovn72d.png/160px-%E9%AD%82%E5%8D%B0-1849.png"
+    },
+    "1851": {
+      "file": "文件:魂印-1851.png",
+      "local": "../assets/seerapi/soulmark/1851.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f1/4adx719oqrb353ubroygkq0kwy8saws.png/160px-%E9%AD%82%E5%8D%B0-1851.png"
+    },
+    "1859": {
+      "file": "文件:魂印-1859.png",
+      "local": "../assets/seerapi/soulmark/1859.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/59/i6xosxucvm9r6s218qpt92v7brucs70.png/160px-%E9%AD%82%E5%8D%B0-1859.png"
+    },
+    "1860": {
+      "file": "文件:魂印-1860.png",
+      "local": "../assets/seerapi/soulmark/1860.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4e/bl3bjcr5jwr7owvazczqr5mztbov858.png/160px-%E9%AD%82%E5%8D%B0-1860.png"
+    },
+    "1862": {
+      "file": "文件:魂印-1862.png",
+      "local": "../assets/seerapi/soulmark/1862.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e1/0k9gpuvfc1wmmc8x0rfct3zjexo71g8.png/160px-%E9%AD%82%E5%8D%B0-1862.png"
+    },
+    "1863": {
+      "file": "文件:魂印-1863.png",
+      "local": "../assets/seerapi/soulmark/1863.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/71/b4xyop9ux6iqin7m7ijg99jelalta4q.png/160px-%E9%AD%82%E5%8D%B0-1863.png"
+    },
+    "1864": {
+      "file": "文件:魂印-1864.png",
+      "local": "../assets/seerapi/soulmark/1864.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/49/hch7l45hy53dcmc6wfue980q5fnzewe.png/160px-%E9%AD%82%E5%8D%B0-1864.png"
+    },
+    "1867": {
+      "file": "文件:魂印-1867.png",
+      "local": "../assets/seerapi/soulmark/1867.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4a/tjeskduz4d137ol9beunjks3dc4v0ya.png/160px-%E9%AD%82%E5%8D%B0-1867.png"
+    },
+    "1873": {
+      "file": "文件:魂印-1873.png",
+      "local": "../assets/seerapi/soulmark/1873.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b3/he478dg3gakev9lwtpfqtz4a19h2mva.png/160px-%E9%AD%82%E5%8D%B0-1873.png"
+    },
+    "1878": {
+      "file": "文件:魂印-1878.png",
+      "local": "../assets/seerapi/soulmark/1878.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/fd/n91e93rf1230mc02ifi9ff6m4x84xbt.png/160px-%E9%AD%82%E5%8D%B0-1878.png"
+    },
+    "1879": {
+      "file": "文件:魂印-1879.png",
+      "local": "../assets/seerapi/soulmark/1879.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/6c/now6e7tbtz8oiy22a7yb18zsyq6mjhv.png/160px-%E9%AD%82%E5%8D%B0-1879.png"
+    },
+    "1881": {
+      "file": "文件:魂印-1881.png",
+      "local": "../assets/seerapi/soulmark/1881.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/34/ptwruupdwd9qzocth7s6u735n8f9pcd.png/160px-%E9%AD%82%E5%8D%B0-1881.png"
+    },
+    "1886": {
+      "file": "文件:魂印-1886.png",
+      "local": "../assets/seerapi/soulmark/1886.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/33/mcqfl1fcb4whbkzmic7ind2sofu8u1b.png/160px-%E9%AD%82%E5%8D%B0-1886.png"
+    },
+    "1895": {
+      "file": "文件:魂印-1895.png",
+      "local": "../assets/seerapi/soulmark/1895.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/54/k5svleqhmej4u94vlvclgzy1ztovqst.png/160px-%E9%AD%82%E5%8D%B0-1895.png"
+    },
+    "1898": {
+      "file": "文件:魂印-1898.png",
+      "local": "../assets/seerapi/soulmark/1898.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3d/kxcdnz421e14djisgqlix057c1555s6.png/160px-%E9%AD%82%E5%8D%B0-1898.png"
+    },
+    "1901": {
+      "file": "文件:魂印-1901.png",
+      "local": "../assets/seerapi/soulmark/1901.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/58/s320r40ggvfv1a9eo78pjlligww1897.png/160px-%E9%AD%82%E5%8D%B0-1901.png"
+    },
+    "1904": {
+      "file": "文件:魂印-1904.png",
+      "local": "../assets/seerapi/soulmark/1904.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/70/1hxwwvwub9aj5wh2nvvt8i9iouyzwll.png/160px-%E9%AD%82%E5%8D%B0-1904.png"
+    },
+    "1905": {
+      "file": "文件:魂印-1905.png",
+      "local": "../assets/seerapi/soulmark/1905.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/65/950wku860i1njjch0yjad1gyxydo1dw.png/160px-%E9%AD%82%E5%8D%B0-1905.png"
+    },
+    "1912": {
+      "file": "文件:魂印-1912.png",
+      "local": "../assets/seerapi/soulmark/1912.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d8/4ur34vibfakolpxma41ka8qmfqegosw.png/160px-%E9%AD%82%E5%8D%B0-1912.png"
+    },
+    "1914": {
+      "file": "文件:魂印-1914.png",
+      "local": "../assets/seerapi/soulmark/1914.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2a/f99fbz9sw5na807pkgmqg75q7hz9p15.png/160px-%E9%AD%82%E5%8D%B0-1914.png"
+    },
+    "1919": {
+      "file": "文件:魂印-1919.png",
+      "local": "../assets/seerapi/soulmark/1919.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/fd/919eczosprvmfftl0pldrme336geunp.png/160px-%E9%AD%82%E5%8D%B0-1919.png"
+    },
+    "1920": {
+      "file": "文件:魂印-1920.png",
+      "local": "../assets/seerapi/soulmark/1920.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2d/dgxiqnyvf54y4chsharm3pji3orzvh1.png/160px-%E9%AD%82%E5%8D%B0-1920.png"
+    },
+    "1930": {
+      "file": "文件:魂印-1930.png",
+      "local": "../assets/seerapi/soulmark/1930.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/ac/h8t8gj56jltthj9zpy88svvgogxwfg2.png/160px-%E9%AD%82%E5%8D%B0-1930.png"
+    },
+    "1932": {
+      "file": "文件:魂印-1932.png",
+      "local": "../assets/seerapi/soulmark/1932.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/ba/bd5i438btr49w8lhsbh7qkhsjrspmba.png/160px-%E9%AD%82%E5%8D%B0-1932.png"
+    },
+    "1936": {
+      "file": "文件:魂印-1936.png",
+      "local": "../assets/seerapi/soulmark/1936.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/18/6gpvov1k7ld4zod859oeuqufh9q0bxc.png/160px-%E9%AD%82%E5%8D%B0-1936.png"
+    },
+    "1939": {
+      "file": "文件:魂印-1939.png",
+      "local": "../assets/seerapi/soulmark/1939.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/3e/rihtdci19ato2aynwbr44a0cz2doudl.png/160px-%E9%AD%82%E5%8D%B0-1939.png"
+    },
+    "1940": {
+      "file": "文件:魂印-1940.png",
+      "local": "../assets/seerapi/soulmark/1940.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/0d/s320r40ggvfv1a9eo78pjlligww1897.png/160px-%E9%AD%82%E5%8D%B0-1940.png"
+    },
+    "1948": {
+      "file": "文件:魂印-1948.png",
+      "local": "../assets/seerapi/soulmark/1948.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f8/0g2bs33v6fyqodofa30bp1ci2pl93fe.png/160px-%E9%AD%82%E5%8D%B0-1948.png"
+    },
+    "1951": {
+      "file": "文件:魂印-1951.png",
+      "local": "../assets/seerapi/soulmark/1951.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/70/84f9pnow7e6220hhlmvgrtramq92wb0.png/160px-%E9%AD%82%E5%8D%B0-1951.png"
+    },
+    "1952": {
+      "file": "文件:魂印-1952.png",
+      "local": "../assets/seerapi/soulmark/1952.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2e/gb18iq4ejdmk1el4ghc0casjsgaq6k9.png/160px-%E9%AD%82%E5%8D%B0-1952.png"
+    },
+    "1953": {
+      "file": "文件:魂印-1953.png",
+      "local": "../assets/seerapi/soulmark/1953.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/81/116uupwv5rt64bw4kiecw26wy2020re.png/160px-%E9%AD%82%E5%8D%B0-1953.png"
+    },
+    "1954": {
+      "file": "文件:魂印-1954.png",
+      "local": "../assets/seerapi/soulmark/1954.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/38/g5pcure9rxfxyguhoo36od5bmq8yoq6.png/160px-%E9%AD%82%E5%8D%B0-1954.png"
+    },
+    "1959": {
+      "file": "文件:魂印-1959.png",
+      "local": "../assets/seerapi/soulmark/1959.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c9/1o9ddh79g9tqo80efro9qn4fmlz34qw.png/160px-%E9%AD%82%E5%8D%B0-1959.png"
+    },
+    "1966": {
+      "file": "文件:魂印-1966.png",
+      "local": "../assets/seerapi/soulmark/1966.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/ff/l5vkrj30iq6fh5wl2zisyjoc7wnd557.png/160px-%E9%AD%82%E5%8D%B0-1966.png"
+    },
+    "1967": {
+      "file": "文件:魂印-1967.png",
+      "local": "../assets/seerapi/soulmark/1967.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/12/3tjss6ruvcd00ztd85g4x0u5678b28b.png/160px-%E9%AD%82%E5%8D%B0-1967.png"
+    },
+    "1971": {
+      "file": "文件:魂印-1971.png",
+      "local": "../assets/seerapi/soulmark/1971.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/97/gq9fhmmsnjiqv7x67jwd8x6bhwfof1w.png/160px-%E9%AD%82%E5%8D%B0-1971.png"
+    },
+    "1972": {
+      "file": "文件:魂印-1972.png",
+      "local": "../assets/seerapi/soulmark/1972.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b8/q7q0moy88eln13bigxqmj7idvdml31c.png/160px-%E9%AD%82%E5%8D%B0-1972.png"
+    },
+    "1973": {
+      "file": "文件:魂印-1973.png",
+      "local": "../assets/seerapi/soulmark/1973.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/33/ai3cr9pi8lizsmdtc8m0dx7pmz0zikd.png/160px-%E9%AD%82%E5%8D%B0-1973.png"
+    },
+    "1982": {
+      "file": "文件:魂印-1982.png",
+      "local": "../assets/seerapi/soulmark/1982.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/ee/pov8tc6seinatyqsqp0kmxgjxj5ub2l.png/160px-%E9%AD%82%E5%8D%B0-1982.png"
+    },
+    "1985": {
+      "file": "文件:魂印-1985.png",
+      "local": "../assets/seerapi/soulmark/1985.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a9/qh3kfrekcs80v71b5oritthovpjnetx.png/160px-%E9%AD%82%E5%8D%B0-1985.png"
+    },
+    "1987": {
+      "file": "文件:魂印-1987.png",
+      "local": "../assets/seerapi/soulmark/1987.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b3/tuy8sjxtrkoyjlnzdy38bi8b7buppxc.png/160px-%E9%AD%82%E5%8D%B0-1987.png"
+    },
+    "1992": {
+      "file": "文件:魂印-1992.png",
+      "local": "../assets/seerapi/soulmark/1992.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/0/0b/1ar8lfmxocwt1c8jk0jl499w4kr00k6.png/160px-%E9%AD%82%E5%8D%B0-1992.png"
+    },
+    "1999": {
+      "file": "文件:魂印-1999.png",
+      "local": "../assets/seerapi/soulmark/1999.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/47/f4cb70xqjtm9p0od9hj48hpufvie0fv.png/160px-%E9%AD%82%E5%8D%B0-1999.png"
+    },
+    "2005": {
+      "file": "文件:魂印-2005.png",
+      "local": "../assets/seerapi/soulmark/2005.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/71/9hmvh7rqpqgju5juo4x3offzsnrrxfw.png/160px-%E9%AD%82%E5%8D%B0-2005.png"
+    },
+    "2006": {
+      "file": "文件:魂印-2006.png",
+      "local": "../assets/seerapi/soulmark/2006.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/91/eh0bijjfyem92usk18p2yjnnqs1tyo5.png/160px-%E9%AD%82%E5%8D%B0-2006.png"
+    },
+    "2008": {
+      "file": "文件:魂印-2008.png",
+      "local": "../assets/seerapi/soulmark/2008.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b0/fjgtq770fpk1lrpw2dq4qr8jmlfg5a8.png/160px-%E9%AD%82%E5%8D%B0-2008.png"
+    },
+    "2009": {
+      "file": "文件:魂印-2009.png",
+      "local": "../assets/seerapi/soulmark/2009.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/5f/tjq18fv50cdfbwqak202pkd8qfcc34o.png/160px-%E9%AD%82%E5%8D%B0-2009.png"
+    },
+    "2018": {
+      "file": "文件:魂印-2018.png",
+      "local": "../assets/seerapi/soulmark/2018.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f0/5rq7x990b5g2mqc9k49ulk5yyfm4z7t.png/160px-%E9%AD%82%E5%8D%B0-2018.png"
+    },
+    "2019": {
+      "file": "文件:魂印-2019.png",
+      "local": "../assets/seerapi/soulmark/2019.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/cc/cwo7lounq1e7igqrloylwwcxji326l8.png/160px-%E9%AD%82%E5%8D%B0-2019.png"
+    },
+    "2024": {
+      "file": "文件:魂印-2024.png",
+      "local": "../assets/seerapi/soulmark/2024.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a7/49m0kbtzfc27p9tpp4iycwtj5y1ahcc.png/160px-%E9%AD%82%E5%8D%B0-2024.png"
+    },
+    "2028": {
+      "file": "文件:魂印-2028.png",
+      "local": "../assets/seerapi/soulmark/2028.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/11/i064ch7gjxx6motdzgqz75pto8o8p2h.png/160px-%E9%AD%82%E5%8D%B0-2028.png"
+    },
+    "2030": {
+      "file": "文件:魂印-2030.png",
+      "local": "../assets/seerapi/soulmark/2030.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/65/j07d0558f998jn92ob6g8qoq8kp1e3x.png/160px-%E9%AD%82%E5%8D%B0-2030.png"
+    },
+    "2033": {
+      "file": "文件:魂印-2033.png",
+      "local": "../assets/seerapi/soulmark/2033.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/52/6sztbrft530pcj4gx2r83jyrshb7kf8.png/160px-%E9%AD%82%E5%8D%B0-2033.png"
+    },
+    "2038": {
+      "file": "文件:魂印-2038.png",
+      "local": "../assets/seerapi/soulmark/2038.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/21/f24gtyrwrwi3msvzh0kuq90bxlbvcmk.png/160px-%E9%AD%82%E5%8D%B0-2038.png"
+    },
+    "2046": {
+      "file": "文件:魂印-2046.png",
+      "local": "../assets/seerapi/soulmark/2046.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c1/pvybom6wtfkr8bvssxcb9y55jgwytha.png/160px-%E9%AD%82%E5%8D%B0-2046.png"
+    },
+    "2050": {
+      "file": "文件:魂印-2050.png",
+      "local": "../assets/seerapi/soulmark/2050.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/4d/i9muy5x6n8aw7iblh3o6gshfzir8o49.png/160px-%E9%AD%82%E5%8D%B0-2050.png"
+    },
+    "2051": {
+      "file": "文件:魂印-2051.png",
+      "local": "../assets/seerapi/soulmark/2051.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b5/em2xipbcw1c9lvjw0vgcxah75b1i2ud.png/160px-%E9%AD%82%E5%8D%B0-2051.png"
+    },
+    "2052": {
+      "file": "文件:魂印-2052.png",
+      "local": "../assets/seerapi/soulmark/2052.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/13/nn6tm2ya28t4wgs4szh3khvj7jnkmct.png/160px-%E9%AD%82%E5%8D%B0-2052.png"
+    },
+    "2055": {
+      "file": "文件:魂印-2055.png",
+      "local": "../assets/seerapi/soulmark/2055.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/7b/b5idv4v4wwx3pc0enlgywf1xs9b9ms0.png/160px-%E9%AD%82%E5%8D%B0-2055.png"
+    },
+    "2058": {
+      "file": "文件:魂印-2058.png",
+      "local": "../assets/seerapi/soulmark/2058.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c5/iajcl6vbcafs5ikn0yr1g4vrwkx4ogv.png/160px-%E9%AD%82%E5%8D%B0-2058.png"
+    },
+    "2059": {
+      "file": "文件:魂印-2059.png",
+      "local": "../assets/seerapi/soulmark/2059.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/ee/s2cff6je4b9zswoy4tvjx90jjsnabzi.png/160px-%E9%AD%82%E5%8D%B0-2059.png"
+    },
+    "2062": {
+      "file": "文件:魂印-2062.png",
+      "local": "../assets/seerapi/soulmark/2062.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d2/ltkieekmgqxx1w1hu6mlis5eiw6ybuf.png/160px-%E9%AD%82%E5%8D%B0-2062.png"
+    },
+    "2072": {
+      "file": "文件:魂印-2072.png",
+      "local": "../assets/seerapi/soulmark/2072.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/a5/hl31zhsrbaa6ryqjy46s39npxy8axvv.png/160px-%E9%AD%82%E5%8D%B0-2072.png"
+    },
+    "2074": {
+      "file": "文件:魂印-2074.png",
+      "local": "../assets/seerapi/soulmark/2074.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/8f/7rd1yxkv1s027yg9nzahevpp6jns6lr.png/160px-%E9%AD%82%E5%8D%B0-2074.png"
+    },
+    "2079": {
+      "file": "文件:魂印-2079.png",
+      "local": "../assets/seerapi/soulmark/2079.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/77/d5ottgx8ecvmb5fj6e0qe20odrdget9.png/160px-%E9%AD%82%E5%8D%B0-2079.png"
+    },
+    "2080": {
+      "file": "文件:魂印-2080.png",
+      "local": "../assets/seerapi/soulmark/2080.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/b/b5/24e8cc1na1zzzkvks6fpgx3odbhyoue.png/160px-%E9%AD%82%E5%8D%B0-2080.png"
+    },
+    "2084": {
+      "file": "文件:魂印-2084.png",
+      "local": "../assets/seerapi/soulmark/2084.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/aa/5ksb4s75hxu7nidt3gr9jmylq2t64nm.png/160px-%E9%AD%82%E5%8D%B0-2084.png"
+    },
+    "2085": {
+      "file": "文件:魂印-2085.png",
+      "local": "../assets/seerapi/soulmark/2085.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/38/2gj7cdwkcnwlpkjb49e7cmu1kthm4hk.png/160px-%E9%AD%82%E5%8D%B0-2085.png"
+    },
+    "2089": {
+      "file": "文件:魂印-2089.png",
+      "local": "../assets/seerapi/soulmark/2089.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/9e/pylkhfgydy39rx1ioq07pec3c94t48c.png/160px-%E9%AD%82%E5%8D%B0-2089.png"
+    },
+    "2090": {
+      "file": "文件:魂印-2090.png",
+      "local": "../assets/seerapi/soulmark/2090.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/aa/hafm10u9kc438iakvbzqln334yk4jjo.png/160px-%E9%AD%82%E5%8D%B0-2090.png"
+    },
+    "2093": {
+      "file": "文件:魂印-2093.png",
+      "local": "../assets/seerapi/soulmark/2093.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/ae/orng15krdhy5ddy578vax944fmfvyfr.png/160px-%E9%AD%82%E5%8D%B0-2093.png"
+    },
+    "2097": {
+      "file": "文件:魂印-2097.png",
+      "local": "../assets/seerapi/soulmark/2097.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/55/3y8z3y26fqglufqef7wm94lk65u5wik.png/160px-%E9%AD%82%E5%8D%B0-2097.png"
+    },
+    "2098": {
+      "file": "文件:魂印-2098.png",
+      "local": "../assets/seerapi/soulmark/2098.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/55/9c5hoqvp8vlhq9oaubar9ynrx5dxjbe.png/160px-%E9%AD%82%E5%8D%B0-2098.png"
+    },
+    "2099": {
+      "file": "文件:魂印-2099.png",
+      "local": "../assets/seerapi/soulmark/2099.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/e/e3/ppn6vxwqzwr3nrgz3kq2fdh0x0btsed.png/160px-%E9%AD%82%E5%8D%B0-2099.png"
+    },
+    "2100": {
+      "file": "文件:魂印-2100.png",
+      "local": "../assets/seerapi/soulmark/2100.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/23/q6kwljx9333fbgf1hlnp879ekz21l1q.png/160px-%E9%AD%82%E5%8D%B0-2100.png"
+    },
+    "2101": {
+      "file": "文件:魂印-2101.png",
+      "local": "../assets/seerapi/soulmark/2101.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/c6/giw8r8wx560s4z7qb2br2dz1d1i2f0w.png/160px-%E9%AD%82%E5%8D%B0-2101.png"
+    },
+    "2103": {
+      "file": "文件:魂印-2103.png",
+      "local": "../assets/seerapi/soulmark/2103.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/48/j1b88h6sr5h5f5ppvp2uofnft8d36jw.png/160px-%E9%AD%82%E5%8D%B0-2103.png"
+    },
+    "2105": {
+      "file": "文件:魂印-2105.png",
+      "local": "../assets/seerapi/soulmark/2105.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/6f/gyvgepwag0nxz2su9zj5n370bqoe0dg.png/160px-%E9%AD%82%E5%8D%B0-2105.png"
+    },
+    "2108": {
+      "file": "文件:魂印-2108.png",
+      "local": "../assets/seerapi/soulmark/2108.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2a/lx27jlhvwo36ouqmwhkxgp409hqfld4.png/160px-%E9%AD%82%E5%8D%B0-2108.png"
+    },
+    "2110": {
+      "file": "文件:魂印-2110.png",
+      "local": "../assets/seerapi/soulmark/2110.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/d/d9/pznqch30cpgk6smbmoc9u48pygda0r0.png/160px-%E9%AD%82%E5%8D%B0-2110.png"
+    },
+    "2117": {
+      "file": "文件:魂印-2117.png",
+      "local": "../assets/seerapi/soulmark/2117.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/c/ca/h0g0mxmhhpacr5sm6k84jpz3b1zo7wr.png/160px-%E9%AD%82%E5%8D%B0-2117.png"
+    },
+    "2120": {
+      "file": "文件:魂印-2120.png",
+      "local": "../assets/seerapi/soulmark/2120.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/a/ac/h4dklpiv0fq6p4fpuu1t9jj911noi3f.png/160px-%E9%AD%82%E5%8D%B0-2120.png"
+    },
+    "2121": {
+      "file": "文件:魂印-2121.png",
+      "local": "../assets/seerapi/soulmark/2121.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/17/bi5k8y59kejx9v4d0vev8xzdjd94qt4.png/160px-%E9%AD%82%E5%8D%B0-2121.png"
+    },
+    "2125": {
+      "file": "文件:魂印-2125.png",
+      "local": "../assets/seerapi/soulmark/2125.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/22/38qzy1v2m1opqeqgk2u0jzimdz666oz.png/160px-%E9%AD%82%E5%8D%B0-2125.png"
+    },
+    "2127": {
+      "file": "文件:魂印-2127.png",
+      "local": "../assets/seerapi/soulmark/2127.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/9/9b/d1v71tox94zb27ojzuv5w9mk0ltwtii.png/160px-%E9%AD%82%E5%8D%B0-2127.png"
+    },
+    "2128": {
+      "file": "文件:魂印-2128.png",
+      "local": "../assets/seerapi/soulmark/2128.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/6b/3xbu6zlouw90uess4rf340wto2t3xkj.png/160px-%E9%AD%82%E5%8D%B0-2128.png"
+    },
+    "2139": {
+      "file": "文件:魂印-2139.png",
+      "local": "../assets/seerapi/soulmark/2139.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/40/5lhgs2otaij1wby5p01tavqve5nkcze.png/160px-%E9%AD%82%E5%8D%B0-2139.png"
+    },
+    "2141": {
+      "file": "文件:魂印-2141.png",
+      "local": "../assets/seerapi/soulmark/2141.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/3/38/2gm5te96fox0cn2m03vbxwa64sto46y.png/160px-%E9%AD%82%E5%8D%B0-2141.png"
+    },
+    "2144": {
+      "file": "文件:魂印-2144.png",
+      "local": "../assets/seerapi/soulmark/2144.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/4/48/5gcvjgwvyd3g1vor6j6aj3o1uth0wlw.png/160px-%E9%AD%82%E5%8D%B0-2144.png"
+    },
+    "2146": {
+      "file": "文件:魂印-2146.png",
+      "local": "../assets/seerapi/soulmark/2146.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/8/80/pq7pe5njaryaqeqyhu596vxgz5mjtu3.png/160px-%E9%AD%82%E5%8D%B0-2146.png"
+    },
+    "2147": {
+      "file": "文件:魂印-2147.png",
+      "local": "../assets/seerapi/soulmark/2147.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/7/7e/4a1lsobag2k7ohcob36i9wmy2rr6g34.png/160px-%E9%AD%82%E5%8D%B0-2147.png"
+    },
+    "2149": {
+      "file": "文件:魂印-2149.png",
+      "local": "../assets/seerapi/soulmark/2149.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/f/f9/ov9lfsqwu4zkny52ek1iufn4q0p7tvm.png/160px-%E9%AD%82%E5%8D%B0-2149.png"
+    },
+    "2150": {
+      "file": "文件:魂印-2150.png",
+      "local": "../assets/seerapi/soulmark/2150.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/6/66/afqn1a3x1113fuujn4v9jljvllopcgp.png/160px-%E9%AD%82%E5%8D%B0-2150.png"
+    },
+    "2152": {
+      "file": "文件:魂印-2152.png",
+      "local": "../assets/seerapi/soulmark/2152.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/2/2a/b9cgyi7x0w11pejm0bir9chrmk3g2y1.png/160px-%E9%AD%82%E5%8D%B0-2152.png"
+    },
+    "2162": {
+      "file": "文件:魂印-2162.png",
+      "local": "../assets/seerapi/soulmark/2162.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/12/jg68dw8xktx1i9zn4qa4v32hqt7qcuh.png/160px-%E9%AD%82%E5%8D%B0-2162.png"
+    },
+    "2170": {
+      "file": "文件:魂印-2170.png",
+      "local": "../assets/seerapi/soulmark/2170.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/5/53/axbtiu5u9dztpbe3jv6vj2qy5c4tloj.png/160px-%E9%AD%82%E5%8D%B0-2170.png"
+    },
+    "2172": {
+      "file": "文件:魂印-2172.png",
+      "local": "../assets/seerapi/soulmark/2172.png",
+      "url": "https://patchwiki.biligame.com/images/seer/thumb/1/17/dvbe81n44oi8cm6o1crokv9yoc4wz34.png/160px-%E9%AD%82%E5%8D%B0-2172.png"
+    }
+  }
+}
