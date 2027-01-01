@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>逐界苍星 魂印判定说明图</title>
+<style>
+  :root{
+    --ink:#1a2233; --sub:#5b6577; --line:#d8deea; --bg:#eef1f7; --card:#ffffff;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg);}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    color:var(--ink); width:1760px;
+  }
+  .card{
+    width:1760px; height:1300px; margin:0 auto; background:#f7f9fc;
+    padding:26px 40px 22px; position:relative;
+  }
+  /* ---------- header ---------- */
+  header{display:flex; align-items:center; gap:20px;}
+  header img{width:72px; height:72px; border-radius:12px; border:1px solid var(--line); background:#fff;}
+  header h1{font-size:30px; letter-spacing:1px;}
+  header .sub{margin-top:8px; font-size:15px; color:var(--sub);}
+  header .meta{margin-left:auto; text-align:right; font-size:13px; color:var(--sub); line-height:1.8;}
+  /* ---------- legend ---------- */
+  .legend{
+    margin-top:16px; display:flex; flex-wrap:wrap; align-items:center; gap:18px;
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 18px; font-size:13px;
+  }
+  .legend .lg{display:flex; align-items:center; gap:7px;}
+  .chip{width:14px; height:14px; border-radius:4px; display:inline-block;}
+  .sw{width:34px; height:0; border-top:2.5px solid #334155;}
+  .bandsw{width:34px; height:12px; border-radius:3px; background:#ea580c; opacity:.28; border:1px dashed #ea580c;}
+  .tagrule{font-size:11px; color:#7c3aed; border:1px solid #7c3aed; border-radius:4px; padding:1px 6px;}
+  /* ---------- diagram ---------- */
+  .diagram{position:relative; margin-top:14px; width:1680px; height:596px;}
+  .diagram svg{position:absolute; left:0; top:0;}
+  #cards{position:absolute; inset:0;}
+  .eff{
+    position:absolute; width:262px; background:var(--card); border:1px solid var(--line);
+    border-left:4px solid #999; border-radius:10px; padding:9px 11px; box-shadow:0 2px 6px rgba(30,45,80,.10);
+  }
+  .eff .ch{display:flex; align-items:center; gap:7px; font-size:13px;}
+  .eff .ch b{font-size:13.5px;}
+  .eff .ch .grp{color:var(--sub); font-size:12px;}
+  .badge{
+    margin-left:auto; font-size:12px; font-weight:700; color:#fff; border-radius:5px; padding:1px 8px;
+  }
+  .kind{font-size:11px; border-radius:4px; padding:1px 6px;}
+  .kind.ming{color:#16a34a; border:1px solid #16a34a;}
+  .kind.rule{color:#7c3aed; border:1px solid #7c3aed;}
+  .kind.infer{color:#ea580c; border:1px dashed #ea580c;}
+  .eff .plain{margin-top:4px; font-size:11px; color:#6b7488;}
+  .eff .short{margin-top:5px; font-size:13px; font-weight:700;}
+  .eff .quote{margin-top:5px; font-size:12px; line-height:1.55; color:#2b3445;}
+  .eff .basis{margin-top:6px; font-size:11px; line-height:1.5; color:var(--sub); border-top:1px dashed var(--line); padding-top:5px;}
+  /* ---------- basis table ---------- */
+  table.basis{margin-top:14px; width:1680px; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:12.5px;}
+  table.basis th{background:#eef2f9; text-align:left; padding:9px 10px; font-size:12.5px; border-bottom:1px solid var(--line);}
+  table.basis td{padding:8px 10px; border-bottom:1px solid #eef1f6; vertical-align:top; line-height:1.5;}
+  table.basis tr:last-child td{border-bottom:none;}
+  table.basis td.eid{font-weight:700; white-space:nowrap;}
+  table.basis td.badge-cell{white-space:nowrap; font-weight:700;}
+  table.basis td.gcell{white-space:nowrap;}
+  /* ---------- footer ---------- */
+  footer{margin-top:14px; font-size:12px; color:var(--sub); line-height:1.8;}
+  footer a{color:#2563eb; text-decoration:none;}
+  .note{margin-top:6px; font-size:11.5px; color:#7a8499;}
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <header>
+    <img id="avatar" alt="逐界苍星" src="data:image/webp;base64,UklGRrYyAABXRUJQVlA4WAoAAAAQAAAAxwAAxwAAQUxQSI0JAAABFAVt20gOf9z3H4CImACNMRO9aO6jKkmybauJqPmP9YcKyrtPHtzbAB9W6kfEBPiWJMmSJMm2/v9Tq28RUJ51C49EflAVvZm5Zz9GxAT8+Ze93W63z+Hfn3n+9Z0kH/1n8kiSHx8fn9MfHx8fn59fXz8++p+zf9SPn75/fH5+fv5Dku/n119ff7XP5+Oz/Ovrr/z8++Pj8/Pz8yZJt+z/S1tge+wlue9Ve//KDX9/5+srJ+92Dku2qEv6veT7rJpI12gr+s0XQQ6hhJntkAQjAgvQQCXBMv1VrSiTaLRJSPKssYcZcAYzDJIwsQnamixSJDJK1p8wmLLSEmCGU5tBaniUUmy6uz5gWMcaB2SVREp1NkzNBmDik30oxQzxVpnXcZ1UJkx0ss+yZlalejKGeEF/RRKM1dDAnClYhCxvcM8BqBImpZgZSL1P2otYl7HsUMVaUzsrxUI5e1pZXSVLHGGbHMs9B7Kv2ZLErtEROzKWDVRbcqrOzKyEsgiSNEnCnDKhUjbKKknmZsk4BbmivlLVJDxn0EJCRmxI3EdmUmmFUgzuJ011KMXMLC4R+xI3NniROwA44J2YmJmBL0i0KxKJWzm0k4oAMAHgaokSWiRG0yKSQFOPzTdCkiiHtNu0FWjqSFaN21CMvCgJua8ckbEUVLuqaoF0MpHueXGSIZtUEy0Dsi8ZyDshBcVMm5hZiVDScBOIbpPMtNBAA0VMtY2yUEGzP+A+hKaDhV5B2gF2sSq7upwkx6QlynFJptLR30WSIoRIJJITck5bs67X5CJdpIV0MpDr6QAAJ2dlhz4bMtzUKZvxxpJBoqwgCZGcRbj7kWlfKO1UzsqGZBRwr9RsN/JbZfASgwu00BKhvuQmhjsht8CMKlxnm+YkedI1BOu6RmqoWkiSps3J2iQBSSLJoR/BHK9y0LBDcpAk61RDuXEt12FTEu1N9EaleJGDmNDMDyU5yhax53bSRH+ORFmtb+okUY7BCtKXukFGd+nZ0M9RSe4iy6zJAQk5s2JDdg3vgBWOOLhIp0X27zNkeAAZHoOmhUa5znQzbN3WTrnBfWVR11uV5P6yxRrI8J6M5L7WIkSDIBMkHQpkEgamlWMnGhvfkgiJNmSmq9sox/a+jkiiyrJcwMshegkhsSTJRE7gLBMbH8/n8zlGokPGpa/f6CSQvgrWjJMDjm2+z1AYY8qEfbmV70w27RRZZGb09WRaDshB2OVG/hqCtCLDkCQ6OVw5Bs165RjsyToDqnYBJNFzX9sXSaj0BxJjugle3NcipJ6wJGgkcg+5xN9DNUQ/3YFgToYlGksbox1U2k4JS+zhXcKiHwMmynSdlBhIZEeuk/NSulBuaPnjkURvOAu6kRqaLhKqNturGpLE0IH6M8lAVkV2GEky4SwnmetfKTKgEwI9LMhdJVeTuX4vL2IlKfXTmZZIyPKqhbFhTUsIZ6W/ASeQwgSkfROMZJ3YU/KqLHABJNEoXwyxNIIlw9BJUnSL1BgbhCSBhAbGhGr4OK6U0tWsei7IIiInZHQqfQlyQzkn4rDRQkdyRNZlGT9/VqTbpCSdiCyFar8OSQJzexEiw1Dk58+fBnIXliVxuckJduUKsYortbLDMeIoVvWvIbHnkWkkCXQkTUqoIKWxFg2MpUuSwBASSWCui7Hh55ZcLV1kzpb2Eo/7WLgli5yQk5BerlYuchWH0NQNViTaZj+khLSQ/kwrkCsO5ZDcQl5LmlQZv5aXk8RxDsme3MMsaeeIZV1DtaEkLDHc091Hkq/Ksv618lLcSjtA4wD3lIPWVxr25FraAoKmL4pSe46QJEir2IwkUcCa0zqWxDFpXCBV9jvtNmPD/FnRq7e4CQfZgztI/5j9+XwGMgnpI0bQ1NbMI8pmXpmtyKhIArO+PZ9ZAdlghjlMZVOC5CxFTo+ndcas0egxYSyJMjscFSQyyGc816Q+SZXMSLIJ2b5m/JFkQRLotDIwLFuhgSB9c5AksGd7f96FJRlIJbelxwpXsCT9Tn1j/b4Wy30dzTjGdEpoMHUimYRmLwf9uIycfxGOeWxyJcxMvxrX8tpaRTs2Do1ybi00kCSwZ5YFOCG/CEknO9J9IZbkkGRL/V4w00LWozpU77qwarCwiGUXdAPtEVZxDxJ7eJvYlbtooZKuJIEGKv0DoBmHCXLmMY7LdTJFruCw7rrgJhLn2WBi/FrJkkxxCYuUlQ6kC0kPkmj3Ident31LYCgXSGKEi+RKNQx1jxt1lWNfiCs5Z//YYuxRNlygzwDuKme5CHkJu5EhFwlDXlXuQAbXaRPrJiXQYAAqS5MEkkS5BlZRLR3IMViU5DV4CYP//2mxig4U/aw2nJUT7QxZ3rQdjHABTS5lE9fIIYaQ9kr9S5jIDRjwWhy0v0nZZGuTJMp1KZEgK/Tmx+T1sKs9JQPSfT2WDc44IIkXlP5rUZ6lTBLIsNUxPcYypp6fF3AzCw/JXP48z5a8sucV3EuuMkq66xZLV1aaTglNWyVJkxZJ0mSaIIEJ0UHKw+JiyQojWZBVLqfiPuyyKFnwfRnXsMBQliIWWPG1DoEJNPNyclMnSdNmOWQavSSQ5LEjJ/Hr4ArpFrkttxcZyw1BtsIaHDLfZFolm4VI++NW3JZN/X/egqwjEltS/XwHslGSOEDzY2q/ICbaOWWjnIMshaa1p0zydYH2Wjgix/1xhcilzGRVxrInvcdVVh6Vkaxz3uMCCA1Ue5scLQbW60Z7lWiPkgsOuDM5LnCYni3p5W2wRpHYkUZS/RP7KJCk02YrVH3dBorFkkC2kvHHj59OyqV0c19/exW6OaQt7GDs+7D+ZSJ39shqQ2vH4Ai5wkaZ3LD/DXBHuQuVxAmO4dayS5ttTrlLozmUyKgtxCvKdWyp3xDI7LuRW8oZzOn2OOXeO65DzzvAPXgX7Mt9SLyycW1kFKkVsOZc5R4Ykv4pkNkJryrHQVa4rRyU20l9C9k9k4G/n7vITszshnWQpTDWQhHo5NrvxONi/fcg9+AdeBbQwHktFNb1WbMegbGlj8cd7SaHvy3kcOUvQc7aD3umVTBWOsTkCF4DGVzEKXl1wR5X8QuSHdrEnDLLlRNJoDkfHSJJrpHSr4M3obsqx/D6cplWmYyUG9ZCLglJdKYlQZXEgoTI2sPyBiyWOO2y6zQ61jKFWKLx8oisMnU2nPMtzrn079fIUc+nvDHJQZ5PazZIG77Jb//e+a9//etf/x7/Pfn++v5Okt//ferH//69GEBs24Z/3yYAVlA4IAIpAACwgwCdASrIAMgAPmEoj0UkIqEW2o6sQAYEtgBbYyesHzV/T/l17O9h/yX9181van1j5onSP6O9tn/M9WX9r/1vsI/1P0w+j7/oegv9uPVe/437R+7n+tf672BP6h/i///2If+B/2v//9x/9mvTl9lf+6/9L91vas/+/sAf+71ANV15L/qP7p+13n7+PfWP5P+4ft9/geeb6V/Vf+L0Q/j/3p/R/3f92f8J+6vzv4E+rb1CPZv+v3zUAX16/43iPaungX/v+4D/LP6d/pfXb/Y+Kf+A/6PsDfzD+7/9z/Oe7r/c/+v/Wfmz7s/pz/z/5v4Dv53/av+b/f/bW9pX7ueyd+0aXqf5FMtJf6kSCajgxbn////cE0uMLjZqA5vsfTAndqsU4VoQ55V1axFfgPuwu7UuT4FODryNuN48EXI36QiiAjf+cT7pEJNARnqJsbZ8KC3cL78MkotBYtXJBGUusoOMZpaiabTDpOh/dbbhAbubgfrDYcy0Rz+Tt6RooT1nt1yTaXcVRaNhgUCosRMYL0I9jadugvNT6s+nbw0ozvKOCvyo7dOI3iR0vil1OCA6D+vLmTap39g9QetrVH06SBNiVpWQBrHCdiIjD18R+Cqtwq/HpHE24AYTKdCKko5b8y4/EllD3N6MjHq/7s7cHMUQ/IRNHU040DtLdyXDc/nYcDAyXKCVURieOKF1uZVAiPt+oeoiUAnFEfQ0GmgO363wz2Uc8/nba4hNsn/3X5UHG15VLUkOUR62J6G17nShAkJ6kqUCnnhyMhEcXQxr5yYDrctprFXCWgYeCt1dwYXwKy8Z1zGzHPGxrEwOPLSsdWCBjXKWaU9Dz2ybLDKdj79rVK6EO7PDR2lZwPldElsvGw3WR5D30gpwx/xwC9m0+WgDnL1tcE+e46pEWtOkH9oxf5h5k9tH3tDHI8Z+sbx8zOheleQqcAR9D22/LwzzY/4FZesPvTEbqsSubPWvEwBASzdCS8mixHxMc07RKSimrnEA2gEq3rpdZPVtPJZOYMnaI996wCV2kVFRttZZvNmNfNp4qR7rAa5rZVMkN6WIrsJQRkkhe0YpwwBU1Yfu29wMcj9tLQtYUWvSyGL+sewaMr8g0QYo5xb5ShXQ/dEJ3InjHNQQP+aIpGQ8DfA0agGa/D5Nba88oVsQLj/8+QuBcjiBiHs9K/BX0oLhDqa4FoBaSiHFr6XJG+JduXKbifcy/wcQHS+eG1WCM0yVmUlL/Va6cYAPN+r4Lj7XlgNbYvMoE+bG2aCDnWeGvwAuPYd6Wlzv4cfo9O+VKRKRoWwhb6rTbpN8cv552glVxUJNsDAmQIC/zoYQSmI0RFtU2fEULGPtM2F7HsuLlHIyExGUq7fgvNKCd+h+4gNF5NmcnvS6MEJnFaFhU1V16PQjrUkk5YAA/viuD6cekmvpfQ0HRFyIsCbJ/4lni4UmuWRezVnmEUEVKznCUnTJ6M1WboR/83uMNhDJFRgby5CQ/86J14kkjSYlnpID0Ez/rRtrBwgLgF4V4wBVYOHPlFvUhTwhXDL//5oBaYNoWIB6C6KMIAQDvYeqFo8MdVfctkDILetpx0X9QTgkb5/XBcfTrHaAxLxP3gHRKjdzdq7Pz86k7LsQo4W6wcSOyy3NULxmwiDmV6t+EgrAse2BSLJcaIhp3jTCLmmektalIXzwCYKWb6JXcutJzDCnAG0bb4UsvsG9xCJn/tthKF/gZgxP3FJsl1NZEvHj3907ZSTP05EFi+9ttN0v4IKEgzHkTEFDaI3Uc0FtsjD+dQtcPc4Xi2K36b+B3orNnNo4wjiLgV06sVIZTuG2IH3FN01IIP5Mjg++XL5bUEDzFgVo9s6g6jI78RId+aXu1J0GmZPcMiWImm96eLKJ6pALYAEzbu2GzrSe+AfR6PbXr1DMM2TYkhQnq9BM1+txeL0rP14uwTzBVlJvrCptuZddSet9+YMV7YI+fzNdHj3/oSuxHkbD4pgNBGJnMnFWR+7WX8X+YLtPAao7IeJ8I6zF8VM4uVyyKinatrs5aDiuev6eePUackaDDebnKspZqeEQwD0WkHBX4/FJO3Re4d2bNUExVDyVtrxgRVMRKw3EpKFNbRq5glbUdfqPYt5ciPHCWU+fivvjZedrvrzBkLrPX2Nq29vKrRRZznafgIbPrAUeJAUzGGtesjcLDqteBm77F/XRS+uNLEx/rgcnIR4hKZ6za4azBaL9EEt7LSFsyjNIa4EZxU2aoHMy6ARFKBo2RbdkBudIAuzssDmwzJK7XEm/TWBXsmlDDLUkb9MQ+r0y2+UQGaGSgusgHH0/iabwDdmuSQCenDnvM/oCWu6U4xoR/SFmZVGcJ0hPMc32is/3V5RXgCck1YnmsXRIGrfFvOeA74CzLA7NYkpDs7QzqJdjWh2W3kBq6RwQsmtvZ33Fpm/sP1XQz3mBRsT7gQa0ft/rgW508zMzmlfSFdYomoILwiDqP6d15IbJge+yY9/5D9R5U0O8IxZSLMKWAxZydcxlDNOP2BQgWoTyX6Asev11E89SIcGI88qctMhbz39R16w//ve1hcHlSOzdDy+pWCRt149GfzlJ/nBo7UMlu3RJ7rrfPWtKWriPHmsCgKrhzhsLQ8m/Qhgyvgn5bo5DLthiCBWLoZIHKmPA4ZL7gLH4dq8TD5ltnU03AIuPpzHCSxjg5kHaVbucK8R73/SRG0spbFgcaJmwSin+vRwrdCVPE7g5Vgxy85861yn6oxqQPrh39ggU6upCRontRdeiq31CuCx3yAdI7pYTidsGHxFcHpx66gMG4fFhQVAsDOxKLp9Hvy+ZIwOQokVBNTxZwSpJbM82WrbL2FEAvu7LL6mKNvOlcPqPwoKlJP0D+DX4TIXoSuHZiWvgBjrCSVNIcC7Al6T41v4YSuzfcRRHF6Fco/O0PB3nTp/Ia7/jk6333oIYuW5GeDaS+N4TttVaw1tBQdyDkc4rAdqc8tibyYeCkreE3Cnf47fWsvTANml8BuNnG60LQ2zkutwHMsU5LbtBOptCYF1wi8F/VM322fcBa99VECqx8jbP0x9DJEla2qBAV9NdaYHSxz3hdJB98IBrXPAAOZbnlfWXLvyvGT96W6Oho/hVy2syKDl/jptAZ+rrdV3effXnAlsolQk7Fmma6vBHDjO1GlutnSCzB6lNM2BPeyYkuv8FGkQvwGaSOOXnB9B6sZglppJdjF44RjVesOU2+8kgmLC2oEduSsplAywfVmS4jhXdB8GMN4nWpP2uZHeuIc74dF6S3wgIShS49le+Gg3fssxY6kAcEfVQkttoENDG3eQ59cnDdwC1bycKV0mtA5C5wyRYGazbYKOj1Z9nABOD5L61BRtpr6ljXADYCysjPlQ7qdSrCvqERz1VEXSeFAtVyK/WjtFfwWXpfsGPuhiBem0bvMUMrsJYGIhDGckGNZkoI0DX9vK2mHvLaw9Bap5U2j/BGj7yKcEEcCzGzb0T7CaYf/uGpkZZyLV81qRVHNTcAwx4v+IHHv6B83KTu704GoyZLn4AdxDDFyOuzKoMj3uFv10QRg2qmUhsOHPMbolNwbd0DVYhHdSHKemAYEwECtIlvjFtpad/haXdocPjkVZVozHr+qd2kaSpYbGeHWkdUBkixb4Ipv67ClQB4ZUjsLK43aAIUKg8Lc2wfyvPNLwhsMTjDNKyFCGJWqW6E2tbC3Xzva7fiw9MOl4EZO1MkHV4v9TFovpJGMp7rXgZfxwTH+3hLg9kZvCDf+JIhamihgN/1pyOGnHvCiR8a8VHK34iVCQemu5DUgtWNtX+Ei+k5K4VUTSBz/8Q6pwt9oyASE4EmzIQMF241z5HIv/GzmDv0+c97V/0utvseb61lqLwfLwQesEk2itY0UtJHEJYLlS0ljhflpcdPH0JssMXhbB+5/vC2PRYO729CkmVkp7SIpSpmwIfhn6eaSIbrzfGorWKvJhSDX6Qj5hz0+n+6vltuU2Z1kxkvgllIAkATzeMSJa6dkvUib2VJlHZKf3YgydpQ+u5QM46BwZEc9/p4ylbKAorOO2+huuXl795wnGViyyzg87PsP5J0slkSWOdIky5fm1NN/xLdULDZI+XonMtD/L/ACRSjJRKHuYX7XbZJCAuBQYV/FiQHbkA/ohs8EyEdufSUyaH1X96pGph53wRI2Pr5TVblSZ1O6hpkT/NpS6CH4trNm7tEaZKBWbnGA3PAP71Znkp17IicYfsaSPc3XmNvYDDQ8e4HYq14ViQh8irYpAvnCEKNk3/ZcipBoXY+Z+0Gc+nTQ77J3tELqF4REkRtErR1gc1xpRrsWsaVGcFK9GkThOOEKhPmZl7RF/X9/y/Zi1toYIwAycWf6Utae5VjO0QBZ/bLVIOOWIeiE67qaQWt7Zdd8oqW/GLcCKFA1l+3xefAKiKL3EDji7qviyC+Nbw9Jqt1Ine3M+gRtHvJClzlnfPG7sL8qNz1ugJH4/eaoomkIue9YU7wQAk65SxoieH7QjIvW2eUyrneI6m5hRGxgc3y1qDzBJnNnzo5AfldT77zGkS/9j7I0pXGThSdLZO4DidPR5XivAI58p3nouQmdcsNB854BDRPbwCgCslIIQXBxFqpnc6iUuhAIrRHkIYkuBSwpHiIRiAk6wm7srgtX1/ygOi+zyAXE43TJKrKSUThyhCnd3nyCvl5XBMoy8h6ozrxYJQy+feOLvIBzpiuSuaGIVqM0U3HWX3pO9Ax4ZUPrD0SLlazkOCLETONSd3h0+KWq2ahQrIah0iqImHidBqAjtD0oz+XUb+GwLH6oB0HhHgQssqWxdZQ/fVWU3VVeVrw+8zeRE6CzAlQ2FWG7JaSftjN+rZptLAvRtKeHGC4d16FY0VyUpMAnh+GBRx1WbM4yansa9jOdB/Z0w3cfJIGGFge/wuyxI3mSRkO9pk1yDUeFE1uRoaiZlhPR99UL+J8zVQv0Bh/JS2Pl7EZIKg3AX324UyPRCvVCnENDHfyh3B6sxxJkZW6L0oOkXY6L5qg7hyeSpqWK17GZNtVxay2lQSdhMprXGggLCK90pB7X6V9juXTDDdqF4jUOHZsPl36o1Rv+VlrlpAAXWV2qVrWYmvGYv/cs4H9KC3gXv9cWC/Til8dtauszTq9VTGaKEf1otHO8l0bBDdSOLuSECv/D8KuVHeaeubES/0XKE7OvrdrDw25qcEYldlEwnLCypkrsu187NcK1JRAvoWBb+bYR68XkCU66G49AZ/9pln546hH1ct4stu+PemxjHo+OHJXHXyZ9/ZLL2LdfMcdirM29V+YtL6c5QWhUA7Nz2WApCK884FfrKN9Ez0Gim54Ft1rXZDul/IpA3WgjYnYolgtx1GpuG3IgS6w1mfgp8O/2szP3/bs1KRFI3f0M7eklZnXvWumfNyT4FNDbDebFAbTCksOz+8Yu72rj+cEzL+A7tC4ojvo2YK1dY+pJtOaIoT/QceARoXaLw8Kv4MyX7zcn1N9PTsLUjrnlN5USApsrI+7yWEsl8aNIR3iROxzq6OW93egulUMQw0x+EBkozuBRla7GheUPYcupFEwaaUVLT6d3JoEX6dW+uVeIUcZmPrBblO4KgHcBf2l7rcy+wb2NQTcQq5YiCyVDtszDoatRNvmwgIv7XfJ/oDQccCzs0iPnrTbvP/s3VFG92weOownyvUcGpgwkSpvyBjDZU7E/3TvoqfIkUC1YQQXDT9CsCuOYNta9Z8xZ8OFb5mH5RMrg1kF3ZDqCQhkyRAgE04i/+nMx0Xu4b1R/fHBfB6c4Bj5lUGjR3lTjcmYmbv1LPmuezVwc1OLkHJulQ+21fqgJ5ZB8zCo7ZLWubTm/zv1EA07M5/OgM1XRZjaKV4LUFx3h1NH97DYdnmxWtciHawLDdkXyRPLiCtZyFxJ0R+RHWXcoNFINwG0xskyzJJ+jAijESQqTt7LdDVIdHN4vVjJCykybyikUi2PdrQXEWMaODwVTmGjfB7Z/6sslb9rdjCDxmV0+pFsrJ1wEGyWRG127QzVl1vv1s41YRth4i/h7mk37xPKadUnsS8AHmTzrwaYBSM6SBElCyZXgbGKLt2XLa0AuIooKPe51w1p8lKXjACUlx0MTUB4m+Y9lkjuraQUxaXnd7X4u08/6TouoGbtSPqv0dv4crMqgbdR7+xRdvpviz5+rlmiJ1ymtMn4Bk7VNHtTPWsck2l3cndud284qo5CUIsMecuPdEbfGDYAyYePJccG9/zX6VZoXNaxCRMcQBPYmmyQ7PQ1nPJH+D2Oi2I/5+ge75GnPilaLttDvi9N+a/ugoaB95wsZO5FuiWgpNHV4O8iraFsoLt3SJzfgn10eUa812ATp07z4RiZtUoM8ADO/rbikcFpMXEnC6fSSN0w7O59DVqxE1IZwpMqp2pvc5bO80KBCBE8N5KCAQPCo/zlDPQPKmo3/Z+je7wXed/zTx4aom7Susksm+wthjJU+zyYRNI6DwpyJbqkyLRyqKboCZEJR0XuxcPXnmrQ/Wdbg98A/WgRwmIKhhE0zafJ9WtVSbFIetOrH53gEwEnK8zBzwDMH7ZeRLjk9DUgQBpNGEEAH6iixRN7KCQEFN9/z6rWUsmNLOIPNpYf6v/XD+iuvjGlVTeRT3vB2SIYaKqfo51JEB3/VYzJHj57u/t9DLu/iKKw6pE9mL0C5+2nYEpn41BPz6db04BVWjRizttbxeieapNXmpC0C1NNdQjLn1rAj7CiP6hO7KklnsHsWRcRjaPUPRKKW939jYl2rATHaoPnpYQxwNaVsnG4kr8z+jc7xqi3QsePaP3Z3nWaey3XqhVxZdB+I66djr/UPwGfZ2LX8eYMTn0CzRA2juabN2Of7rVMUJTZ0KTQiSeNpTnvEeZ78Aa4Fq+E2P+wWDmt05RPbflZg10Fe7znWlTqvmVjTXTxlsfi3xTeTj/4j/WxWwU3KMAiJL/2a1VdO21WTxOSO0ZSfMunsXkiSDOjnY0F/pk0bCXrBbGC7WT2dWCIb4P+tOdU4onurA5iftIlcpiOSYslywcshBsQ3U51f69D+ZJaFw84XqplKcgwHk08pIBri4PyFNu190AAG3YuA4SdTT8MwtCuA8eMqoUsGyY7oa0FEQB/VgwZkP1VIsu+OCPb7iM70FdupvIL89seL64v5z1TkAev+/Ln3sumUzkous13wA82GtR1eN2KR+tqvEqj6IkQ7OgoxCmIRz+LJ8tCjxbjPmMLbkrATfHSKU8Uw+7kIgIXByGzt0n1ee9Ak8c7RdBO/7cVjsJoWRgEdy4HVM+1epgJC21sCgV9qP67FHSpHQA6un6kjlGxxpJ5fcfExh+otPLLOviDeX+9TDeQaaUTaL/DhawMuBz9aylhplaIlJENf9d78sZpKCF/Rr0V9qE0EajUaNJy8wRuI2zqz6X1rDKBGDzslBV2htcDHWOlCZBJlXoWsFZ+K3OZtTuItrxglujaLx8YfpVvbBS8R1HXd0fxncAVzhFPOt+/iHVQCV4Abkrdh8RWYMiy5tRGMHgWZx+aApODhhSIE+fg8EFHu89Wr2KHUPucf4Q3i96Lw4VgjZIj1g+awKFYzaiwVqyYwJinh/1VjViVCT1fPmxVXMM8tLsDQbdGpCjWDr24C5S6wxXc49qZ+JQJVsQTeY20oN/ICATuicpcM00nN+jZ3OkribkIEWKTpLXaLN/NIAWDE7LP6c3XqKqBhNmolnB6IDDQEd7VUP/wLwh4cuyBWWh66LNsXStkAFE8G9tZUuUWFt4YGbEAxrssStzb6u54uP1HfJGrdX8nV/vuAuoVVuh3kIdXTuJVtMVSdUqSJ/Ez3C3P5zxvC6fi+WtW9MHkb02wbRSkI/t3lLOdYDrcTl/dhOVjWBAaokf3+Z03sDaNBlcHoG48MwVebyr3mCEHtagKcWqIkXwY2FGW7uX2ZO+4nrXPxxHHBqj/0yu7xdyPtIuC5L7adgKi2mMACGaG3mnmvOwnyqjTTkHbDQfDfP42eGHJkGbMJx3vSYCIHymBO/Tdal1s+D+CmMa7ikCUhj25f4gdW4GifA6jfrgfBRLate/nvS5li67iaPg7Dcd/rIrufNKE9MH+hmhqkOnm0DF2tcPisMSe9jIKtFHnr2g6huf7ur9Pxb2laZjKOnn3Gn1tDk6w3x+EEDX8ahpLO7ep32v3Dzs7Uks6tZnAU7Do0fQBtk/5v4+GEvysEesOGB9ROO8hXVdhl/e/YcLiyoTpCBbpvVQ2y+3hpIvFeMAqoKTJk2pJR2eKExtEBD1vosz/ssUfW30q2IyvnCDe4Tx2aPKSwD1O46awGUnvPux2n/wyxajLLKUDUed/WzAuFOM2QBaq3+syF0I8xFNvH6OhOsL9RZZT4FtlcC9Ad3cwzzS05hBRGgD2+gyDU6WucMSMB5TNDUJ12M5bgfUPxXZjVPcwD4X/FXpVIjZt3aOgrl812J52qAGg/cgXiCKKsK4hOu6vElSLozbCSidlm9SIdXBq+zxZxRpH3taDEybKjhh9BtCvMtNqfWC8FMwfrafz6D+7HrJiGFgRn8yhQK0azYTUcHR12zn8xnS1wkjV7yL5EJ2YlL89f2k+Ao7GLuCqf9jp3hg8lOw0FArpQM+ing8gShmHY+HmIe231xAvh4SRIJ303OBDcvW9Ievw8/RQFm2bFAxKXhSFkBEI14dicQgUD+e6XTUdekBgsGxxtS5hVQryG3w/Sq9IfcTTwM5pqPmJvoTCSfqWkUVIy4VEhDY2kTsMbnXUjEa1wQZvFjDoiINlxjapfl4VNSZlCIizw7mCm+IioU3b7zgYijNyG2JRgEt1vY0E2IoX83CC7+X7pk5vYJMo7J4ltcTSzuXM7/YBX0Od8Kh/Lf+VxlnIrk7O1l+lHroE1DY5hiaS+vLRmpmBpa1vTxrf9dx9qjV2XhN3sh7xsmIr1I0zWF/8BOsKirhgT9QkhizF5+imrZpvi8rdwhFD+Vt22+Ign1yxLGtBHQbqvofJgX2edwmDmq9rr7gneXJzcT2M8MZ/SUaVtCgLDKJKFdpmt7y/pAmLNfe/ztNfXMeu47QuwjiBVsUsUAMQwBbMO0Lr8xi/5ajSp7dkxfK0jKTqSuc+jlyMypGBdiIYGwcn0hipyDWLHxZ/QyKSbD7iS7Dlim+A/AhoZ7K4gmonaMYrpIlMEP7mL5baq4y4wRbYcZcGxfyN/ow3zE8BSWQ1N9F472EFGcG+kdP/Qvf6IZKvJBk42ogJpIRECEyQeAPGo0QzcA0hGQPPyr/m101Gb9qviFdHvG442RqlC6JAZcFG9YUCROaqrByMYgZ/P6cns6pTVMMEox7bCot0z4Ub5UH/QKypFzV/LHruQWpzctzqcB3TMIVGG0M6UbBddc7jq8N49z+lGOKORMD/9+sVqrwia2/BLJSWsC2LtxmRsBOvu7dKefTi9skhmgBH1xREbu0yODnf3ibULtOmMSG9wD7iVcO3oMnjF2QX48fljeMWv/w0Vw7aTZ5+3s/Qa2WBh55x+ySeVp6h7dGgU8PHMMT96/UVnmKSLFXpVDO0zmNkDs5ev5aEbFI5/JlNbxfuWsHL3/tGg9HRdmIJufZwWDXLtJDD+QUlUKRUl1Ytp2iJ19RwHk40RoVDFwXbOFId5MEsQN2utYra7P7Xcb9Psmh/6H46I85Db2ec/X2ETBbR43naumwdb5rszPKnByn2M4GK/wKzPRtZNwZqVlnpm4Lx4pqSs4eDLdPdu1WpnDcMPUq2dXpAipkonSkX1/rP/5RJFXJUvPoG0FiobF870jyoqjnaLZ5+c/AwiMrKv7m05eimjWpZ+37gS7FoEjU0O4wO1YkCdw4VaHmISfqY3wKHGskvqxbVD+K0c0lSEQYIjYzfrQ29uzDjFLjPFfC2qBAjCFPNXlHdMPkk+Xvn7lTVu1D5ZihRD8QGyWB5Uw1jsH2mij6hxF1KT8wATYgvmsVIHFMWctq9HelCFQEV3OjzA0Cs/mfcbGc/RwyW78cbbwfaRXTXkqfofZ62H4xCq57HE/S1W0TXQBV1kLFsGqbPy9dhnHRoUmR/kTd6+FlYgNxJtEQCu29+8qhRTAxvtTDvWj+wWr6L89fz2PLkcIvpfI9wrDc7nA1CLEBxp+E8kQ1WMK5oG+6r1fbmpDDEQ7IM6H6KMeupfv4HIAk6WvNZfWZfioYUgKO+vskxgTtLQYSt1zAqGRv1DcvK5hbfOM7RoW49NRalOXQ22nqljk6meAZOU1gEl/3JpwcWr64TwbkRWQKGdgKq2DKzKJsSgQAFLY3e8n/4P+5f841ZaHqf/8c46O/pBx8cVRnbeIPjo7etJebhU4hdTa3NuiQGQJm4EcKFaWv4geU+qCA+3fGlFNhq4IZ+nSGWoYLyNfTdCvqfQJvJhhuQ2vicmB+I4hu+IDVsm6/nzzwW3a73chH5roJZ7a3GfhdMq8m8mOJilvj1A3x1YG/09kab7W/fYCuAOMbn+qAFa2Yb7Opuexde2PM7oklAYPmvbjmJD40SGaOrimrDCNZE3+wB0+UZQlLQCZifCKymox0MeHl1Zw53frAdvhIQHecmfcNI8PyU/RPQcvk6uP48tciNVGWkKDkSng82BmeCboMRwr/NUF5+7ycN1qoRYPxbt1RW/KF7vwRX2aSAnNQYRWUAFD8BYoVhtsbNRrJD9Dm7QX1Aflkdi2401lo9eeBn1qHpmO0sMCVTuhpzjhrCjIfeAr2oLo023si+CA1k8VTglU5lK34BZ8hZBg4Cl0e0AhiegL4Wo0ZwfK76sjX+NH7icJHk6cJ8gffSst0Xcxj+T1K/hejCwFrJiQX/fQ26wit5ZDCmFZqlDr6imEwiiwzjn+INuOEV7bPouQEY4oKbokJ5d+8SVNcjGQNXsUD738nMgam4Hy3dnLEGayEr3/id6TqyKQbfxhYJn9TNThFb12R5JsbsqHoNAgeNmlo4teBvT31duKbIaTfOysvysFNRMbzLDYdfA5JmzKlcewW5FNjM8GAChM/JKnS+QA7szsvqpiEjOMZOB7lJUmOVZXp5TSfvsB/LXSUeCUbNF5uFqpd6Pi2JVhuVE9dlo0ZJf79kB0D4iEf0DolD3M0x+bwDNGc1oDXi3Y4RaHgr9+WAJ/1ASEbcH7SSJjFPhlwZ+gn9uIrvP119BeJaEcSNO3pAXERfmyuqQPw9a13QLWavnvjVN54ymNlQTRacsp7/C4mwSt1YMGlt2ZVjNJsdCLy7E3c51c7Tv0ryjEQ3B4JK7FMZonSNmcCE64FIcvhE4WC00EOKav0X/A7X4FVvqpXWsuqIIEIxSgYf4DBBYiJPYrHm0VkXdc5uqiV7ljSCxPhHXhs6KrC6y7SltyL3NDhCZoDw7hwVUAq8juDzdwpF5XfKL9oJy0igjRmP/L6t8L4nkedhPSbmcsnQHv+OCww4jwlLvl3HUBEgEAZpjLdc8W8s/X+bD2kAj/sj9kKY6KDmwtOP1ZEJkQyHhH25FX5n2sBJNYpxg0IIZ1Wxr91Bhh0gIR3lhZWMiJ2/DWIQ73esb8rdE/s6b/pKOlh+/p+O3itsyxJuZITow3Q3MHhLNXgTbcyMaHCvNiu8L1y/AQTZFMbJ8oexAUWHVF5K1wtClfXQdPEEccVVp9WZykBnx6LCiHiv5ii1pK+GvGhXC+Dqv8lmJDaUvb9jCtxKWn6+a3sOYAMHV62oH651SC6PLnAyFjmxuhbipYAC1epKWVF8wGsMhKcExePyJj67v+MlqB2ugdadTqifwYFAORtWUWw0WQtdPqL9y7p72C189zdYRxVDzi5Ied7pTxpep4xkkjlGFKzyWv50DANN5Gr3ueFTY069Q2EUtdo3l9UZoEU+hTfgDb0SxapdW1O/xXmoTXc0LBNlPHV2Hi2kIq2rCgp9XeXTwQP9oERsWwscOBIW4D6xbP7eJof0rADNOvcoPFpKwsg+yYrNOWrX8xCxnj5pZdwfa28uwzO7rXifY6VpmMPqIF4Gr6pQ1fWRPZfE0MNgno5FVHl7YOcuVG4+t6UVCQQRUNPT6b1PBQaNVONdssIpyQD1KIfogWl80AOUpNNOH+U5vBlhv8fSR5/qD/PvLk7z/bDqHXrcmVsBlZJmLv7R84VmaJKjq/wsDi1CV7TyyAOs68TG8auRdfWXkwqVbj2d614PWqZs0uqSmKDULeic2eRtKw+9DWDTEPZNxU7Aws2o9wHCrilBk3hNoxMAT6mj7zQtu8/JucmHz/bvX4IgbVm70IXkLqJn3/ADQPH+ZmtyvxTPC93nhWlNPRlhBctxoC8HjH0F/6FD1NH02AENZamia0M8wUbvSSUbThj/kJZ5uRhbrqvu+AFWrjgfZPzA1lFLt5mt0eWG2gaYHhHT9paeDL8eChFCXXIJdro5ymqH+UH4TirlpftCFsqw3yHDnXqMT01NMTYLjkDR5XD51dVqBSoPOtcWlzVeQBSL+cR/zckQli9HLO4yA/dIG5NePRR0deNcdOSjA0sNn+2F+nnuliR/WyaNNibrPsz+sCbGAE2MMLz5hO/RH+TsFVr29mvj7mhkxkdMOZrVALYsKrdPzhkmNSQQheAJMcg3WJOmqQpM8d0OMH7RWLyk3cZwrzGyoa2twOp9cHbimeVNdZIKw9vq/bb/cBD6rcNO3kWr4vioYB1SOdatcsx/CMWz4tCYboxRIc5GPJA3TMgOLpBAb8vT4Fm3q8bVLK1H/rcmGgJHcx43ved2CT8KGy3iWqsuA/u4rlAOKxIUPK+0yuLxA04O2uDjDTPL48h1dFoeRs/V/yFlVEhRqT7v8vlosdvzMFC5j9cd1nD4hqPAuH5I1Rp8kdroBMwqpoPtN3O1AlohysYGuMUsOpf19m0h1DEPkDGposGLG9RXdgVj4EcvfHSDOI+E/Ev1um64rsHM8AGtX12lWlEHZL/ssCmol7REeEbaol93WqAJ/TaFKhmuTl3yxS1aJoqri4vrHKh+lCLUvFDyAbmNo+CcaBeFfXctDv9zTMFq7lnwR7CRDf66D/z+lX7caknebdn6yg+FyYYy6VbdHAfrUuZ0WMP1EWR9t8F4B7Sh/Ms870vWVEof0KgVMvOB/jjTRROHVZN/DKk0B9kLsE4AIzgRDH7fXlx6TnDK4YWfRfkdjerMcJx+Q9MyzBVWf9+LL2ju18X5cHWHthlGeBYDrspVR4ZzvU+6+6bW/PY/uOOSsIhhVxD7R+06XQeWuLL6LEMOzPN9hY6LdnbxH7VavhQpJDJFhSCRFvMDFxvWY0B8QQMnYFiCszQIDmoFM3GO3n0UeLXEHImGMYNzxxLegUKFKTaauffAlhbaStxbtuot+7mFtC15CJsRoitju0IHNSQUwKpQO4GoAmitA5QaB7hUs5YtKWDtBkVAT0EA2sBMLc5JykhAMt8jUQ/6zcNd2jJiS4RlBNq6P3Ar9KMRknYnokECBsbVSm/wv//pbh32eALf3NOXmeSQQ7Mwwnv4pJP2zF6c/vfZmieOZ6p/iNmgiuJu1sWHkOzR5uNStzqKxwl42hcqgtEcsSSVIi8urRMwti2wO1eMDfkFugOAe03BdQ61tQwTjnb18/sVQHhxXA2FE05/MemTkupqh3s3D8TVv1Qn5L7VVFPBGPtt7MjrGTZ2OCYmp9H0gkB9U0oXtHqOvIk8vpeWlr98i5sNWezm3cIar93k5jjEHC+WSYmD2ZgCSgLSKwlD3srrMIgpJ1Xmmazv9bzBeuy20CggfLgq8cUYxoOWxINTomX7fNwGpWrI/tcLK1a4Ei7p6guBUb3ms9DI5qug9tfwiTxZBPZd+9vBAF9R255Zoa4/YyzonSws6mp7BIAeJQfnFMHmHBR7AonLVzEzoD/n+6svrwPOYjVsJkRGZtIcVuoZwRY0tAckFXeuj6JsvTpY40JA8JWtB1X7hSgeWuHOYj4ZFHQAXVJMCpl/Mcq2MisTrXjBQIsR2hyzS210++hjHYn7fmAhRKPmbG0rm6eiLv06277HOg8uhXTxnAA">
+    <div>
+      <h1>逐界苍星 魂印判定说明图</h1>
+      <div class="sub">一个回合分成多段：主阶段 00~08 ＋ 战斗阶段 12 子时点（先手方 / 后手方同构各一遍）</div>
+    </div>
+    <div class="meta">id 4450 ｜ 机械·神秘<br>魂印（boss无效）</div>
+  </header>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="diagram" id="diagram">
+    <svg id="axisSvg" width="1680" height="596" viewBox="0 0 1680 596"></svg>
+    <div id="cards"></div>
+  </div>
+
+  <table class="basis" id="basisTable"></table>
+
+  <footer>
+    <div>来源：魂印原文取自本仓库 assets/data/library.js（逐界苍星 id 4450，机械·神秘）；时点划分依据 B站专栏《【赛尔号】回合流程》
+      <a href="https://www.bilibili.com/opus/1039893216859521029">https://www.bilibili.com/opus/1039893216859521029</a>（2025-10-06 版，对应 2025-02-28 新版流程）。</div>
+    <div class="note">补充：星烁各层效果（E2~E7）统一于 三·回合开始时「获得」，之后分别在各自子时点「生效」；E8 为两段式：三·回合开始时判定/赋予 → 三½·战斗阶段开始时结算先制数值。E1「每次登场之后」为触发窗口起点，≈ 二·登场时结算之后（近似画法）。魂印原文末尾另有一行「（boss无效）」，overlay 数据无此行。</div>
+  </footer>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const GROUPS = {
+  jie:{name:'星解',      color:'#2563eb'},
+  s1: {name:'星烁·1层', color:'#7c3aed'},
+  s2: {name:'星烁·2层', color:'#ea580c'},
+  s3: {name:'星烁·3层', color:'#db2777'},
+  hui:{name:'星辉',      color:'#16a34a'},
+  bie:{name:'星别',      color:'#0891b2'},
+};
+const KIND_LABEL = {ming:'明示', rule:'规则推断', infer:'表达推断'};
+
+/* 主阶段横条（宽 px，合计 1680） */
+const SEGS = [
+  {id:'zero',      num:'零',  name:'战斗开始时',     tip:'天生效果开启',            w:84},
+  {id:'one',       num:'一',  name:'操作阶段',       tip:'选技能/切换/道具',        w:104},
+  {id:'two',       num:'二',  name:'登场时',         tip:'「登场时」效果',          w:92},
+  {id:'three',     num:'三',  name:'回合开始时',     tip:'星烁层效果在此获得',      w:104},
+  {id:'threehalf', num:'三½', name:'战斗阶段开始时', tip:'出手权·先制等级结算',      w:124},
+  {id:'four',      num:'四',  name:'战斗阶段',       tip:'先手方/后手方各 12 子时点', w:708},
+  {id:'five',      num:'五',  name:'战斗阶段结束时', tip:'「战斗阶段结束时」',      w:108},
+  {id:'six',       num:'六',  name:'回合结束时',      tip:'回合数 -1',               w:96},
+  {id:'seven',     num:'七',  name:'回合结束后',      tip:'新版「回合结束后」',      w:96},
+  {id:'eight',     num:'八',  name:'击败·未击败',    tip:'4 个击败相关子时点',      w:84},
+  {id:'tail',      num:'尾',  name:'死亡切换下场',   tip:'下场时的一种',            w:80},
+];
+
+/* 战斗阶段 12 子时点（专栏原名，名称分两行排） */
+const SUBS = [
+  ['①','出手流程','开始时'],
+  ['②','使用技能','时'],
+  ['③','伤害计算','时'],
+  ['④','技能命中','时'],
+  ['⑤','技能效果','结算'],
+  ['⑥','魂印','变威力'],
+  ['⑦','宝石效果','结算'],
+  ['⑧','造成伤害','前'],
+  ['⑨','造成','伤害'],
+  ['⑩','使用技能','后'],
+  ['⑪','出手流程','结束时'],
+  ['⑫','出手流程','结束后'],
+];
+
+/* E1~E11 效果映射（时点 / 依据 / 性质） */
+const EFFECTS = [
+  {id:'E1', g:'jie', short:'解析技能·附奇点', badge:'②', anchor:'p2', side:'top', kind:'ming',
+   quote:'每次登场之后对手首次使用技能时，若对手不存在技能被解析则解析该技能并为自身附加1层未来奇点',
+   basis:'原文「使用技能时」；专栏 四-2「使用技能时/技能命中前（攻击时）…魂印『使用技能时』通用时点」；四-2 效果示例明列「逐界苍星：对手首次使用技能命中前…为自身附加1层未来奇点」。窗口起点「每次登场之后」≈ 二·登场时结算之后（近似画法）。'},
+  {id:'E2', g:'s1', short:'对手速度提升失效', badge:'三½', anchor:'threehalf', side:'bottom', kind:'rule',
+   quote:'当回合对手的速度能力提升效果失效',
+   basis:'专栏「三½ 战斗阶段开始时…判断双方出手权，结算双方当回合先制等级，无视/反视速度等级也在此结算」；原文未给子时点，按专栏规则归属。'},
+  {id:'E3', g:'s1', short:'本系伤害加成', badge:'③', anchor:'p3', side:'top', kind:'ming',
+   quote:'自身计算攻击伤害时获得本系加成',
+   basis:'原文「计算攻击伤害时」；专栏 四-3（③ 伤害计算时）明列「逐界苍星：1层：自身计算攻击伤害时获得本系属性加成」（专栏称“本系属性加成”，魂印原文为“本系加成”）；本系加成在伤害公式的伤害计算时结算。'},
+  {id:'E4', g:'s2', short:'对手护盾失效（常驻）', badge:'区间', anchor:'band', side:'bottom', kind:'infer',
+   quote:'当回合对手的护盾效果失效',
+   basis:'专栏未单列「护盾失效」时点，属表达推断：护盾失效为当回合常驻否定状态，被跳过的护盾吸收落在 ⑧/⑨（专栏 ⑨：位于断回合、消盾等技能效果之后）；星烁各层于 三·回合开始时 获得。'},
+  {id:'E5', g:'s2', short:'技能不消耗 PP', badge:'⑪', anchor:'p11', side:'top', kind:'rule',
+   quote:'自身使用技能不会消耗PP值',
+   basis:'专栏 四-11「大概是使用技能自然消耗 PP 的节点」（保留专栏“大概”语气）；原文无子时点，按专栏规则归属。'},
+  {id:'E6', g:'s3', short:'先制等级封顶 3', badge:'三½', anchor:'threehalf', side:'bottom', kind:'rule',
+   quote:'当回合对手的先制等级最高为3',
+   basis:'专栏「三½…结算双方当回合的先制等级」；原文无子时点，按专栏规则归属。'},
+  {id:'E7', g:'s3', short:'第五外技能回 1 PP', badge:'⑩', anchor:'p10', side:'top', kind:'ming',
+   quote:'自身使用技能后第五技能外所有技能恢复1点PP值',
+   basis:'原文「使用技能后」；专栏 四-10「使用技能后/技能命中后/造成伤害后…魂印『使用技能后』通用时点」。'},
+  {id:'E8', g:'hui', short:'自身全技能先制+1', badge:'三', anchor:'three', side:'top', kind:'ming',
+   quote:'回合开始时，若自身速度值高于对手则当回合自身所有技能先制+1',
+   basis:'原文「回合开始时」；专栏 三「魂印『回合开始时』通用时点」（三·回合开始时判定/赋予）；先制+1 的数值随后在 三½·战斗阶段开始时结算。'},
+  {id:'E9', g:'hui', short:'战斗阶段结束全属性+1', badge:'五', anchor:'five', side:'top', kind:'ming',
+   quote:'若自身体力值高于对手则当回合战斗阶段结束时自身全属性+1',
+   basis:'原文「战斗阶段结束时」；专栏 五「魂印『战斗阶段结束时』通用时点」。'},
+  {id:'E10', g:'bie', short:'下场解放·回血/回PP', badge:'一', anchor:'one', side:'bottom', kind:'ming',
+   quote:'自身下场后解放所解析的技能，若为攻击技能则恢复自身1/3的最大体力',
+   plain:'属性技能分支：若为属性技能则恢复自身所有技能1点PP值',
+   basis:'专栏 一「处理『下场时』『出战时』效果以及药剂效果生效的时间段」；原文「下场后」≈专栏操作阶段的「下场时」。'},
+  {id:'E11', g:'bie', short:'死亡下场·下只满血/全PP', badge:'尾', anchor:'tail', side:'bottom', kind:'ming',
+   quote:'死亡下场时改为己方下只出场精灵体力等于最大体力的100%……死亡下场时改为己方下只出场精灵恢复全部PP值',
+   basis:'专栏「尾 死亡切换下场：本质上也属于『下场时』的一种，但不属于主动切换下场」。'},
+];
+
+/* ================= 几何计算 ================= */
+const MAIN = {bandTop:226, bandBot:292, pTop:300, pBot:338, hTop:346, hBot:384};
+const CARD_W = 262, CARD_H = 176, TOP_Y = 4, BOT_Y = 410;
+
+const segX = {};
+let _x = 0;
+SEGS.forEach(s => { segX[s.id] = {x:_x, w:s.w, cx:_x + s.w/2}; _x += s.w; });
+
+/* 四 内部：左侧 46px 轨道标签列，12 格均分 */
+const FOUR = segX.four;
+const LAB_W = 46;
+const cellW = (FOUR.w - LAB_W) / 12;
+const cellCenter = i => FOUR.x + LAB_W + cellW*i + cellW/2;
+
+const ANCHORS = {
+  zero:      {x:segX.zero.cx,      track:'main'},
+  one:       {x:segX.one.cx,       track:'main'},
+  two:       {x:segX.two.cx,       track:'main'},
+  three:     {x:segX.three.cx,     track:'main'},
+  threehalf: {x:segX.threehalf.cx, track:'main'},
+  five:      {x:segX.five.cx,      track:'main'},
+  six:       {x:segX.six.cx,       track:'main'},
+  seven:     {x:segX.seven.cx,     track:'main'},
+  eight:     {x:segX.eight.cx,     track:'main'},
+  tail:      {x:segX.tail.cx,       track:'main'},
+  p2:  {x:cellCenter(1),  track:'p'},
+  p3:  {x:cellCenter(2),    track:'p'},
+  p10: {x:cellCenter(9),    track:'p'},
+  p11: {x:cellCenter(10),    track:'p'},
+  p12: {x:cellCenter(11),   track:'p'},
+};
+
+function anchorGeom(a){
+  const an = ANCHORS[a];
+  if(an.track === 'p') return {x:an.x, top:MAIN.pTop, bot:MAIN.pBot};
+  return {x:an.x, top:MAIN.bandTop, bot:MAIN.bandBot};
+}
+
+/* ================= 渲染：图例 ================= */
+(function renderLegend(){
+  const lg = document.getElementById('legend');
+  let html = '<span style="font-weight:700;">图例</span>';
+  Object.values(GROUPS).forEach(g => {
+    html += `<span class="lg"><span class="chip" style="background:${g.color}"></span>${g.name}</span>`;
+  });
+  html += `<span class="lg"><span class="sw"></span>实线箭头＝落点生效</span>`;
+  html += `<span class="lg"><span class="bandsw"></span>色带＝区间常驻（不设单点落点）</span>`;
+  html += `<span class="lg"><span class="tagrule">规则推断</span>＝按专栏判定规则归属，非原文逐字时点</span>`;
+  html += `<span class="lg"><span class="tagrule" style="color:#ea580c;border-color:#ea580c">表达推断</span>＝专栏未单列，按语义推断为常驻状态</span>`;
+  lg.innerHTML = html;
+})();
+
+/* ================= 渲染：SVG 时点轴 ================= */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('axisSvg');
+
+function el(name, attrs){
+  const n = document.createElementNS(SVGNS, name);
+  for(const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+
+(function renderAxis(){
+  /* 主阶段横条 */
+  SEGS.forEach((s, i) => {
+    const g = segX[s.id];
+    const dark = i % 2 === 0;
+    svg.appendChild(el('rect', {x:g.x, y:MAIN.bandTop, width:g.w, height:MAIN.bandBot-MAIN.bandTop,
+      rx:8, fill: dark?'#e8eef8':'#f2f6fc', stroke:'#c6d2e6', 'stroke-width':1}));
+    const t1 = el('text', {x:g.x+g.w/2, y:MAIN.bandTop+20, 'text-anchor':'middle', 'font-size':13, 'font-weight':700, fill:'#1f2a44'});
+    t1.textContent = s.num;
+    svg.appendChild(t1);
+    const t2 = el('text', {x:g.x+g.w/2, y:MAIN.bandTop+38, 'text-anchor':'middle', 'font-size':11, 'font-weight':700, fill:'#1f2a44'});
+    t2.textContent = s.name;
+    svg.appendChild(t2);
+    const t3 = el('text', {x:g.x+g.w/2, y:MAIN.bandTop+56, 'text-anchor':'middle', 'font-size':9.5, fill:'#5b6577'});
+    t3.textContent = s.tip;
+    svg.appendChild(t3);
+  });
+
+  /* 四 内部两条轨道 */
+  const rows = [
+    {y:MAIN.pTop, label:'先手方战斗阶段'},
+    {y:MAIN.hTop, label:'后手方战斗阶段'},
+  ];
+  rows.forEach((row, ri) => {
+    const rowH = ri===0 ? MAIN.pBot-MAIN.pTop : MAIN.hBot-MAIN.hTop;
+    /* 轨道标签列 */
+    svg.appendChild(el('rect', {x:FOUR.x, y:row.y, width:LAB_W, height:rowH,
+      rx:6, fill:'#dde7f5', stroke:'#c6d2e6'}));
+    const lt = el('text', {x:FOUR.x+LAB_W/2, y:row.y+rowH/2+4, 'text-anchor':'middle', 'font-size':10.5, 'font-weight':700, fill:'#1f2a44'});
+    lt.textContent = ri===0 ? '先手方' : '后手方';
+    svg.appendChild(lt);
+    SUBS.forEach((sub, ci) => {
+      const cx0 = FOUR.x + LAB_W + cellW*ci;
+      svg.appendChild(el('rect', {x:cx0+1, y:row.y+2, width:cellW-2, height:rowH-4,
+        rx:5, fill: ci%2===0?'#f7faff':'#eef3fb', stroke:'#c6d2e6', 'stroke-width':1}));
+      const n = el('text', {x:cx0+cellW/2, y:row.y+13, 'text-anchor':'middle', 'font-size':12, 'font-weight':700, fill:'#1f2a44'});
+      n.textContent = sub[0];
+      svg.appendChild(n);
+      const l1 = el('text', {x:cx0+cellW/2, y:row.y+25, 'text-anchor':'middle', 'font-size':9, fill:'#41506a'});
+      l1.textContent = sub[1];
+      svg.appendChild(l1);
+      const l2 = el('text', {x:cx0+cellW/2, y:row.y+35, 'text-anchor':'middle', 'font-size':9, fill:'#41506a'});
+      l2.textContent = sub[2];
+      svg.appendChild(l2);
+    });
+  });
+
+  /* E4 常驻区间带：三½ 起 ～ ⑫ 止 */
+  const bandX0 = segX.threehalf.x;
+  const bandX1 = cellCenter(11);
+  svg.appendChild(el('rect', {x:bandX0, y:392, width:bandX1-bandX0, height:16, rx:8,
+    fill:'#ea580c', opacity:.22, stroke:'#ea580c', 'stroke-dasharray':'5 4'}));
+})();
+
+/* ================= 渲染：箭头 ================= */
+const usedColors = [...new Set(EFFECTS.map(e => GROUPS[e.g].color))];
+(function defs(){
+  const defs = el('defs', {});
+  usedColors.forEach((c, i) => {
+    const m = el('marker', {id:'ah'+i, viewBox:'0 0 10 10', refX:8, refY:5, markerWidth:9, markerHeight:9, orient:'auto-start-reverse'});
+    m.appendChild(el('path', {d:'M0,0 L10,5 L0,10 z', fill:c}));
+    defs.appendChild(m);
+  });
+  svg.appendChild(defs);
+})();
+
+const colorIdx = {};
+usedColors.forEach((c,i) => colorIdx[c] = i);
+
+resolveCards('top');
+resolveCards('bottom');
+
+(function renderArrows(){
+  /* 直角折线：先竖直退到上下空白带 → 水平汇入锚点 x → 竖直落到锚点，避免斜穿轨道格子 */
+  const TOP_BAND_Y = 210, BOT_BAND_Y = 388;
+  EFFECTS.forEach(e => {
+    if(e.anchor === 'band') return;
+    const g = GROUPS[e.g];
+    const geom = anchorGeom(e.anchor);
+    const card = e._card;
+    const cx = card.left + CARD_W/2;
+    const ox = e.id==='E6' ? 30 : 0;  /* 与 E2 同落三½，底边左右错开 ≥28px */
+    const ax = geom.x + ox;
+    let d, ty;
+    if(e.side === 'top'){
+      ty = geom.top;
+      const y0 = TOP_Y + CARD_H;
+      d = `M ${cx} ${y0} L ${cx} ${TOP_BAND_Y} L ${ax} ${TOP_BAND_Y} L ${ax} ${ty}`;
+    } else {
+      ty = geom.bot;
+      d = `M ${cx} ${BOT_Y} L ${cx} ${BOT_BAND_Y} L ${ax} ${BOT_BAND_Y} L ${ax} ${ty}`;
+    }
+    const p = el('path', {d, fill:'none', stroke:g.color, 'stroke-width':2.2,
+      'marker-end':`url(#ah${colorIdx[g.color]})`, opacity:.9});
+    svg.appendChild(p);
+    /* 落点小竖标 */
+    svg.appendChild(el('circle', {cx:ax, cy:ty, r:3.5, fill:g.color}));
+  });
+})();
+
+/* E4 带标签：置于箭头之上，白底药丸盖住穿过的竖线；起点右让 E2/E6 竖线 */
+(function renderBandLabel(){
+  const label = 'E4 表达推断：三·回合开始时获得 → 覆盖当回合战斗阶段（三½ ～ ⑫，被跳过的护盾吸收落在 ⑧/⑨）';
+  const lx = 490, ly = 404;
+  const pill = el('rect', {x:lx-6, y:391, width:620, height:18, rx:9, fill:'#fff', opacity:.92});
+  svg.appendChild(pill);
+  const bt = el('text', {x:lx, y:ly, 'font-size':10.5, 'font-weight':700, fill:'#ea580c'});
+  bt.textContent = label;
+  svg.appendChild(bt);
+})();
+
+/* ================= 渲染：效果卡片 ================= */
+function resolveCards(side){
+  const list = EFFECTS.filter(e => e.side === side);
+  const n = list.length;
+  const gap = side==='top' ? 21 : 24;
+  const total = n*CARD_W + (n-1)*gap;
+  let left = Math.round((1680 - total)/2);
+  const ax = e => ANCHORS[e.anchor] ? ANCHORS[e.anchor].x : (segX.threehalf.cx + cellCenter(11))/2;
+  const sorted = [...list].sort((a,b) => ax(a) - ax(b));
+  sorted.forEach(e => {
+    e._card = {left, top: side==='top'?TOP_Y:BOT_Y};
+    left += CARD_W + gap;
+  });
+}
+(function renderCards(){
+  const wrap = document.getElementById('cards');
+  EFFECTS.forEach(e => {
+    const g = GROUPS[e.g];
+    const div = document.createElement('div');
+    div.className = 'eff';
+    div.style.left = e._card.left + 'px';
+    div.style.top = e._card.top + 'px';
+    div.style.borderLeftColor = g.color;
+    div.innerHTML = `
+      <div class="ch">
+        <span class="chip" style="background:${g.color}"></span>
+        <b>${e.id}</b><span class="grp">${g.name}</span>
+        <span class="kind ${e.kind}">${KIND_LABEL[e.kind]}</span>
+        <span class="badge" style="background:${g.color}">${e.badge}</span>
+      </div>
+      <div class="short">${e.short}</div>
+      <div class="quote">「${e.quote}」</div>
+      ${e.plain ? `<div class="plain">白话：${e.plain}</div>` : ''}
+      <div class="basis">依据：${e.basis}</div>`;
+    wrap.appendChild(div);
+  });
+})();
+
+/* ================= 渲染：依据表 ================= */
+(function renderTable(){
+  const tb = document.getElementById('basisTable');
+  let html = `<thead><tr>
+    <th style="width:64px">编号</th><th style="width:110px">大条</th><th style="width:190px">效果短名</th>
+    <th style="width:70px">时点</th><th style="width:80px">性质</th><th>依据（原文措辞 ＋ 专栏章节）</th>
+  </tr></thead><tbody>`;
+  EFFECTS.forEach(e => {
+    const g = GROUPS[e.g];
+    const an = ANCHORS[e.anchor];
+    const badge = e.anchor==='band' ? '区间' : e.badge;
+    html += `<tr>
+      <td class="eid">${e.id}</td>
+      <td class="gcell"><span class="chip" style="background:${g.color}"></span> ${g.name}</td>
+      <td>${e.short}</td>
+      <td class="badge-cell" style="color:${g.color}">${badge}</td>
+      <td>${KIND_LABEL[e.kind]}</td>
+      <td>${e.basis}</td>
+    </tr>`;
+  });
+  html += '</tbody>';
+  tb.innerHTML = html;
+})();
+</script>
+</body>
+</html>

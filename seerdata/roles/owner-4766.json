@@ -1,0 +1,15 @@
+{
+  "$schema": "seer-role-adds/1",
+  "owner": 4766,
+  "rows": [
+    {
+      "id": 4766,
+      "note": "",
+      "hidden": true
+    },
+    {
+      "id": 3056,
+      "note": ""
+    }
+  ]
+}

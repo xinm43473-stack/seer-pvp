@@ -1,0 +1,154 @@
+{
+  "$schema": "seer-system/1",
+  "exported_at": "2026-12-10T05:40:43",
+  "members": [
+    {
+      "id": 4925,
+      "name": "米罗博士"
+    },
+    {
+      "id": 3430,
+      "name": "星域之魂"
+    },
+    {
+      "id": 4594,
+      "name": ""
+    }
+  ],
+  "name": "米罗复活",
+  "kind": "同队联动",
+  "core": [
+    4925,
+    3430,
+    4594
+  ],
+  "support": [],
+  "counter": [],
+  "canvas": {
+    "nodes": [
+      {
+        "id": 4925,
+        "x": 42,
+        "y": 215
+      },
+      {
+        "id": 3430,
+        "x": 449,
+        "y": 34
+      },
+      {
+        "id": 4594,
+        "x": 453,
+        "y": 427
+      }
+    ],
+    "notes": [
+      {
+        "id": "nmxdcpghg",
+        "x": 476,
+        "y": 269,
+        "text": "1血复活"
+      }
+    ],
+    "skills": [
+      {
+        "key": "s:4594:37059",
+        "pet": 4594,
+        "sid": 37059,
+        "name": "泛舟",
+        "x": 605,
+        "y": 450
+      },
+      {
+        "key": "s:3430:31080",
+        "pet": 3430,
+        "sid": 31080,
+        "name": "重生之日",
+        "x": 590,
+        "y": 63
+      },
+      {
+        "key": "s:4925:29409",
+        "pet": 4925,
+        "sid": 29409,
+        "name": "太古的至宝",
+        "x": 205,
+        "y": 242
+      }
+    ],
+    "skill_links": [
+      [
+        "4594",
+        "s:4594:37059"
+      ],
+      [
+        "3430",
+        "s:3430:31080"
+      ],
+      [
+        "4925",
+        "s:4925:29409"
+      ]
+    ],
+    "terms": [],
+    "term_links": [],
+    "note_links": [
+      {
+        "a": "nmxdcpghg",
+        "b": "s:4925:29409",
+        "type": "resource",
+        "note": ""
+      },
+      {
+        "a": "nmxdcpghg",
+        "b": "3430",
+        "type": "resource",
+        "note": ""
+      },
+      {
+        "a": "nmxdcpghg",
+        "b": "4594",
+        "type": "resource",
+        "note": ""
+      }
+    ]
+  },
+  "chain_edges": [
+    [
+      3430,
+      4925
+    ],
+    [
+      4594,
+      4925
+    ]
+  ],
+  "edge_meta": {
+    "3430-4925": {
+      "type": "resource",
+      "note": ""
+    },
+    "4594-4925": {
+      "type": "resource",
+      "note": ""
+    }
+  },
+  "carrier": "",
+  "section_note": "【连线备注】\n星域之魂 → 米罗博士：",
+  "evidence": "图形化新建（2026-12-07）：画布成员 3 只、连线 8 条；当季证据待补",
+  "sources": [
+    "W:4925"
+  ],
+  "status": "",
+  "review_note": "",
+  "aliases": [],
+  "key": "米罗复活",
+  "section": "米罗复活：前端图形化新建，正文待补",
+  "alternatives": {},
+  "warning_edges": [],
+  "external": [],
+  "evidence_grade": "机制推演／待核",
+  "chain_status": "顺序链待核（证据不足）",
+  "origin": "view_edit",
+  "created_at": "2026-11-30"
+}

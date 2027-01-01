@@ -1,0 +1,15 @@
+{
+  "generated_at": "2027-01-01T23:24:40+0800",
+  "source": "seerdata/spirit_synergy_view.html",
+  "build": "2027-01-01 23:24",
+  "build_id": 1798817065519,
+  "built_at": 1798817079352,
+  "nodes": 226,
+  "systems": 28,
+  "library": 4952,
+  "bytes": {
+    "core.js": 5122584,
+    "library.js": 15670126,
+    "effects.js": 3220104
+  }
+}

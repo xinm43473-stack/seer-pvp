@@ -1,0 +1,83 @@
+{
+  "$schema": "seer-system/1",
+  "exported_at": "2026-12-10T05:40:43",
+  "members": [
+    {
+      "id": 4696,
+      "name": "绮影罗心·织焰"
+    },
+    {
+      "id": 4875,
+      "name": "永烬劫炎·上古炎兽"
+    }
+  ],
+  "name": "烧伤换血玩",
+  "kind": "同队联动",
+  "core": [
+    4696,
+    4875
+  ],
+  "support": [],
+  "counter": [],
+  "canvas": {
+    "nodes": [
+      {
+        "id": 4696,
+        "x": 499,
+        "y": 112
+      },
+      {
+        "id": 4875,
+        "x": 64,
+        "y": 107
+      }
+    ],
+    "notes": [
+      {
+        "id": "nmxgydiqr",
+        "x": 183,
+        "y": 118,
+        "text": "免弱视做烧伤"
+      },
+      {
+        "id": "nmxgyhwaq",
+        "x": 289,
+        "y": 181,
+        "text": "若双方任意一方处于烧伤状态则与对手交换体力值百分比"
+      }
+    ],
+    "skills": [],
+    "skill_links": [],
+    "terms": [],
+    "term_links": [],
+    "note_links": []
+  },
+  "chain_edges": [
+    [
+      4875,
+      4696
+    ]
+  ],
+  "edge_meta": {
+    "4875-4696": {
+      "type": "resource",
+      "note": "直接换死"
+    }
+  },
+  "carrier": "",
+  "evidence": "图形化新建（2026-12-10）：画布成员 2 只、连线 1 条；当季证据待补",
+  "sources": [
+    "W:4696"
+  ],
+  "status": "",
+  "review_note": "",
+  "aliases": [],
+  "key": "烧伤换血玩",
+  "section": "烧伤换血玩：前端图形化新建，正文待补",
+  "alternatives": {},
+  "warning_edges": [],
+  "external": [],
+  "evidence_grade": "机制推演／待核",
+  "origin": "view_edit",
+  "created_at": "2026-12-10"
+}

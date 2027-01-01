@@ -1,0 +1,42 @@
+# 工作区本地文件，不属于仓库
+.workbuddy/
+_backup/
+.buildtools/
+_ui-screenshots/
+界面入口核查/
+手机端修改指令/
+精灵技能表.xlsx
+
+# 通用缓存
+__pycache__/
+*.pyc
+*.pyo
+Thumbs.db
+.DS_Store
+
+# 打包产物（仅用户明确要求时在本地生成）与 GitHub Release 资产
+dist/
+build/
+release/
+
+# 图片素材（体积大，本地准备，不进仓库）
+assets/seerapi/
+android/icon-source.png
+
+# 签名凭据绝不入库
+android/*.jks
+*.keystore
+
+# 原始截图与场景 JSON（标注成品 docs/images/annotated 入库）
+docs/images/raw/
+docs/images/0*.png
+
+# 电脑端单文件页面是构建产物（rebuild_view.py 生成）
+seerdata/spirit_synergy_view.html
+
+# 构建缓存
+tools/.cache_*
+
+# 个人运行数据（账号仓库导入等，绝不入库）
+seerdata/state/warehouse.json
+seerdata/state/warehouse/

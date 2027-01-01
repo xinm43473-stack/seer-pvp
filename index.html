@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0A111E">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>PVP图鉴</title>
+<script>
+(function () {
+  function fail(err) {
+    var text = String((err && (err.stack || err.message)) || err || "未知错误");
+    try { console.error("启动失败", err); } catch (e) { }
+    var t = document.getElementById("bootText");
+    if (t && t.textContent.indexOf("启动失败") < 0) t.textContent = "启动失败：" + text.split("\n")[0].slice(0, 180);
+  }
+  window.addEventListener("error", function (e) {
+    var t = e && e.target;
+    // 图片/样式等资源加载失败由各自业务兜底（如头像回退远端或首字占位），
+    // 不能当脚本错误弹「启动失败」。只有脚本资源失败或真正的运行时异常才报错。
+    if (t && t !== window && t.tagName) {
+      if (t.tagName === "SCRIPT") fail("脚本加载失败：" + (t.src || ""));
+      return;
+    }
+    fail(e && (e.error || e.message));
+  }, true);
+  window.addEventListener("unhandledrejection", function (e) { fail(e && e.reason); });
+})();
+</script>
+<link rel="icon" type="image/png" href="assets/img/app-icon.png?v=0101hi">
+<link rel="apple-touch-icon" href="assets/img/app-icon.png?v=0101hi">
+<link rel="stylesheet" href="assets/css/app.css?v=0101hi">
+</head>
+<body>
+<div id="app">
+  <header class="appbar" id="appbar">
+    <div class="ttl" id="barTitle"><h1>PVP图鉴</h1><div class="sub" id="barSub"></div></div>
+    <div id="barActions" style="display:flex;gap:8px"></div>
+  </header>
+
+  <main id="view" aria-live="polite"></main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab on" data-tab="list" type="button" aria-label="图鉴列表">
+      <svg class="tabic flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 2 14 7.8 17.6 4.2C19.2 6.6 20.6 9.6 20.6 12.6 20.6 17.8 16.7 20.9 12 20.9S3.4 17.8 3.4 12.6c0-3.3 1.1-6.2 3.1-8.6l3.9 3.8z"/><path stroke-width="2.2" d="M7.2 13.2c1.3.8 3 1.1 4.8 1.1s3.5-.3 4.8-1.1c.9-.6 1.5 0 1.5 1 0 2.2-2.7 4-6.3 4s-6.3-1.8-6.3-4c0-1 .6-1.6 1.5-1z"/><circle cx="10" cy="15.4" r="1.35" fill="currentColor" stroke="none"/><circle cx="14" cy="15.4" r="1.35" fill="currentColor" stroke="none"/></svg>
+      <span>图鉴</span>
+    </button>
+    <button class="tab" data-tab="lineups" type="button" aria-label="阵容">
+      <svg class="tabic teamgrid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.2" y="3.8" width="7.2" height="7.2" rx="1.8" fill="currentColor" stroke="none"/><rect x="3.2" y="13" width="7.2" height="7.2" rx="1.8" fill="currentColor" stroke="none"/><rect x="13" y="13" width="7.2" height="7.2" rx="1.8" fill="currentColor" stroke="none"/><rect x="13.6" y="2.9" width="7.4" height="7.4" rx="1.7" transform="rotate(28 17.3 6.6)"/></svg>
+      <span>阵容</span>
+    </button>
+    <button class="tab add" data-tab="add" type="button" aria-label="新增">
+      <span class="addbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+    </button>
+    <button class="tab" data-tab="systems" type="button" aria-label="体系一览">
+      <svg class="tabic network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12 14.4 4.7M12 12l4.5-1M12 12l5.7 3.4M12 12 7.2 16.9M12 12 7.7 8.4" stroke-width="1.8"/><circle cx="14.4" cy="3.2" r="1.35" fill="var(--bg-soft)" stroke-width="1.9"/><circle cx="18.2" cy="10.5" r="1.6" fill="var(--bg-soft)" stroke-width="1.9"/><circle cx="20" cy="16.6" r="1.7" fill="var(--bg-soft)" stroke-width="1.9"/><circle cx="5.2" cy="19" r="1.35" fill="var(--bg-soft)" stroke-width="1.9"/><circle cx="2.9" cy="7.8" r="0.65" fill="var(--bg-soft)" stroke-width="1.2"/><circle cx="12" cy="12" r="4.2" fill="var(--bg-soft)" stroke-width="2.6"/></svg>
+      <span>体系</span>
+    </button>
+    <button class="tab" data-tab="more" type="button" aria-label="设置">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9c.14.35.4.65.73.85.32.2.7.3 1.08.3H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+</div>
+
+<div class="boot" id="boot">
+  <img class="logo" src="assets/img/app-icon.png?v=0101hi" alt="PVP图鉴">
+  <div class="bar"><i></i></div>
+  <div class="t" id="bootText">正在载入图鉴数据…</div>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="shead" id="sheetHead"></div>
+  <div class="sbody" id="sheetBody"></div>
+  <div class="sfoot" id="sheetFoot" hidden></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="assets/data/core.js?v=0101hi"></script>
+<script src="assets/data/race_extra.js?v=0101hi"></script>
+<script src="assets/data/soul_icons.js?v=0101hi"></script>
+<script src="assets/data/skill_crit.js?v=0101hi"></script>
+<script src="assets/data/soul_wiki.js?v=0101hi"></script>
+<script src="assets/data/soul_official.js?v=0101hi"></script>
+<script src="assets/data/terms_extra.js?v=0101hi"></script>
+<script src="assets/data/skill_hit.js?v=0101hi"></script>
+<script src="assets/js/domain.js?v=0101hi"></script>
+<script src="assets/js/spirit-link.js?v=0101hi"></script>
+<script src="assets/js/core.js?v=0101hi"></script>
+<script src="assets/js/shared.js?v=0101hi"></script>
+<script src="assets/js/ghsync.js?v=0101hi"></script>
+<script src="assets/js/page-list.js?v=0101hi"></script>
+<script src="assets/js/page-detail.js?v=0101hi"></script>
+<script src="assets/js/page-systems.js?v=0101hi"></script>
+<script src="assets/js/page-system-edit.js?v=0101hi"></script>
+<script src="assets/js/page-lineups.js?v=0101hi"></script>
+<script src="assets/js/page-more.js?v=0101hi"></script>
+<script src="assets/js/app.js?v=0101hi"></script>
+</body>
+</html>
+

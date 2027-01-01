@@ -1,0 +1,22 @@
+{
+  "$schema": "seer-counter-adds/1",
+  "owner": 5000,
+  "rows": [
+    {
+      "id": 4258,
+      "note": ""
+    },
+    {
+      "id": 4247,
+      "note": ""
+    },
+    {
+      "id": 4749,
+      "note": ""
+    },
+    {
+      "id": 4903,
+      "note": ""
+    }
+  ]
+}
